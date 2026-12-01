@@ -1,0 +1,48 @@
+% !TeX root = ../main.tex
+\begin{abstract}
+The literature on post-quantum authenticated key exchange (AKE) is
+dominated by lattice-based constructions, whereas concrete protocols
+built from code-based key-encapsulation mechanisms (KEMs) remain
+comparatively limited. We propose a three-message KGC-assisted
+identity-based AKE protocol built from Hamming Quasi-Cyclic (HQC).
+For each identity epoch, the KGC provisions long-term HQC identity
+material and a separately derived long-term mixing secret, and
+authenticates the binding between the user identity and the
+corresponding HQC public key through signed identity public material
+(IPM). The protocol combines two identity-related \textsf{MixEncaps}
+contributions with one ephemeral HQC contribution.
+\textsf{MixEncaps} incorporates the sender's long-term mixing secret,
+fresh session randomness, and a domain-separated context into the
+internal HQC message derivation while preserving standard
+receiver-side decapsulation. A domain-separated key schedule then
+binds the three shared secrets to the authenticated peer identities
+and session transcript to derive the session key and
+direction-specific key-confirmation keys.
+
+To analyze security under mixed long-term and ephemeral secret
+exposure, we formulate an ID-eCK-style security model tailored to
+KEM-based protocols. The model distinguishes \textsf{FullMatch}
+and \textsf{PartialMatch} sessions, capturing asymmetric acceptance
+and the distinct exposure paths of the three key contributions.
+Under the stated cryptographic assumptions in the classical
+random-oracle model, we establish session-key indistinguishability,
+bidirectional injective origin authentication, resistance to key-compromise
+impersonation, and forward secrecy following bilateral secure
+erasure. We further provide a conditional security extension to
+the quantum random-oracle model. Staged Tamarin analysis complements
+the computational treatment by verifying protocol executability,
+secrecy, key agreement, and injective origin authentication in the
+symbolic model.
+
+We implement a complete C prototype and a two-process TCP testbed
+to evaluate computational cost and end-to-end performance.
+Measurements show that the additional derivation introduced by
+\textsf{MixEncaps} requires less than 1\% of the time of a standard
+HQC encapsulation, while overall computation remains dominated
+by HQC operations. Controlled round-trip-time and bandwidth
+experiments further characterize end-to-end handshake latency
+and the communication costs of the protocol.
+\end{abstract}
+
+\par\medskip\noindent\textbf{Keywords:} 
+Post-quantum cryptography; Hamming Quasi-Cyclic; Identity-based authenticated key exchange; Key encapsulation mechanism

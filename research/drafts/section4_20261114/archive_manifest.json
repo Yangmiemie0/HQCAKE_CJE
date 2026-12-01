@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-14",
+  "kind": "discussion_archive_not_manuscript_revision",
+  "workspace": "C:/Users/24127/Desktop/HQCAKE_CJE",
+  "archivedDraft": "research/drafts/section4_20261114/SECTION4_2_ZH_REVIEW.md",
+  "handoff": "project/SECTION4_HANDOFF_20261114.md",
+  "controlBackup": "project/history/section4_handoff_20261114",
+  "protectedBefore": [
+    {
+      "path": "main.tex",
+      "sha256": "32D9590DF26A04B66A5935CAF65AC1432564660A0DAF622B405FB505C13A3B5A"
+    },
+    {
+      "path": "sections/03_preliminaries.tex",
+      "sha256": "8B928E5E76BF343323F2F6CF9D4D1C961783F10AC9ED10C2D62632F4C3A054D7"
+    },
+    {
+      "path": "sections/04_system_model.tex",
+      "sha256": "9D0FA07BA5403DDEFF68AAE07DD8F01DE264A73F54D5710FE19BABBA56390EBD"
+    },
+    {
+      "path": "sections/05_protocol.tex",
+      "sha256": "9ADB436B8B84A6CB9B746B42A9C43321D7BAB42AECB7294349D828AA2F8BED38"
+    },
+    {
+      "path": "sections/06_security_analysis.tex",
+      "sha256": "1F524193251347D56C2A0F91D64AAF603DF7AB5B541433E6278E2D0A77BBBEC4"
+    },
+    {
+      "path": "build/main.pdf",
+      "sha256": "B1AED8A4E516D8FBABF9680939DA73D4765D17D7354F837A34F6816F003CCFD4"
+    },
+    {
+      "path": "references.bib",
+      "sha256": "D055BE99CC0B6EDA926AB5AFD8673EA8E498D2F9428FD5CFE319C7CF70F07752"
+    },
+    {
+      "path": "references_cje.bib",
+      "sha256": "D8EB354162DD4D37F47846B3B298C61B28A6C872794E92E46515B94FF051E217"
+    }
+  ],
+  "protectedAfter": [
+    {
+      "path": "main.tex",
+      "sha256": "32D9590DF26A04B66A5935CAF65AC1432564660A0DAF622B405FB505C13A3B5A"
+    },
+    {
+      "path": "sections/03_preliminaries.tex",
+      "sha256": "8B928E5E76BF343323F2F6CF9D4D1C961783F10AC9ED10C2D62632F4C3A054D7"
+    },
+    {
+      "path": "sections/04_system_model.tex",
+      "sha256": "9D0FA07BA5403DDEFF68AAE07DD8F01DE264A73F54D5710FE19BABBA56390EBD"
+    },
+    {
+      "path": "sections/05_protocol.tex",
+      "sha256": "9ADB436B8B84A6CB9B746B42A9C43321D7BAB42AECB7294349D828AA2F8BED38"
+    },
+    {
+      "path": "sections/06_security_analysis.tex",
+      "sha256": "1F524193251347D56C2A0F91D64AAF603DF7AB5B541433E6278E2D0A77BBBEC4"
+    },
+    {
+      "path": "build/main.pdf",
+      "sha256": "B1AED8A4E516D8FBABF9680939DA73D4765D17D7354F837A34F6816F003CCFD4"
+    },
+    {
+      "path": "references.bib",
+      "sha256": "D055BE99CC0B6EDA926AB5AFD8673EA8E498D2F9428FD5CFE319C7CF70F07752"
+    },
+    {
+      "path": "references_cje.bib",
+      "sha256": "D8EB354162DD4D37F47846B3B298C61B28A6C872794E92E46515B94FF051E217"
+    }
+  ],
+  "checks": {
+    "protectedArtifactsUnchanged": true,
+    "draftExactContent": true,
+    "queryTableRows": 10,
+    "freshnessItems": 5,
+    "mathInlineOpen": 62,
+    "mathInlineClose": 62,
+    "mathDisplayOpen": 1,
+    "mathDisplayClose": 1,
+    "updatedStateDate": "**更新日期：** 2026-11-14  ",
+    "matrixDate": [
+      "# HQC-AKE 审计矩阵",
+      "",
+      "**更新日期：** 2026-11-14  ",
+      "**当前工程：** `C:\\Users\\24127\\Desktop\\HQCAKE_CJE`；后续只在此处维护三个同步文档。`main.tex`为入口，`build/main.pdf`为当前构建。旧路径只按其记录日期解释。",
+      ""
+    ]
+  },
+  "build": {
+    "run": false,
+    "render": false,
+    "reason": "No manuscript or build-input changes"
+  },
+  "records": {
+    "decision": "D-017",
+    "revisionLog": "R-021",
+    "matrix": "7.8",
+    "archive": "25"
+  },
+  "files": [
+    {
+      "path": "research/drafts/section4_20261114/SECTION4_2_ZH_REVIEW.md",
+      "sha256": "1EB4997538155FDB91D4B207EF9CAF325713409EFF05DD2BA917EB4E8BEB45C0"
+    },
+    {
+      "path": "project/SECTION4_HANDOFF_20261114.md",
+      "sha256": "C26F4357EC4C14CF76E871469C3A64E228FE98A5D67279FB53CD4E714F9E88FA"
+    },
+    {
+      "path": "HQC_PAPER_WORKING_STATE.md",
+      "sha256": "0C1DB8A72AE62021B77E17DC9E5DF273FF5E3846254F948D47AB4091573C1981"
+    },
+    {
+      "path": "HQC_PAPER_AUDIT_MATRIX.md",
+      "sha256": "651D5B313DF15BC487B9672691BC7014853A5DF40C5A961FBB9A912DFD9E233B"
+    },
+    {
+      "path": "HQC_PAPER_AUDIT_ARCHIVE.md",
+      "sha256": "2E2D2BDEA75FF2A0263915CA68378F8443DAE3B9D77099BBFDA2A1D3B24FBD7F"
+    },
+    {
+      "path": "project/HQC_RESEARCH_DECISIONS.md",
+      "sha256": "8566CFF5DF74FDEC7674895B21BCA2142D856353BEACA2F625B9F27787FB45DD"
+    },
+    {
+      "path": "project/HQC_REVISION_LOG.md",
+      "sha256": "CFAB3AD16E05C09FD4740EAF73380920079FDCA6977108E890B903B2AD4F5DF0"
+    }
+  ]
+}

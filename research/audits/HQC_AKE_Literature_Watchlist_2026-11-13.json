@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-13",
+  "timezone": "Asia/Shanghai",
+  "run_type": "initial_baseline_research",
+  "automation": {
+    "id": "hqc-ake-cje",
+    "kind": "heartbeat",
+    "status": "ACTIVE",
+    "weekday": "Thursday",
+    "local_time": "09:00",
+    "next_scheduled_local": "2026-11-19T09:00:00+08:00",
+    "stop_condition": "Only after explicit confirmation of actual submission or explicit request to stop; not manuscript completion alone."
+  },
+  "manuscript": {
+    "root": "C:\\Users\\24127\\Desktop\\HQCAKE_CJE",
+    "authoritative_next_step": "D-015: Chinese review of section 5.1 against HQC 5.1 (2026-11-09), then user confirmation.",
+    "pdf_status_record_mismatch": true,
+    "compiled_this_run": false,
+    "experiments_run": false,
+    "semantic_edits": false,
+    "formal_file_hash_comparisons": [
+      {
+        "path": "main.tex",
+        "before_sha256": "32D9590DF26A04B66A5935CAF65AC1432564660A0DAF622B405FB505C13A3B5A",
+        "after_sha256": "32D9590DF26A04B66A5935CAF65AC1432564660A0DAF622B405FB505C13A3B5A",
+        "unchanged": true
+      },
+      {
+        "path": "references.bib",
+        "before_sha256": "D055BE99CC0B6EDA926AB5AFD8673EA8E498D2F9428FD5CFE319C7CF70F07752",
+        "after_sha256": "D055BE99CC0B6EDA926AB5AFD8673EA8E498D2F9428FD5CFE319C7CF70F07752",
+        "unchanged": true
+      },
+      {
+        "path": "references_cje.bib",
+        "before_sha256": "D8EB354162DD4D37F47846B3B298C61B28A6C872794E92E46515B94FF051E217",
+        "after_sha256": "D8EB354162DD4D37F47846B3B298C61B28A6C872794E92E46515B94FF051E217",
+        "unchanged": true
+      },
+      {
+        "path": "build/main.pdf",
+        "before_sha256": "FD315A449942200715731492BB626CC2AD48FDBF0ED6F53D9E4169C214EEC237",
+        "after_sha256": "FD315A449942200715731492BB626CC2AD48FDBF0ED6F53D9E4169C214EEC237",
+        "unchanged": true
+      },
+      {
+        "path": "sections/00_abstract.tex",
+        "before_sha256": "866C1FA37F163A739715D360766262FDE85530E6ACBE9DC6AC8945C4107AA442",
+        "after_sha256": "866C1FA37F163A739715D360766262FDE85530E6ACBE9DC6AC8945C4107AA442",
+        "unchanged": true
+      },
+      {
+        "path": "sections/01_introduction.tex",
+        "before_sha256": "692424654FFB981720DF1ABD9BD3766E4EE1C309E1007D7183A33D194C933F1F",
+        "after_sha256": "692424654FFB981720DF1ABD9BD3766E4EE1C309E1007D7183A33D194C933F1F",
+        "unchanged": true
+      },
+      {
+        "path": "sections/02_related_work.tex",
+        "before_sha256": "E20BF742E25FFD062B3AC532E6C372C9CCAE4CAF885356B19F7B9EE310E3EB05",
+        "after_sha256": "E20BF742E25FFD062B3AC532E6C372C9CCAE4CAF885356B19F7B9EE310E3EB05",
+        "unchanged": true
+      },
+      {
+        "path": "sections/03_preliminaries.tex",
+        "before_sha256": "ADF0BFD914AE7C571A0BC9B1823B7485AB2FCD664016314B9C5EBAE394B4512F",
+        "after_sha256": "ADF0BFD914AE7C571A0BC9B1823B7485AB2FCD664016314B9C5EBAE394B4512F",
+        "unchanged": true
+      },
+      {
+        "path": "sections/04_system_model.tex",
+        "before_sha256": "9D0FA07BA5403DDEFF68AAE07DD8F01DE264A73F54D5710FE19BABBA56390EBD",
+        "after_sha256": "9D0FA07BA5403DDEFF68AAE07DD8F01DE264A73F54D5710FE19BABBA56390EBD",
+        "unchanged": true
+      },
+      {
+        "path": "sections/05_protocol.tex",
+        "before_sha256": "960A18BC237D78C81BE3BA5CA7B88411775840F0424F37BE5D20C88348D343E9",
+        "after_sha256": "960A18BC237D78C81BE3BA5CA7B88411775840F0424F37BE5D20C88348D343E9",
+        "unchanged": true
+      },
+      {
+        "path": "sections/06_security_analysis.tex",
+        "before_sha256": "91A9C0ABA9ECF79011CAA02EAC8E1CE736BE8341B9827C6FF6777E1E0C367C53",
+        "after_sha256": "91A9C0ABA9ECF79011CAA02EAC8E1CE736BE8341B9827C6FF6777E1E0C367C53",
+        "unchanged": true
+      },
+      {
+        "path": "sections/07_symbolic_verification.tex",
+        "before_sha256": "6D899A38106D7215577DCAC2228B2E6C73EB8B3E48916E542C181D18A97AE60C",
+        "after_sha256": "6D899A38106D7215577DCAC2228B2E6C73EB8B3E48916E542C181D18A97AE60C",
+        "unchanged": true
+      },
+      {
+        "path": "sections/08_cost_accounting.tex",
+        "before_sha256": "55DAB404069CEAD955D2BF1FCF62AEC6BAE37900F558D99671D22DBBCE7AD1F5",
+        "after_sha256": "55DAB404069CEAD955D2BF1FCF62AEC6BAE37900F558D99671D22DBBCE7AD1F5",
+        "unchanged": true
+      },
+      {
+        "path": "HQC_PAPER_WORKING_STATE.md",
+        "before_sha256": "1598981B2D372A645254B20CA8E9C266637BCDE6114A4534D549874BB9F6B67E",
+        "after_sha256": "1598981B2D372A645254B20CA8E9C266637BCDE6114A4534D549874BB9F6B67E",
+        "unchanged": true
+      },
+      {
+        "path": "HQC_PAPER_AUDIT_MATRIX.md",
+        "before_sha256": "E136160A4183B064828940CC19169AE0D839DA6F5418A3C8E3EED2CFAB5CF3E3",
+        "after_sha256": "E136160A4183B064828940CC19169AE0D839DA6F5418A3C8E3EED2CFAB5CF3E3",
+        "unchanged": true
+      },
+      {
+        "path": "project/HQC_RESEARCH_DECISIONS.md",
+        "before_sha256": "AB2BBC147A815B082BA827E38457DBA2BAB7686761FB18550CBFBE796F79E497",
+        "after_sha256": "AB2BBC147A815B082BA827E38457DBA2BAB7686761FB18550CBFBE796F79E497",
+        "unchanged": true
+      },
+      {
+        "path": "project/HQC_REVISION_LOG.md",
+        "before_sha256": "754B7F005BEBA58BF2D37FDED7C7E5E2A475A61F08E17A471F52D406223ABE55",
+        "after_sha256": "754B7F005BEBA58BF2D37FDED7C7E5E2A475A61F08E17A471F52D406223ABE55",
+        "unchanged": true
+      }
+    ]
+  },
+  "hqc": {
+    "spec_version": "5.1",
+    "spec_date": "2026-11-09",
+    "local_spec": "hqc_specifications_v5.1.pdf",
+    "spec_sha256": "45BE0BC16B6A44836A5F6D9F7BAFBAF39E368D0BCEAC6AA1FEA64D1320471B2F",
+    "latest_official_code_commit_verified": false,
+    "final_FIPS_release_verified": false,
+    "historical_NIST_final_standard_plan": "2027; not a confirmed release date",
+    "sources": [
+      "https://pqc-hqc.org/resources.html",
+      "https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf",
+      "https://pqc-hqc.org/",
+      "https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization/selected-algorithms",
+      "https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption"
+    ]
+  },
+  "papers": [
+    {
+      "id": "S01",
+      "title": "Post Quantum Noise",
+      "doi": "10.1145/3548606.3560577",
+      "eprint": "2022/539",
+      "venue": "ACM CCS 2022",
+      "status": "published",
+      "last_revision": "2023-09-25",
+      "evidence": "author_fulltext_key_sections_2022-05-19_plus_eprint_metadata",
+      "urls": [
+        "https://eprint.iacr.org/2022/539",
+        "https://cryptojedi.org/papers/pqnoise-20220519.pdf"
+      ],
+      "next": "Fix final version and map SEEC/fACCE corruption cases to manuscript exposure relations."
+    },
+    {
+      "id": "S02",
+      "title": "Keeping Up with the KEMs: Stronger Security Notions for KEMs and Automated Analysis of KEM-based Protocols",
+      "doi": "10.1145/3658644.3670283",
+      "venue": "ACM CCS 2024",
+      "status": "published",
+      "evidence": "author_fulltext_sections_3_4",
+      "urls": [
+        "https://www.alexanderdax.org/assets/Kem/KEM.pdf"
+      ],
+      "next": "Map honest, leaked and malicious key binding definitions to current registration and Tamarin rules."
+    },
+    {
+      "id": "S03",
+      "title": "Key Derivation Functions Without a Grain of Salt",
+      "doi": "10.1007/978-3-031-91101-9_14",
+      "eprint": "2025/657",
+      "venue": "EUROCRYPT 2025",
+      "status": "published_with_revised_preprint",
+      "last_revision": "2026-06-16",
+      "evidence": "abstract_metadata_and_public_page_content_no_theorem_audit",
+      "urls": [
+        "https://eprint.iacr.org/2025/657",
+        "https://link.springer.com/chapter/10.1007/978-3-031-91101-9_14"
+      ],
+      "next": "Verify exact multi-input KDF theorem requirements against the manuscript combiner, correlations and adaptive disclosures."
+    },
+    {
+      "id": "S04",
+      "title": "Post-Quantum Internet Key Exchange via Authenticated Forward-Secure KEM",
+      "eprint": "2026/1581",
+      "venue": "CRYPTO 2026",
+      "status": "published_with_major_revised_preprint",
+      "last_revision": "2026-08-14",
+      "evidence": "abstract_and_publication_metadata_only",
+      "urls": [
+        "https://eprint.iacr.org/2026/1581",
+        "https://bimingzhou.github.io/"
+      ],
+      "next": "Obtain full text. Compare exposure, matching, erasure, errors, prerequisites and ciphertext versus message counts."
+    },
+    {
+      "id": "S05",
+      "title": "Bridging the Cryptographic Transition: A Unified Framework for Post-Quantum Key Exchange",
+      "eprint": "2026/1992",
+      "venue": "ACM CCS 2026",
+      "status": "accepted_upcoming_as_of_2026-11-13",
+      "last_revision": "2026-10-08",
+      "scheduled_presentation": "2026-11-18",
+      "evidence": "abstract_plus_official_accepted_list_and_schedule",
+      "urls": [
+        "https://eprint.iacr.org/2026/1992",
+        "https://www.sigsac.org/ccs/CCS2026/program/accepted-papers.html",
+        "https://www.sigsac.org/ccs/CCS2026/program/schedule.html"
+      ],
+      "next": "Obtain full text and determine whether current protocol is a direct instance; do not infer model dominance from title."
+    },
+    {
+      "id": "S06",
+      "title": "Post-Quantum TLS 1.3 Handshake from CPA-Secure KEMs with Tighter Reductions",
+      "eprint": "2025/1748",
+      "venue": "EUROCRYPT 2026",
+      "status": "published",
+      "last_revision": "2026-03-23",
+      "evidence": "abstract_and_metadata_only",
+      "urls": [
+        "https://eprint.iacr.org/2025/1748",
+        "https://bimingzhou.github.io/"
+      ],
+      "next": "Check primitive requirements and reduction accounting; not an automatic CPA or QROM theorem for HQC."
+    },
+    {
+      "id": "S07",
+      "title": "Proving Authenticated Key Exchange via Memory-Efficient Reductions",
+      "eprint": "2025/2015",
+      "venue": "ASIACRYPT 2026",
+      "status": "accepted_upcoming_as_of_2026-11-13",
+      "last_revision": "2026-09-11",
+      "evidence": "abstract_and_author_publication_page",
+      "urls": [
+        "https://eprint.iacr.org/2025/2015",
+        "https://sites.google.com/view/jiaxinpan/publications"
+      ],
+      "next": "Track final proceedings and model implications; no new memory-tight theorem required without reason."
+    },
+    {
+      "id": "S08",
+      "title": "Breaking RHQC’s Post-Compromise Security",
+      "doi": "10.1007/978-3-032-22698-3_8",
+      "venue": "PQCrypto 2026",
+      "status": "published",
+      "evidence": "publisher_abstract_metadata",
+      "urls": [
+        "https://link.springer.com/chapter/10.1007/978-3-032-22698-3_8"
+      ],
+      "next": "Keep PFS/PCS distinct; no attack transfer or reproduction claimed."
+    },
+    {
+      "id": "S09",
+      "title": "Breaking Optimized HQC: The First Cache-Timing Full Decryption Oracle Key-Recovery Attack in Post-quantum Cryptography",
+      "doi": "10.1007/978-3-032-35398-6_8",
+      "venue": "CRYPTO 2026",
+      "status": "published",
+      "online_date": "2026-08-16",
+      "evidence": "publisher_abstract_and_version_notes",
+      "urls": [
+        "https://link.springer.com/chapter/10.1007/978-3-032-35398-6_8"
+      ],
+      "next": "Map affected commit/compiler configuration to actual local build before any vulnerability claim."
+    },
+    {
+      "id": "S10",
+      "title": "Tighter Security for Generic Authenticated Key Exchange in the QROM",
+      "eprint": "2023/1380",
+      "venue": "ASIACRYPT 2023",
+      "status": "published",
+      "evidence": "eprint_metadata_abstract",
+      "urls": [
+        "https://eprint.iacr.org/2023/1380"
+      ],
+      "next": "Verify primitive conditions; check current bib author names Jiaxin Pan and Runzhi Zeng without modifying yet."
+    },
+    {
+      "id": "S11",
+      "title": "Malicious Private-key Generator in Identity-based Authenticated-key Exchange",
+      "doi": "10.2197/ipsjjip.34.557",
+      "venue": "Journal of Information Processing 34:557-568, 2026",
+      "status": "published",
+      "evidence": "crossref_metadata_and_IPSJ_acceptance_page_no_fulltext_audit",
+      "urls": [
+        "https://doi.org/10.2197/ipsjjip.34.557",
+        "https://www.ipsj.or.jp/english/jip/info/accept/march.html"
+      ],
+      "next": "Topic-specific supplementary source. Check final model and malicious PKG powers; not treated as a flagship PQ-HQC result."
+    },
+    {
+      "id": "S12",
+      "title": "Identity-Based Authenticated Key Exchange Scheme Considering Maximum Leakage and Hybrid Attacks",
+      "venue": "IEICE Technical Report ISEC2025-143, 2026",
+      "status": "technical_workshop_report_not_flagship_publication",
+      "publication_date": "2026-03-09",
+      "evidence": "publisher_abstract_metadata",
+      "urls": [
+        "https://ken.ieice.org/ken/paper/20260317IcUb/eng/"
+      ],
+      "next": "Track journal/conference successor; distinguish later quantum capability from full QROM security."
+    },
+    {
+      "id": "S13",
+      "title": "Anonymous Authenticated Key Exchange",
+      "doi": "10.1007/978-3-031-95761-1_18",
+      "venue": "ACNS 2025",
+      "status": "published",
+      "evidence": "publisher_abstract_metadata",
+      "urls": [
+        "https://link.springer.com/chapter/10.1007/978-3-031-95761-1_18"
+      ],
+      "next": "Background only unless identity privacy enters approved scope."
+    },
+    {
+      "id": "S14",
+      "title": "Quantum-safe hybrid key exchanges with KEM-based authentication",
+      "doi": "10.1140/epjqt/s40507-025-00425-3",
+      "venue": "EPJ Quantum Technology 12:128, 2025",
+      "status": "published",
+      "evidence": "publisher_HTML_available_no_complete_proof_audit",
+      "urls": [
+        "https://link.springer.com/article/10.1140/epjqt/s40507-025-00425-3"
+      ],
+      "next": "Mechanism-specific comparison, no venue metric ranking substituted for model analysis."
+    },
+    {
+      "id": "S15",
+      "title": "HqcLethe: Streaming HQC Encapsulation for Tiny Stateless Servers",
+      "arxiv": "2610.36808",
+      "venue": null,
+      "status": "preprint_not_confirmed_accepted",
+      "publication_date": "2026-10-27",
+      "evidence": "arxiv_abstract_metadata",
+      "urls": [
+        "https://arxiv.org/abs/2610.36808"
+      ],
+      "next": "Track review status, exact HQC version and formal proof scope; do not adopt cross-platform performance claims."
+    },
+    {
+      "id": "S16",
+      "title": "IETF HQC integration and KEM-authenticated EDHOC drafts",
+      "status": "internet_drafts_not_RFCs",
+      "evidence": "official_draft_text_and_metadata",
+      "urls": [
+        "https://datatracker.ietf.org/doc/html/draft-ietf-lake-authkem-edhoc-01",
+        "https://datatracker.ietf.org/doc/html/draft-reddy-ipsecme-ikev2-hqc-00",
+        "https://datatracker.ietf.org/doc/html/draft-preussmattsson-tls-hqckem-03"
+      ],
+      "next": "Track revision and cited HQC version. HQC-IKEv2 draft 00 explicitly refers to 2025-08-22."
+    },
+    {
+      "id": "C01",
+      "title": "Memory-Efficient HQC Implementations on Cortex-M3 and Cortex-M7",
+      "eprint": "2026/2782",
+      "status": "candidate_primary_source_not_retrieved",
+      "evidence": "mirror_or_aggregator_search_only_not_used_as_supporting_fact",
+      "urls": [
+        "https://eprint.iacr.org/2026/2782"
+      ],
+      "next": "Retrieve primary author/IACR source and verify date, acceptance, HQC version and claimed implementation properties."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/audits/HQC_AKE_Literature_Impact_2026-11-13.md",
+      "bytes": 27625,
+      "sha256": "8DFDC7FAEF017282256E038E06AAF4CB002CA64998A9857AD4E114C1855638A7"
+    },
+    {
+      "path": "research/audits/HQC_AKE_Group_Meeting_2026-11-14.md",
+      "bytes": 3152,
+      "sha256": "571B33EDAE8AB41AAA5C2AB12785AB2A166534CD0F589346DED8F0A38C82677A"
+    }
+  ],
+  "followup_policy": "Compare DOI/eprint/arXiv and revision date against prior dated ledgers. Report substantive changes only. Keep preprints and abstract-only evidence explicit. Do not modify manuscript, bibliography, protocol, state, decisions or revision log without approval."
+}

@@ -1,0 +1,46 @@
+% Accepted review replacements, 2026-11-13.
+% Copy each block to its specified location; do not insert this entire file.
+% Formal manuscript sources have not been modified.
+
+% sections/03_preliminaries.tex
+% 1. Replace the two sentences defining the failure symbol.
+In the protocol algorithms, $\bot$ denotes failure, including
+unsuccessful parsing, validation, key confirmation, or local transmission.
+
+% sections/05_protocol.tex
+% 2. Delete this repeated sentence pair; retain the explanation after Algorithm 2.
+% Delete the two repeated sentences; no replacement text.
+
+% sections/05_protocol.tex
+% 3. Replace the grouped-field encoding convention.
+Within $\Encode$, each grouped field list is expanded into its
+constituent fields in the displayed order.
+
+% sections/05_protocol.tex
+% 4. Replace only the lead-in to the length-conversion display.
+The corresponding byte lengths are
+
+% sections/05_protocol.tex
+% 5. Insert the first two sentences below after the displayed lists Y_A and Y_B; retain the call convention.
+Here, $\widehat K_j$ denotes the local decapsulation output
+corresponding to contribution $K_j$.
+A call written with $\mathcal X_\nu$ or $\mathcal Y_i$ passes the entries
+of that list as separate arguments in the displayed order.
+
+% sections/05_protocol.tex
+% 6. Replace the abort-rule paragraph.
+The session aborts if a check fails or a local transmission fails.
+Each abort erases the session secrets and their copies, terminates
+the session, and returns $\bot$.
+
+% sections/06_security_analysis.tex
+% 7. Replace the old combiner reference in the correctness proof.
+produces identical source descriptors and $T_0$; the fixed ordering in
+line~\ref{algline:combiner} of Algorithm~\ref{alg:derive-session-keys}
+gives the same $\mathsf{PRK}$. Deterministic
+
+% sections/06_security_analysis.tex
+% 8. Replace the old combiner reference in Lemma 4.
+adversary known. Distinguishing the combiner output in
+line~\ref{algline:combiner} of Algorithm~\ref{alg:derive-session-keys}
+from an independent random-function value then

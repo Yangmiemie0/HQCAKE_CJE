@@ -1,0 +1,34 @@
+{
+  "pages": 21,
+  "section_checks": {
+    "03_preliminaries.tex": {
+      "reference_count": 1,
+      "unresolved_targets": []
+    },
+    "04_system_model.tex": {
+      "reference_count": 2,
+      "unresolved_targets": []
+    },
+    "05_protocol.tex": {
+      "reference_count": 28,
+      "unresolved_targets": []
+    }
+  },
+  "undefined_targets": [
+    "eq:exp-k1",
+    "eq:exp-k2",
+    "eq:hidden-source-coverage",
+    "tab:exposure-matrix"
+  ],
+  "undefined_citations": false,
+  "duplicate_labels": false,
+  "algorithm_reference_labels": {
+    "alg:derive-session-keys": [
+      "{{6}{11}{DeriveSessionKeys}{algorithm.6}{}}"
+    ],
+    "algline:combiner": [
+      "{{5}{11}{DeriveSessionKeys}{section*.15}{}}"
+    ]
+  },
+  "compiled_this_turn": false
+}

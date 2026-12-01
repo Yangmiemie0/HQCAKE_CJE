@@ -1,0 +1,185 @@
+% !TeX root = ../main.tex
+\section{Related Work}
+\label{sec:related}
+
+\begin{Table*}[t]
+\centering
+\caption{Representative post-quantum AKE and KEM-based protocols.}
+\label{tab:related-work-comparison}
+
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{tabularx}{0.96\linewidth}{@{}
+    >{\raggedright\arraybackslash}p{0.06\linewidth}
+    >{\raggedright\arraybackslash}p{0.12\linewidth}
+    >{\raggedright\arraybackslash}p{0.18\linewidth}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{Ref.} &
+\textbf{Basis} &
+\textbf{Identity / Auth.} &
+\textbf{Key / State Use} &
+\textbf{Focus / Evidence} \\
+\midrule
+
+[11] & LWE
+& Public-key AKE
+& OW-ChCCA-secure KEM
+& Tight AKE security \\
+
+[12] & CBi-ISIS / Bi-SIS
+& Identity-based
+& PKG-issued ID keys
+& ROM ID-AKE security \\
+
+[4] & KEM
+& Static KEM credential
+& Static + ephemeral KEM
+& PQ TLS authentication \\
+
+[6] & KEM
+& Noise static keys
+& Randomness hardening
+& Corruption resilience \\
+
+[5] & KEM
+& KEM authenticator
+& Modular composition
+& Modular KEM-AKE \\
+
+[19] & KEM
+& Protocol-specific
+& $pk$--$ct$--$k$ binding
+& KEM binding; Tamarin \\
+
+[24] & HQC
+& Ratcheted KE
+& Ratcheted state
+& PFS / PCS targets\textsuperscript{a} \\
+
+[21] & PQ KEM
+& Static KEM credential
+& Static + ephemeral KEM
+& Lightweight KEM auth.\textsuperscript{b} \\
+
+\midrule
+
+\textbf{Ours} & HQC
+& KGC-assisted ID-AKE
+& 2 MixEncaps + ephemeral HQC
+& Mixed exposure; transcript binding \\
+
+\bottomrule
+\end{tabularx}
+
+\vspace{1mm}
+\begin{minipage}{0.96\linewidth}
+\footnotesize\raggedright
+\textsuperscript{a} PFS and PCS are design targets of RHQC;
+subsequent cryptanalysis challenges its claimed PCS guarantee.
+
+\textsuperscript{b} EDHOC-KEM is an ongoing IETF Internet-Draft,
+not a finalized standard.
+\end{minipage}
+
+\end{Table*}
+
+\subsection{Identity-Based and Post-Quantum AKE}
+
+Identity-based authenticated key exchange (AKE) provides a natural mechanism
+for coupling user identities with long-term authentication material through
+a trusted authority. Early pairing-based constructions established the basic
+design space for identity authentication, key confirmation, and key escrow
+\citep{ChenKudla2003,McCullaghBarreto2005}. In parallel, the CK and eCK
+frameworks formalized the compromise capabilities that are central to modern
+AKE analysis, including long-term and ephemeral secret exposure,
+key-compromise impersonation (KCI), session matching, and freshness
+\citep{CanettiKrawczyk2001,LaMacchiaEtAl2007}.
+
+The transition to post-quantum AKE has so far been driven primarily by
+lattice-based techniques. Pan, Wagner, and Zeng constructed a tightly secure
+AKE from lattice assumptions, demonstrating that lattice-based AKE can
+achieve strong provable-security guarantees
+\citep{PanWagnerZeng2023Tight}. Identity-oriented proposals follow a similar
+direction. Islam and Zeadally developed a lattice-based two-party
+identity-based AKE, while subsequent constructions target vehicular,
+lightweight, and other resource-constrained settings
+\citep{IslamZeadally2020,GuptaEtAl2022,GuptaPiLike2024}.
+At the same time, cryptanalysis of several concrete schemes has exposed
+construction-specific weaknesses
+\citep{DabraEtAl2021,HsuEtAl2024}.
+These studies collectively show that post-quantum identity authentication
+cannot be treated independently of public-material validation, secret
+exposure, and session semantics.
+
+\subsection{KEM-Based Authentication and Exposure-Resilient AKE}
+
+A complementary line of work investigates authenticated key exchange
+directly from key-encapsulation mechanisms (KEMs). Early generic
+constructions establish KEMs as viable building blocks for AKE
+\citep{FujiokaEtAl2012,FujiokaEtAl2013}. More recent protocol designs move
+beyond using a KEM solely for shared-secret establishment. KEMTLS, for
+example, combines ephemeral KEM key establishment with long-term KEM
+authentication in TLS \citep{SchwabeEtAl2020}, while Boyd et al.\ introduce
+a modular KEM-based authenticator that can be composed into generic AKE
+constructions \citep{BoydEtAl2023}. These works make clear that the role of
+a KEM in an authenticated protocol depends not only on its primitive
+security, but also on how credentials and protocol messages are composed.
+
+This distinction becomes particularly important when long-term and
+ephemeral secret state must jointly contribute to security. PQNoise observes
+that a general KEM lacks the direct key-pair combination structure available
+in Diffie--Hellman-based handshakes and introduces randomness hardening to
+recover the required composition behavior in post-quantum Noise patterns
+\citep{AngelEtAl2022}. Its treatment provides the closest conceptual
+precedent for combining persistent secret state with fresh session
+randomness. Its relevance here lies in the need to analyze an instantiation of
+randomness hardening together with the protocol's exposure model.
+
+A further step is to examine whether standard KEM security notions are
+sufficient once the primitive is embedded in a complete protocol. Cremers,
+Dax, and Medinger show that higher-level protocols may rely on additional
+binding relations among KEM public keys, ciphertexts, and output keys, and
+develop corresponding symbolic models for automated analysis in Tamarin
+\citep{CremersDaxMedinger2024}. Related work also studies
+KEM-authenticated hybrid key exchange \citep{BattarbeeEtAl2025}. At the
+standardization level, the IETF LAKE working group is developing KEM-based
+authentication for EDHOC \citep{PoceroEtAl2026}, while Dowling and
+Wimalasiri provide a broader framework for reasoning about the transition
+from classical to post-quantum key exchange
+\citep{DowlingWimalasiri2026}. These results emphasize security analysis at the protocol level, beyond
+the replacement of individual cryptographic primitives.
+
+\subsection{HQC and Code-Based Key Establishment}
+
+Hamming Quasi-Cyclic (HQC) provides a code-based alternative to the
+lattice-based KEMs that currently dominate post-quantum key establishment.
+Its construction is based on quasi-cyclic-code assumptions
+\citep{AguilarMelchorEtAl2018,HQC2025}, and NIST selected HQC for
+standardization in 2025 as a complementary post-quantum KEM
+\citep{NISTIR8545}. The standardization of HQC therefore opens a practical
+path toward code-based authenticated key exchange, but does not itself
+resolve protocol-level authentication, session-state management, or
+compromise resilience.
+
+Protocol-level applications of HQC remain comparatively recent. RHQC
+extends HQC to a bidirectional ratcheted key exchange targeting forward
+secrecy and post-compromise security
+\citep{JuanedaEtAl2025}. Subsequent cryptanalysis shows that the claimed
+post-compromise-security guarantee of the ratcheting construction does not
+hold under the analyzed attack
+\citep{GaboritEtAl2026}. The attack concerns the ratcheting construction, not the underlying HQC
+KEM, reinforcing the distinction between primitive and protocol security.
+
+
+
+Table~\ref{tab:related-work-comparison} contrasts representative designs
+by cryptographic basis, authentication setting, key/state treatment, and
+security focus. The present construction occupies the intersection of
+KGC-assisted identity provisioning, HQC-based encapsulation, and explicit
+long-term/ephemeral exposure modeling.
+

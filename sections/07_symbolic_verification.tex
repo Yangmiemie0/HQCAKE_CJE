@@ -1,0 +1,153 @@
+% !TeX root = ../main.tex
+\section{Tamarin Symbolic Analysis}
+\label{sec:formal-verification}
+
+We use the Tamarin prover~\citep{MeierEtAl2013Tamarin} to examine the
+protocol's message flow, authentication
+correspondences, and secret-exposure behavior in a symbolic model. The
+analysis complements the computational results of
+Section~\ref{sec:analysis}: it checks traces of the specified protocol and
+reveal rules, without re-establishing the computational security of HQC or
+the auxiliary primitives.
+
+\subsection{Symbolic Model and Security Properties}
+\label{subsec:tamarin-scope}
+
+The model represents the three-message exchange of
+Section~\ref{sec:scheme} using symbolic constructors, equations, and state
+transitions. It retains the two identity-related \textsf{MixEncaps} sources
+$K_1,K_2$, the ephemeral HQC source $K_3$, their transcript-bound key
+schedule, and both direction-specific confirmation tags. The adversary
+controls the communication channel and obtains secrets through the modeled
+reveal rules. The exposure dependencies follow
+Section~\ref{subsec:freshness} and
+Table~\ref{tab:exposure-matrix}; concrete HQC computations are not modeled
+at the bit level.
+
+The principal trace properties are session-key secrecy, key agreement,
+origin authentication, and correctness of the acceptance and erasure order.
+As specified in Section~\ref{subsec:security-goals}, authentication is an
+\emph{injective acceptance-to-origin correspondence}: the origin lemmas
+establish the existence of the relevant honest peer event, and separate
+uniqueness lemmas restrict that event to a single matching origin. This
+does not require both parties to accept. In particular, after $A$ verifies
+$\tau_B$ and sends $M_3$, the adversary may suppress $M_3$ before $B$
+accepts. The model also permits multiple responder sessions induced by a
+replayed $M_1$; responder ephemeral-state and reveal facts are indexed by
+$(M_1,T_0,\mathsf{SK})$ to distinguish these executions.
+
+\subsection{Staged Verification Strategy}
+\label{subsec:tamarin-stages}
+
+Verification is divided into five stages to keep each modeled compromise
+condition explicit. Stage~1 checks the uncompromised exchange, including
+\textsf{PartialMatch} reachability. Stage~2 introduces long-term compromise
+and directional key-compromise impersonation (KCI). Stage~3 checks the
+fresh exposure patterns $E_A+E_B$, $L_A+E_B$, and $L_B+E_A$ in separate
+models; two additional models establish expected key-recovery traces under
+the non-fresh patterns $L_A+E_A$ and $L_B+E_B$. Stage~4 examines historical
+\textsf{FullMatch} sessions after bilateral acceptance and secure erasure,
+followed by disclosure of both long-term secret domains. Stage~5 considers
+KGC compromise only \emph{after} the same bilateral acceptance and erasure
+conditions. The combined Stage~3 development model was not used as
+verification evidence because its proof search exhausted the available
+memory; the reported results come from the five split models.
+
+Across the stages, the symbolic protocol and the definitions of the three
+key sources remain fixed. Reveal rules vary according to the designated
+experiment. Secure erasure is represented by consumption of session-local
+linear state facts, preventing subsequent reveal rules from retrieving the
+erased values.
+
+\subsection{Verification Results}
+\label{subsec:tamarin-results}
+
+Table~\ref{tab:tamarin-summary} reports the results of the staged models.
+The original verification record contains 33 verified lemmas: 9 in
+Stage~1, 10 in Stage~2, 10 across the five Stage~3 models, and 2 each in
+Stages~4 and 5. Executability witnesses accompany the security lemmas so
+that the reported secrecy properties are not interpreted without reachable
+honest executions.
+
+\begin{Table*}[t]
+\centering
+\caption{Summary of the staged Tamarin verification.}
+\label{tab:tamarin-summary}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}
+  >{\raggedright\arraybackslash}p{0.12\linewidth}
+  >{\raggedright\arraybackslash}p{0.29\linewidth}
+  >{\raggedright\arraybackslash}X
+  >{\centering\arraybackslash}p{0.12\linewidth}@{}}
+\toprule
+\textbf{Stage} & \textbf{Exposure / scenario} &
+\textbf{Verified properties} & \textbf{Lemmas} \\
+\midrule
+1 & Core exchange &
+Executability, key secrecy/agreement, origin correspondence and
+uniqueness, \textsf{PartialMatch} reachability & 9 \\
+2 & Long-term disclosure; KCI &
+Directional KCI authentication/secrecy, uniqueness, $L_A+L_B$
+secrecy, peer-compromise exceptions & 10 \\
+3A--3C & $E_A+E_B$; $L_A+E_B$; $L_B+E_A$ &
+Fresh-session secrecy and executability for each exposure & 6 \\
+3D-1/2 & $L_A+E_A$; $L_B+E_B$ &
+Non-fresh key-recovery reachability and executability & 4 \\
+4 & Post-erasure $L_A+L_B$ &
+Historical-session secrecy and executable witness & 2 \\
+5 & Post-erasure KGC compromise &
+Historical-session symbolic secrecy and executable witness & 2 \\
+\midrule
+\multicolumn{3}{r}{\textbf{Total}} & \textbf{33} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize\emph{Note.} Each result applies to its designated staged
+model and reveal conditions. The Stage~3D key-recovery witnesses are
+expected non-fresh traces, not secrecy guarantees.
+\end{minipage}
+\end{Table*}
+
+\paragraph{Authentication and KCI}
+Stage~1 verifies the two acceptance-to-origin correspondences together
+with the associated origin-uniqueness lemmas, supporting bidirectional
+injective origin authentication within the encoded event semantics.
+The verified \texttt{partial\_match\_reachable} witness confirms the
+asymmetric acceptance behavior: $A$ may accept although $B$ has not
+received $M_3$. Stage~2 extends the correspondence and uniqueness checks
+to the specified directional KCI cases, while preserving the exceptions
+for an already compromised peer.
+
+\paragraph{Secret exposure}
+The Stage~3A--3C secrecy lemmas cover the three fresh exposure combinations
+identified in Table~\ref{tab:exposure-matrix}. The complementary
+Stage~3D-1/2 traces demonstrate key recovery after same-party long-term
+and ephemeral disclosure, consistent with the model's non-fresh boundary.
+These results check the symbolic reveal structure; they do not constitute
+additional computational proofs of the individual HQC contributions.
+
+\paragraph{Erasure and subsequent compromise}
+Stage~4 verifies historical-session secrecy after \textsf{FullMatch},
+bilateral acceptance, and erasure, followed by disclosure of $L_A+L_B$.
+Stage~5 extends this \emph{post-session} experiment: after both parties
+accept and erase their session-local secrets, the compromise rule discloses
+the KGC master secret, authorization-signing secret, and both target
+long-term identity domains. The corresponding executable witness and
+secrecy lemma are verified in the stated symbolic model. Neither stage
+covers an earlier compromise that precedes the required erasure.
+
+\subsection{Scope of Symbolic Guarantees}
+\label{subsec:tamarin-boundary}
+
+The results hold under the modeled Dolev--Yao adversary, symbolic KEM and
+key-derivation equations, session-state rules, and stated reveal timing.
+They do not establish the IND-CCA2 security of HQC, the security of the KGC
+signature, PRF/MAC/KDF assumptions, or the ROM reductions and conditional
+QROM extension of Section~\ref{sec:analysis}. In particular, the Stage~5
+result is a restricted post-erasure secrecy property, not general
+KGC-compromise resilience. Thus, the symbolic analysis checks the protocol's
+control flow and compromise semantics, while Section~\ref{sec:analysis}
+provides the separate computational treatment under its explicit assumptions.

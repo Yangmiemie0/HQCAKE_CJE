@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-26",
+  "previous": [
+    "HQC_AKE_Literature_Watchlist_2026-11-19.json",
+    "HQC_AKE_Literature_Comparison_Addendum_2026-11-19.md"
+  ],
+  "checks": [
+    {
+      "id": "2026/739",
+      "doi": "10.46586/tches.v2026.i3.377-401",
+      "revision": "2026-11-23",
+      "status": "TCHES 2026 published; minor ePrint revision",
+      "delta": "Weekly revision verified; version content diff unavailable",
+      "evidence": "IACR abstract, history and DOI registration"
+    },
+    {
+      "id": "2026/1906",
+      "revision": "2026-11-23",
+      "status": "preprint",
+      "delta": "Weekly revision verified; version content diff unavailable",
+      "evidence": "IACR abstract and history"
+    },
+    {
+      "id": "2026/2585",
+      "version": "2026-10-24",
+      "status": "preprint",
+      "delta": "Newly compared, not newly published",
+      "evidence": "Primary full text, §§4, D.1, D.5"
+    },
+    {
+      "id": "2026/468",
+      "revision": "2026-09-15",
+      "status": "ASIACRYPT 2026 accepted per IACR",
+      "delta": "Newly tracked, not weekly revision"
+    },
+    {
+      "id": "2026/1992",
+      "revision": "2026-10-08",
+      "delta": "No revision found; full text still unverified"
+    },
+    {
+      "id": "2026/1581",
+      "revision": "2026-08-14",
+      "delta": "No revision found"
+    },
+    {
+      "id": "2025/657",
+      "revision": "2026-06-16",
+      "delta": "No revision found"
+    },
+    {
+      "id": "2023/1933",
+      "delta": "No weekly change found in IACR history"
+    },
+    {
+      "id": "2022/539",
+      "doi": "10.1145/3548606.3560577",
+      "delta": "No weekly change found in IACR history"
+    },
+    {
+      "id": "2025/481",
+      "delta": "No weekly change found in IACR history"
+    }
+  ],
+  "hqc": {
+    "spec": "5.1 (2026-11-09)",
+    "tag": "v5.1.0",
+    "commit": "06567ccbad10580d78dd7863b15d23f41076d57f",
+    "nist": "No verified public draft, final standard or confirmed date",
+    "ietf_tls": "draft-preussmattsson-tls-hqckem-03"
+  }
+}

@@ -1,0 +1,156 @@
+% Replace the final subsection of sections/04_system_model.tex with this text.
+% The preamble declares \newtheorem{definition}{Definition} in the emsart style.
+\subsection{Security Definitions}
+\label{subsec:security-goals}
+
+The definitions below draw on the session model and matching rules in
+Section~\ref{subsec:system-entities}, together with the adversarial queries
+and freshness conditions in Section~\ref{subsec:adversary-queries}.
+The experiments for session-key indistinguishability and forward secrecy
+check freshness at the end of execution. The authentication experiment
+evaluates freshness at each local acceptance event.
+
+\par\smallskip\noindent\textbf{Correctness.}\enspace
+Let $\Pi$ denote the protocol specified in Section~\ref{sec:scheme}.
+Two honest parties execute $\Pi$ using valid identity material.
+All messages sent by either party are delivered promptly and without
+modification. A successful execution requires both parties to derive the
+same session key and accept. Let $\mathsf{CorrectnessFail}$ denote the event
+that this requirement is violated. This event includes protocol aborts or
+session-key mismatches resulting from a shared-secret mismatch in HQC-KEM.
+
+\begin{definition}[(Correctness)]
+\label{def:correctness}
+The protocol $\Pi$ is correct if the following bound holds for the honest
+execution described above.
+\[
+ \Pr[\mathsf{CorrectnessFail}]\leq\operatorname{negl}(\lambda).
+\]
+\end{definition}
+
+\par\smallskip\noindent\textbf{Session-Key Indistinguishability.}\enspace
+The adversary $\mathcal A$ interacts with the experiment through the queries
+in Section~\ref{subsec:adversary-queries} and may invoke $\mathsf{Test}(\pi)$
+to obtain a challenge for session $\pi$. At the time of the query, $\pi$ must
+have computed its session key and still hold it. The identities of its owner
+and intended peer must both be registered as honest. For example, a responder
+that has sent $M_2$ may be tested while waiting for $M_3$. At most one
+$\mathsf{Test}$ query may succeed in each execution, and an invalid query
+returns $\bot$.
+
+To answer a valid $\mathsf{Test}$ query, the experiment uses a hidden bit $b$
+sampled uniformly from $\{0,1\}$ at initialization. If $b=1$, the experiment
+returns the real session key held by $\pi$. If $b=0$, it returns an independently
+and uniformly sampled bit string of the same length. After receiving the
+challenge, the adversary may continue to issue the other queries in
+Section~\ref{subsec:adversary-queries} before outputting its guess $b'$ for $b$.
+
+Let $H_{\mathrm{end}}$ denote the execution history when the adversary outputs
+$b'$. If the adversary made a valid $\mathsf{Test}(\pi)$ query and
+$\mathsf{Fresh}(\pi;H_{\mathrm{end}})$ holds, the experiment outputs $1$ when
+$b'=b$ and $0$ otherwise. If no valid $\mathsf{Test}$ query was made or the
+test session fails the final freshness check, the experiment outputs an
+independent uniform bit, following the scoring convention of Dowling and
+Wimalasiri~\cite{DowlingWimalasiri2025PQAG}. Let
+$\mathsf{Exp}^{\mathrm{AKE}}_{\Pi,\mathcal A}(\lambda)$ denote the output of this
+experiment.
+
+\begin{definition}[(Session-Key Indistinguishability)]
+\label{def:session-key-indistinguishability}
+\begin{equation}
+\label{eq:ake-advantage}
+\begin{aligned}
+ \Adv^{\mathrm{AKE}}_{\Pi,\mathcal A}(\lambda)
+ & = 2\left|
+  \Pr\!\left[\mathsf{Exp}^{\mathrm{AKE}}_{\Pi,\mathcal A}(\lambda)=1\right]
+  -\tfrac12
+ \right|.
+\end{aligned}
+\end{equation}
+The protocol $\Pi$ satisfies session-key indistinguishability if this
+advantage is negligible in $\lambda$ for every probabilistic polynomial-time
+adversary $\mathcal A$.
+\end{definition}
+
+\par\smallskip\noindent\textbf{Erasure-Based Forward Secrecy.}\enspace
+The forward-secrecy experiment uses the same challenge procedure and applies
+additional checks at the end of execution. The final history must contain a
+peer session $\rho$ such that $\pi$ and $\rho$ fully match and the conditions
+below hold for the pair.
+
+Both sessions must have completed the erasures specified in
+Section~\ref{sec:scheme}. If either party's long-term secret material is
+exposed during the execution, its first exposure must occur after both
+sessions have completed those erasures. The ephemeral random inputs of
+both sessions, the KGC master secret, and the KGC signing private key must
+remain unrevealed throughout the execution.
+
+If the challenge was valid, the test session is fresh in the final history,
+and the additional conditions hold, the experiment outputs $1$ if $b'=b$ and
+$0$ if $b'\ne b$. If any of these conditions fails, the experiment outputs an
+independent uniform bit. Let $\mathsf{Exp}^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)$
+denote the output of this experiment.
+
+\begin{definition}[(Erasure-Based Forward Secrecy)]
+\label{def:erasure-forward-secrecy}
+\[
+ \Adv^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)
+ = 2\left|
+  \Pr\!\left[\mathsf{Exp}^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)=1\right]
+  -\tfrac12
+ \right|.
+\]
+The protocol $\Pi$ satisfies erasure-based forward secrecy if this advantage
+is negligible in $\lambda$ for every probabilistic polynomial-time adversary
+$\mathcal A$.
+\end{definition}
+
+\par\smallskip\noindent\textbf{Mutual Authentication and Key Confirmation.}\enspace
+The adversary drives session execution using the registration, message
+delivery, and reveal queries in Section~\ref{subsec:adversary-queries}.
+When the responder generates $\tau_B$, the experiment records
+$\mathsf{Origin}_B(T_0,\tau_B)$. When the initiator generates $\tau_A$,
+the experiment records $\mathsf{Origin}_A(T_0,\tau_B,\tau_A)$.
+The experiment records $\mathsf{Accept}_A$ and $\mathsf{Accept}_B$ when the
+initiator and responder, respectively, meet their local acceptance conditions
+in Section~\ref{subsec:session-state-events}. For each event, the experiment
+records the local session and the session key already derived by that session.
+
+For an acceptance event of session $\pi$ at time $t$, let $H_t$ denote the
+execution history up to and including that event. Authentication freshness
+is defined by the following predicate.
+\[
+ \mathsf{AuthFresh}(\pi;H_t):=\mathsf{Fresh}(\pi;H_t).
+\]
+
+For each acceptance that satisfies authentication freshness, the experiment
+checks for a prior origin event of the intended honest peer. For an origin
+event to correspond to an acceptance, the two sessions must name each other's
+owners as their intended peers and have complementary roles. For an initiator's
+acceptance, a corresponding event must be of type $\mathsf{Origin}_B$, and the
+two sessions must agree on $(T_0,\tau_B)$. For a responder's acceptance, a
+corresponding event must be of type $\mathsf{Origin}_A$, and the two sessions
+must agree on $(T_0,\tau_B,\tau_A)$.
+
+Each acceptance that satisfies authentication freshness must correspond to
+exactly one such origin event, and the two events must record the same session
+key. Injective agreement~\cite{Lowe1997AuthenticationHierarchy} requires that,
+in each direction, distinct acceptances satisfying authentication freshness
+correspond to distinct origin events. Let $\mathsf{BadAuth}$ denote the event
+that any of these requirements is violated.
+
+\begin{definition}[(Mutual Authentication and Key Confirmation)]
+\label{def:mutual-authentication}
+The protocol $\Pi$ provides mutual authentication and key confirmation if the
+following bound holds for every probabilistic polynomial-time adversary
+$\mathcal A$.
+\begin{equation}
+\label{eq:auth-failure}
+ \Pr[\mathsf{BadAuth}]\leq\operatorname{negl}(\lambda).
+\end{equation}
+\end{definition}
+
+Suppose a party's long-term secret material has already been exposed when it
+accepts. If that acceptance satisfies authentication freshness and lacks a
+corresponding honest peer origin event, it represents a successful
+key-compromise impersonation (KCI) attack and is counted in $\mathsf{BadAuth}$.

@@ -1,0 +1,453 @@
+% !TeX root = ../main.tex
+\section{System and Security Model}
+\label{sec:system-model}
+
+\label{subsec:model-overview}
+
+The model adapts the ID-eCK framework of
+Fujioka et al.~\citep{FujiokaEtAl2013IdECK}.
+An active adversary controls communication and repository responses and
+obtains secret information through the queries defined below.
+The model distinguishes key computation from acceptance because the
+session key is computed before key confirmation is complete.
+It also distinguishes the effects of disclosing the KGC's two secrets.
+Disclosure of the master secret exposes derivable user secrets, whereas
+disclosure of the signing key allows the adversary to sign substituted
+identity material.
+
+\subsection{System and Sessions}
+\label{subsec:system-entities}
+\label{subsec:session-state-events}
+\label{subsec:partnership}
+
+\par\smallskip\noindent\textbf{System and identity provisioning.}
+The KGC follows the prescribed procedures for system initialization and
+identity provisioning. Users obtain the system parameters and the KGC's
+verification key over an authenticated channel and receive their
+long-term secret material over an authenticated and confidential channel.
+The KGC publishes the identity public material it issues in a repository.
+
+The registration query determines whether an identity is honest or
+adversary-controlled. The adversary obtains the user secret material
+for the identities it controls. Each identity may be registered only
+once, and subsequent secret exposure does not change its designation.
+Each registered identity has one KGC-issued epoch configuration per
+experiment.
+
+\par\smallskip\noindent\textbf{Local sessions and states.}
+In the security experiment, each user may run polynomially many local
+sessions, possibly concurrently. For each session $\pi$, the experiment
+records the identities of its owner and intended peer, its role, the
+configuration used for each party, and the messages it sends and receives.
+The experiment also records whether the session has computed its key,
+accepted, or aborted.
+
+Before sending its first protocol message, a session validates both
+parties' identity public material against the selected identities,
+epochs, $\mathsf{suiteID}$, and the current validation time, as
+specified in Section~\ref{sec:scheme}. Upon successful validation,
+the session fixes the resulting identity descriptors and
+$\mathsf{suiteID}$ for the remainder of the exchange.
+
+A session completes key computation when it derives
+$\widetilde{\mathsf{SK}}$. Table~\ref{tab:session-states} gives the
+key-computation and local acceptance events for each role.
+
+\begin{table}[htbp]
+\centering
+\caption{Key computation and local acceptance by role.}
+\label{tab:session-states}
+\begingroup
+\small
+\begin{tabularx}{\columnwidth}{@{}l
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+Role & Key computation & Local acceptance \\
+\midrule
+Initiator $A$
+  & Derives $\widetilde{\mathsf{SK}}$ while processing $M_2$.
+  & Verifies $\tau_B$ and successfully completes the local send of $M_3$. \\
+Responder $B$
+  & Derives $\widetilde{\mathsf{SK}}$ while preparing $M_2$.
+  & Receives and parses $M_3$ and successfully verifies $\tau_A$. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}
+
+\par\smallskip\noindent\textbf{Session matching.}
+We write $\mathsf{PartialMatch}(\pi,\rho)$ when both local sessions
+have honestly registered owners and satisfy the following conditions.
+\begin{enumerate}
+  \item Each session's intended peer identity equals the other session's
+        owner identity, and one session is an initiator while the other
+        is a responder.
+  \item The sessions agree on both parties' identity descriptors,
+        including their epochs, and on $\mathsf{suiteID}$.
+  \item For $M_1$, the initiator's sent copy and the responder's received
+        copy yield the same initiator identity descriptor upon successful
+        validation of the identity public material in each copy. All
+        other fields have identical byte encodings. The responder's
+        sent $M_2$ and the initiator's received $M_2$ are byte-for-byte
+        identical. The sessions also have the same $T_0$.
+\end{enumerate}
+
+The sessions fully match, denoted $\mathsf{FullMatch}(\pi,\rho)$, if
+they partially match and both have accepted. Suppose, for example,
+that the two sessions partially match and the network drops $M_3$
+after the initiator successfully sends it. The initiator has accepted,
+while the responder is still waiting for $M_3$, so the sessions are
+only partially matched at that point.
+
+Let $H$ denote the execution history up to the point of evaluation.
+The partner set of $\pi$ in $H$ is
+\begin{equation}
+  \mathsf{EP}(\pi;H)
+  =
+  \{\rho \mid \mathsf{PartialMatch}(\pi,\rho) \text{ holds in } H\}.
+  \label{eq:engaged-partner}
+\end{equation}
+The experiment retains established matching records in $H$ after a
+session accepts, aborts, or erases its secrets.
+Freshness accounts for exposures of all partners in this set.
+
+If the $N_A$ values of honest initiator sessions are pairwise distinct
+and the $N_B$ values of honest responder sessions are pairwise
+distinct, then each session has at most one partner. Executions with
+nonce collisions remain part of the experiment.
+
+\subsection{Adversarial Model and Freshness}
+\label{subsec:adversary-queries}
+\label{subsec:freshness}
+
+The adversary controls online protocol communications and the
+responses of the identity public material repository. It can schedule
+sessions and deliver, modify, delay, replay, or drop protocol messages.
+It chooses subsequent queries adaptively based on the information it
+has obtained.
+
+\par\smallskip\noindent\textbf{Secret material and session randomness.}
+The experiment records long-term user secret material by identity and
+epoch, and ephemeral random inputs by session. For identity
+$\mathsf{ID}_i$ in epoch $e$, let $L_i^e$ denote the complete long-term
+secret material held by the user. It includes the identity
+decapsulation key $\mathsf{dk}_i^{I,e}$ and the long-term mixing secret
+$s_i^{\mathrm{mix},e}$. It also includes any identity root secret, seed,
+or equivalent material that the user retains and that suffices to
+reconstruct these secrets. The experiment records the KGC master
+secret $\mathsf{msk}$ and signing key $sk_{\mathrm{KGC}}$ separately.
+
+The ephemeral random inputs subject to revelation include fresh
+mixing randomness, the independent inputs used to generate the
+ephemeral HQC key pair, and the independently sampled message in
+standard HQC encapsulation. The independently sampled encapsulation
+salts are also among the inputs subject to revelation. Each salt
+becomes public when its ciphertext is exposed on the network. When a
+seed deterministically generates any of these inputs, the experiment
+records that seed as the corresponding random input. The internal message in mixed
+encapsulation is derived from the long-term mixing secret, the
+session's mixing randomness, the public context, and the direction
+label. The nonces $N_A$ and $N_B$ are public fields in $M_1$ and $M_2$,
+respectively.
+
+\par\smallskip\noindent\textbf{Query interfaces.}
+In a registration query, the adversary specifies an unregistered
+identity $\mathsf{ID}_i$. The experiment assigns one epoch $e$ to that
+identity and generates the corresponding identity material as
+specified in Section~\ref{sec:scheme}. The assigned epoch remains
+fixed throughout the experiment.
+
+Table~\ref{tab:security-queries} specifies query access in the classical
+random-oracle model (ROM) and the quantum random-oracle model (QROM).
+The experiment specifies a set $\mathcal O_{\mathrm{pub}}$ of public
+random oracles before execution. At the protocol layer, this set
+contains $H_{\mathrm{mix}},H_{\mathrm{comb}},H_{\mathrm{tr}}$.
+Any additional public random oracles used by the primitive
+instantiation are specified as part of this set.
+
+\begin{Table*}[t]
+\centering
+\caption{Adversarial query interfaces in the ROM and QROM.}
+\label{tab:security-queries}
+\small
+\newcommand{\SharedQueryResponse}[1]{%
+  \multicolumn{2}{p{\dimexpr0.62\linewidth+2\tabcolsep\relax}}{#1}}
+\begin{tabular}{p{0.29\linewidth}p{0.31\linewidth}p{0.31\linewidth}}
+\hline
+Query & ROM experiment & QROM experiment\\
+\hline
+$\mathsf{CreateUser}(\mathsf{ID}_i)$
+& \SharedQueryResponse{Registers $\mathsf{ID}_i$ as honest.}\\
+$\mathsf{CreatePeer}(\mathsf{ID}_i)$
+& \SharedQueryResponse{Registers $\mathsf{ID}_i$ as adversary-controlled and returns $L_i^e$.}\\
+$\mathsf{Send}(\pi,m)$
+& \SharedQueryResponse{Starts or advances $\pi$ on input $m$ and returns any outgoing message.}\\
+$\mathsf{IdentityKeyReveal}(\mathsf{ID}_i,e)$
+& \SharedQueryResponse{Returns $L_i^e$.}\\
+$\mathsf{EphemeralKeyReveal}(\pi)$
+& \SharedQueryResponse{Returns the ephemeral random inputs generated by $\pi$ so far.}\\
+$\mathsf{SessionKeyReveal}(\pi)$
+& \SharedQueryResponse{Returns the session key currently held by $\pi$.}\\
+$\mathsf{MasterKeyReveal}$
+& \SharedQueryResponse{Returns $\mathsf{msk}$.}\\
+$\mathsf{SigningKeyReveal}$
+& \SharedQueryResponse{Returns $sk_{\mathrm{KGC}}$.}\\
+$\mathsf{CorruptKGC}$
+& \SharedQueryResponse{Returns $\mathsf{msk}$ and $sk_{\mathrm{KGC}}$.}\\
+$\mathsf{Test}(\pi)$
+& \SharedQueryResponse{Returns the challenge for $\pi$ specified in
+  Section~\ref{subsec:security-goals}.}\\
+Public random oracle $O\in\mathcal O_{\mathrm{pub}}$
+& Classical access on a concrete input.
+& Quantum access, including superposition queries.\\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.96\linewidth}
+\raggedright
+Merged entries use classical inputs and outputs in both experiments.
+The protocol and the adversary share the same sampled instance of each
+public random oracle within an experiment.
+\end{minipage}
+\end{Table*}
+
+To start an initiator session, the adversary specifies the initiator
+and intended peer from the registered identities. To start a responder
+session, the adversary delivers an initial message to a registered
+recipient. The experiment reads the claimed initiator identity and
+epoch from the identity public material in $M_1$ and uses them as
+the responder's intended peer identity and epoch. In both cases, the
+experiment runs the corresponding procedure in
+Section~\ref{sec:scheme}, including its identity checks.
+The experiment assigns each new session an identifier for subsequent
+queries. Each $\mathsf{Send}$ query completes one local phase and
+updates the session state before returning. The adversary may then
+schedule another message delivery or issue a reveal query. For example,
+after the responder sends $M_2$ and while it awaits $M_3$,
+$\mathsf{SessionKeyReveal}$ can return its tentative session key.
+
+The experiment retains the ephemeral random inputs generated by each
+session. $\mathsf{EphemeralKeyReveal}$ can therefore return these inputs
+from the experiment's records even after the implementation has erased
+them. A reveal query for a nonexistent identity configuration or
+session returns $\bot$. $\mathsf{EphemeralKeyReveal}$ returns $\bot$ if
+the session has generated no ephemeral random inputs.
+$\mathsf{SessionKeyReveal}$ returns $\bot$ if the session holds no
+session key at the time of the query.
+
+\par\smallskip\noindent\textbf{Cumulative exposure.}
+The experiment evaluates exposure using the history $H$ up to the point
+of evaluation. It accounts for the information the adversary has
+obtained and the public data available to it at that point. A reveal
+query that returns $\bot$ does not count as a successful reveal.
+The long-term secret material for $(\mathsf{ID}_i,e)$ is exposed if the
+adversary has obtained the complete $L_i^e$ directly or can reconstruct
+it from the information and public data available in $H$ using the
+protocol's derivation algorithms. A subsequent session abort or
+secret erasure does not undo a prior exposure.
+
+Disclosure of $\mathsf{msk}$ exposes the long-term secret material
+of any configuration whose public identity data allow the adversary
+to reconstruct it using the derivation algorithms in
+Section~\ref{sec:scheme}. The same rule applies to configurations
+generated under the same master secret for identities registered
+after its disclosure.
+
+\par\smallskip\noindent\textbf{Freshness.}
+Let $U$ be the owner of the target session $\pi$ and $V$ its intended
+peer. Let $\mathsf{EP}(\pi;H)$ be the partner set of $\pi$ in history
+$H$, as defined in Section~\ref{subsec:partnership}. Each party's
+long-term secret material refers to the complete material for its
+identity and epoch bound to $\pi$. 
+
+A session $\pi$ is fresh in history $H$, denoted by
+$\mathsf{Fresh}(\pi;H)$, if and only if all five conditions below hold.
+
+\begin{enumerate}
+\item \textbf{Basic conditions.} Session $\pi$ has completed key
+  computation, and the identities of its owner and intended peer are
+  both registered as honest.
+
+\item \textbf{Session-key exposure.} The adversary has not obtained
+  the session key of $\pi$ or of any partner session
+  $\rho\in\mathsf{EP}(\pi;H)$ through $\mathsf{SessionKeyReveal}$.
+  Revelation of a tentative session key counts even if the partner
+  session has yet to accept.
+
+\item \textbf{Owner exposure.} If $\mathsf{EphemeralKeyReveal}(\pi)$
+  succeeds in $H$, $U$'s long-term secret material must remain unexposed
+  in $H$.
+
+\item \textbf{Peer exposure.} For every $\rho\in\mathsf{EP}(\pi;H)$,
+  if $\mathsf{EphemeralKeyReveal}(\rho)$ succeeds in $H$, $V$'s
+  long-term secret material must remain unexposed in $H$. If
+  $\mathsf{EP}(\pi;H)$ is empty, $V$'s long-term secret material must
+  remain unexposed in $H$.
+
+\item \textbf{Identity material consistency.} If either
+  $\mathsf{SigningKeyReveal}$ or $\mathsf{CorruptKGC}$ succeeds in $H$,
+  the experiment checks that both identity descriptors and
+  $\mathsf{suiteID}$ used by $\pi$ match the KGC's honest issuance
+  records for the corresponding identities and epochs. Substituted
+  material may pass signature verification after signing-key exposure.
+\end{enumerate}
+
+Freshness requires neither bilateral acceptance nor session-secret
+erasure.
+
+% Replace the final subsection of sections/04_system_model.tex with this text.
+% The preamble declares \newtheorem{definition}{Definition} in the emsart style.
+\subsection{Security Definitions}
+\label{subsec:security-goals}
+
+In the ROM, the adversary is a probabilistic polynomial-time (PPT)
+algorithm. In the QROM, it is a quantum polynomial-time (QPT) algorithm.
+In each model, the adversary interacts with the experiment through the
+interfaces in Table~\ref{tab:security-queries}.
+
+The experiments for session-key indistinguishability and forward secrecy
+check freshness at the end of execution. The authentication experiment
+evaluates freshness at each local acceptance event.
+
+\par\smallskip\noindent\textbf{Correctness.}\enspace
+Let $\Pi$ denote the protocol specified in Section~\ref{sec:scheme}.
+Two honest parties execute $\Pi$ using identity material that is
+valid at the time of each validation. Each local transmission succeeds,
+and every protocol message is delivered promptly and without modification.
+Let $\mathsf{CorrectnessFail}$ denote the event that either party fails
+to accept or the two parties derive different session keys.
+
+\begin{definition}[(Correctness)]
+\label{def:correctness}
+The protocol $\Pi$ is correct if the following bound holds for the honest
+execution described above.
+\[
+ \Pr[\mathsf{CorrectnessFail}]\leq\operatorname{negl}(\lambda).
+\]
+\end{definition}
+
+\par\smallskip\noindent\textbf{Session-Key Indistinguishability.}\enspace
+The adversary $\mathcal A$ interacts with the experiment through the queries
+in Section~\ref{subsec:adversary-queries} and may invoke $\mathsf{Test}(\pi)$
+to obtain a challenge for session $\pi$. At the time of the query, $\pi$ must
+have computed its session key and still hold it. The identities of its owner
+and intended peer must both be registered as honest. For example, a responder
+that has sent $M_2$ may be tested while waiting for $M_3$. At most one
+$\mathsf{Test}$ query may succeed in each execution, and an invalid query
+returns $\bot$.
+
+To answer a valid $\mathsf{Test}$ query, the experiment uses a hidden bit $b$
+sampled uniformly from $\{0,1\}$ at initialization. If $b=1$, the experiment
+returns the real session key held by $\pi$. If $b=0$, it returns an independently
+and uniformly sampled bit string of the same length. After receiving the
+challenge, the adversary may continue to issue the other queries in
+Section~\ref{subsec:adversary-queries} before outputting its guess $b'$ for $b$.
+
+Let $H_{\mathrm{end}}$ denote the execution history when the adversary outputs
+$b'$. If the adversary made a valid $\mathsf{Test}(\pi)$ query and
+$\mathsf{Fresh}(\pi;H_{\mathrm{end}})$ holds, the experiment outputs $1$ when
+$b'=b$ and $0$ otherwise. If no valid $\mathsf{Test}$ query was made or the
+test session fails the final freshness check, the experiment outputs an
+independent uniform bit, following the scoring convention of Dowling and
+Wimalasiri~\cite{DowlingWimalasiri2025PQAG}. Let
+$\mathsf{Exp}^{\mathrm{AKE}}_{\Pi,\mathcal A}(\lambda)$ denote the output of this
+experiment.
+
+\begin{definition}[(Session-Key Indistinguishability)]
+\label{def:session-key-indistinguishability}
+\begin{equation}
+\label{eq:ake-advantage}
+\begin{aligned}
+ \Adv^{\mathrm{AKE}}_{\Pi,\mathcal A}(\lambda)
+ & = 2\left|
+  \Pr\!\left[\mathsf{Exp}^{\mathrm{AKE}}_{\Pi,\mathcal A}(\lambda)=1\right]
+  -\tfrac12
+ \right|.
+\end{aligned}
+\end{equation}
+The protocol $\Pi$ satisfies session-key indistinguishability in a given
+model if this advantage is negligible in $\lambda$ for every adversary
+$\mathcal A$ allowed by that model.
+\end{definition}
+
+\par\smallskip\noindent\textbf{Erasure-Based Forward Secrecy.}\enspace
+The forward-secrecy experiment uses the same challenge procedure and applies
+additional checks at the end of execution. The final history must contain a
+peer session $\rho$ such that $\pi$ and $\rho$ fully match and the conditions
+below hold for the pair.
+
+Both sessions must have completed the erasures specified in
+Section~\ref{sec:scheme}. If either party's long-term secret material is
+exposed during the execution, its first exposure must occur after both
+sessions have completed those erasures. Throughout the execution,
+no $\mathsf{EphemeralKeyReveal}$ query may succeed for either session.
+No adversarial query may reveal the KGC master secret or its signing
+private key.
+
+If the challenge was valid, the test session is fresh in the final history,
+and the additional conditions hold, the experiment outputs $1$ if $b'=b$ and
+$0$ if $b'\ne b$. If any of these conditions fails, the experiment outputs an
+independent uniform bit. Let $\mathsf{Exp}^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)$
+denote the output of this experiment.
+
+\begin{definition}[(Erasure-Based Forward Secrecy)]
+\label{def:erasure-forward-secrecy}
+\[
+ \Adv^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)
+ = 2\left|
+  \Pr\!\left[\mathsf{Exp}^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)=1\right]
+  -\tfrac12
+ \right|.
+\]
+The protocol $\Pi$ satisfies erasure-based forward secrecy in a given
+model if this advantage is negligible in $\lambda$ for every adversary
+$\mathcal A$ allowed by that model.
+\end{definition}
+
+\par\smallskip\noindent\textbf{Mutual Authentication and Key Confirmation.}\enspace
+In the authentication experiment, the adversary may issue any query
+specified in Section~\ref{subsec:adversary-queries} except $\mathsf{Test}$.
+When the responder generates $\tau_B$, the experiment records
+$\mathsf{Origin}_B(T_0,\tau_B)$. When the initiator generates $\tau_A$,
+the experiment records $\mathsf{Origin}_A(T_0,\tau_B,\tau_A)$.
+The experiment records $\mathsf{Accept}_A$ and $\mathsf{Accept}_B$ when the
+initiator and responder, respectively, meet their local acceptance conditions
+in Section~\ref{subsec:session-state-events}. For each event, the experiment
+records the local session, its transcript $T_0$, the confirmation tags
+used in the correspondence check, and the session key derived by
+that session.
+
+For an acceptance event of session $\pi$ at time $t$, let $H_t$ denote the
+execution history up to and including that event. Authentication freshness
+is defined by the following predicate.
+\[
+ \mathsf{AuthFresh}(\pi;H_t):=\mathsf{Fresh}(\pi;H_t).
+\]
+
+For each acceptance that satisfies authentication freshness, the experiment
+checks for a prior origin event of the intended honest peer. For an origin
+event to correspond to an acceptance, the two sessions must name each other's
+owners as their intended peers and have complementary roles. For an initiator's
+acceptance, a corresponding event must be of type $\mathsf{Origin}_B$, and the
+two sessions must agree on $(T_0,\tau_B)$. For a responder's acceptance, a
+corresponding event must be of type $\mathsf{Origin}_A$, and the two sessions
+must agree on $(T_0,\tau_B,\tau_A)$.
+
+Each acceptance that satisfies authentication freshness must correspond to
+exactly one such origin event, and the two events must record the same session
+key. Injective agreement~\cite{Lowe1997AuthenticationHierarchy} requires that,
+in each direction, distinct acceptances satisfying authentication freshness
+correspond to distinct origin events. Let $\mathsf{BadAuth}$ denote the event
+that any of these requirements is violated.
+
+\begin{definition}[(Mutual Authentication and Key Confirmation)]
+\label{def:mutual-authentication}
+The protocol $\Pi$ provides mutual authentication and key confirmation in
+a given model if the following bound holds for every adversary
+$\mathcal A$ allowed by that model.
+\begin{equation}
+\label{eq:auth-failure}
+ \Pr[\mathsf{BadAuth}]\leq\operatorname{negl}(\lambda).
+\end{equation}
+\end{definition}

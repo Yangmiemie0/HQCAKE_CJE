@@ -1,0 +1,468 @@
+% Confirmed Section 5.2 replacement, delivered 2026-11-13.
+% Replace the existing subsection with this file's complete contents.
+% Uses only packages and macros already loaded in main.tex.
+% The unused legacy label eq:mix-message is retired: its computation is
+% specified directly in Algorithm MixEncaps below.
+\subsection{Online Authenticated Key Exchange}
+\label{subsec:online-key-exchange}
+
+Initiator $A$ and responder $B$ exchange three messages to establish a
+session key. Algorithms~\ref{alg:mixencaps}
+and~\ref{alg:derive-session-keys} specify mixed encapsulation and
+session-key derivation, while Algorithms~\ref{alg:initiator-start}--%
+\ref{alg:responder-finish} specify the local execution phases.
+
+\par\smallskip\noindent\textbf{Mixed encapsulation.}
+\label{subsec:mixencaps}
+Each party forms the following ordered pair from its successful outputs
+of Algorithm~\ref{alg:validate-ipm}:
+\[
+\mathcal I=\bigl(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B}\bigr).
+\]
+Grouped field lists introduced in this subsection expand in their
+displayed order inside $\Encode$. This notation preserves the encoding
+of each constituent field.
+
+The two mixed encapsulations use the following public contexts:
+\begin{equation}
+\begin{aligned}
+\mathsf{ctx}_1
+ &=\Encode(\mathsf{suiteID},\mathsf{initiator},
+   \mathcal I,N_A,\mathsf{ek}_A^E),\\
+\mathsf{ctx}_2
+ &=\Encode(\mathsf{suiteID},\mathsf{responder},
+   \mathcal I,N_A,N_B,\mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I}).
+\end{aligned}
+\label{eq:mix-contexts}
+\end{equation}
+Algorithm~\ref{alg:mixencaps} derives the internal HQC message from the
+sender's long-term mixing secret, fresh session randomness, public
+context, and direction label. It then samples an independent salt and
+applies the HQC computations specified in
+Section~\ref{subsec:hqc-overview}~\citep{HQC2026}.
+The output of $H_{\mathrm{mix}}$ has length $\lceil k/8\rceil$ bytes,
+matching the internal HQC message length. The parameter
+$\ell_{\mathrm{salt}}$ denotes the HQC salt length in bits.
+
+\begin{algorithm}[htbp]
+\caption{MixEncaps}
+\label{alg:mixencaps}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},\mathsf{ek}_j^{I,e_j},
+ s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},\mathsf{ctx},d$
+\Ensure $(K,\mathsf{ct})$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State $x\gets\Encode(d,s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},\mathsf{ctx})$
+\State $m\gets H_{\mathrm{mix}}(x)$
+\State $\mathsf{salt}\xleftarrow{\$}\{0,1\}^{\ell_{\mathrm{salt}}}$
+\State $(K,\theta)\gets G(H(\mathsf{ek}_j^{I,e_j})\concat m\concat\mathsf{salt})$
+\State $\mathsf{c}_{\mathrm{PKE}}\gets\PKEEnc(\mathsf{ek}_j^{I,e_j},m,\theta)$
+\State $\mathsf{ct}\gets(\mathsf{c}_{\mathrm{PKE}},\mathsf{salt})$
+\State \Return $(K,\mathsf{ct})$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+The recipient processes the ciphertext using standard HQC decapsulation
+with the corresponding identity decapsulation key.
+
+\par\smallskip\noindent\textbf{Session-key derivation.}
+\label{subsec:key-derivation}
+Table~\ref{tab:kem-contributions} specifies the three contributions and
+their public source information. The contribution index determines
+their order in the combiner.
+
+\begin{table}[htbp]
+\centering
+\caption{Key contributions and public source information.}
+\label{tab:kem-contributions}
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}c l X@{}}
+\toprule
+$j$ & \begin{tabular}[c]{@{}l@{}}Direction and\\generation\end{tabular} & Public source information\\
+\midrule
+$1$ & \begin{tabular}[c]{@{}l@{}}$A\!\rightarrow\!B$\\mixed encapsulation\end{tabular}
+ & $\mathcal S_1=(\mathsf{ek}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$\\
+$2$ & \begin{tabular}[c]{@{}l@{}}$B\!\rightarrow\!A$\\mixed encapsulation\end{tabular}
+ & $\mathcal S_2=(\mathsf{ek}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$\\
+$3$ & \begin{tabular}[c]{@{}l@{}}$B\!\rightarrow\!A$\\standard HQC\\encapsulation\end{tabular}
+ & $\mathcal S_3=(\mathsf{ek}_A^E,\mathsf{ct}_{BA}^{E})$\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}
+
+For each party, the role, identity descriptor, and nonce form a
+transcript component:
+\[
+\mathcal V_i=(\mathsf{role}_i,\mathsf{IM}_i^{e_i},N_i),
+\qquad i\in\{A,B\},
+\]
+where $\mathsf{role}_A=\mathsf{initiator}$ and
+$\mathsf{role}_B=\mathsf{responder}$.
+Each party constructs the public session record from its fixed identity
+descriptors and the exchanged fields:
+\begin{equation}
+\mathcal P=(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,
+ \mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E}).
+\label{eq:public-session-record}
+\end{equation}
+The source descriptors and pre-confirmation transcript are defined by
+\begin{equation}
+c_j=\Encode(\mathsf{DST}_{\mathrm{src}j},\mathsf{suiteID},\mathcal S_j),
+\quad j\in\{1,2,3\},
+\label{eq:source-contexts}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+T_0&=\Encode(\mathsf{DST}_{\mathrm{AKE}},\mathsf{suiteID},\mathcal P),\\
+\mathsf{th}&=H_{\mathrm{tr}}(T_0).
+\end{aligned}
+\label{eq:preconfirmation-transcript}
+\end{equation}
+The combiner computes the intermediate key from the ordered
+contributions and their source descriptors:
+\begingroup
+\small
+\begin{equation}
+\mathsf{PRK}=H_{\mathrm{comb}}\bigl(
+ \Encode(\mathsf{DST}_{\mathrm{combine}},\mathsf{suiteID},
+ (j,K_j,c_j)_{j=1}^{3})\bigr).
+\label{eq:combiner}
+\end{equation}
+\endgroup
+Key expansion uses the following context strings:
+\[
+\begin{aligned}
+\mathsf{info}_{\mathsf{SK}}
+ &=\Encode(\mathsf{DST}_{\mathsf{SK}},\mathsf{th},\ell_{\mathsf{SK}}),\\
+\mathsf{info}_{\mathrm{cfm},i}
+ &=\Encode(\mathsf{DST}_{\mathrm{cfm}i},\mathsf{th},\ell_{\mathrm{MAC}}),
+ \quad i\in\{A,B\}.
+\end{aligned}
+\]
+Using $\mathsf{PRK}$ as its input key,
+$\mathsf{HKDF.Expand}$~\citep{RFC5869} derives the tentative session key
+and two confirmation keys:
+\begingroup
+\small
+\begin{equation}
+\begin{aligned}
+\widetilde{\mathsf{SK}}
+ &=\mathsf{HKDF.Expand}(\mathsf{PRK},\mathsf{info}_{\mathsf{SK}},L_{\mathsf{SK}}),\\
+K_{\mathrm{cfm},i}
+ &=\mathsf{HKDF.Expand}(\mathsf{PRK},\mathsf{info}_{\mathrm{cfm},i},L_{\mathrm{MAC}}),
+ \quad i\in\{A,B\}.
+\end{aligned}
+\label{eq:session-derivation}
+\end{equation}
+\endgroup
+The configured bit lengths satisfy
+\[
+L_{\mathsf{SK}}=\ell_{\mathsf{SK}}/8,
+\qquad L_{\mathrm{MAC}}=\ell_{\mathrm{MAC}}/8,
+\]
+where $\ell_{\mathsf{SK}}$ and $\ell_{\mathrm{MAC}}$ are multiples of
+eight. The combiner output length and expansion lengths satisfy the
+interface requirements in Section~\ref{subsec:primitive-assumptions}.
+
+\begin{algorithm}[htbp]
+\caption{DeriveSessionKeys}
+\label{alg:derive-session-keys}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},K_1,K_2,K_3,\mathcal P$
+\Ensure $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State Construct $\mathcal S_1,\mathcal S_2,\mathcal S_3$ from $\mathcal P$
+\State $c_j\gets\Encode(\mathsf{DST}_{\mathrm{src}j},\mathsf{suiteID},\mathcal S_j)$,
+ $j\in\{1,2,3\}$
+\State $T_0\gets\Encode(\mathsf{DST}_{\mathrm{AKE}},\mathsf{suiteID},\mathcal P)$
+\State $\mathsf{th}\gets H_{\mathrm{tr}}(T_0)$
+\State Compute $\mathsf{PRK}$ using Eq.~\eqref{eq:combiner}
+\State Derive $\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B}$
+ using Eq.~\eqref{eq:session-derivation}
+\State \Return $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+\par\smallskip\noindent\textbf{Online execution.}
+The session identities, epochs, and cryptographic suite remain fixed
+during execution. Algorithms~\ref{alg:initiator-start}
+and~\ref{alg:responder-reply} validate the identity public material
+against these selected values using Algorithm~\ref{alg:validate-ipm}.
+The two calls to $\mathsf{MixEncaps}$ use the following ordered input
+lists:
+\begin{equation}
+\mathcal X_\nu=(\mathsf{pp},\mathsf{ek}_j^{I,e_j},
+ s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},
+ \mathsf{ctx}_\nu,\mathsf{DST}_{\mathrm{mix}\nu}),
+\label{eq:mix-call-inputs}
+\end{equation}
+where $(\nu,i,j)\in\{(1,A,B),(2,B,A)\}$.
+The key-derivation calls use
+\begin{equation}
+\begin{aligned}
+\mathcal Y_A&=(\mathsf{pp},K_1,\widehat K_2,\widehat K_3,\mathcal P),\\
+\mathcal Y_B&=(\mathsf{pp},\widehat K_1,K_2,K_3,\mathcal P).
+\end{aligned}
+\label{eq:derive-call-inputs}
+\end{equation}
+A call written with $\mathcal X_\nu$ or $\mathcal Y_i$ passes the entries
+of that list as separate arguments in the displayed order.
+The three messages are
+\begin{equation}
+\begin{aligned}
+M_1&=(\mathsf{suiteID},\IPM_A^{e_A},\mathsf{ID}_B,e_B,
+ N_A,\mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I}),\\
+M_2&=(\mathsf{ID}_B,e_B,N_B,\mathsf{ct}_{BA}^{I},
+ \mathsf{ct}_{BA}^{E},\tau_B),\\
+M_3&=(\tau_A).
+\end{aligned}
+\label{eq:online-messages}
+\end{equation}
+The confirmation tags are computed as
+\begin{equation}
+\begin{aligned}
+\tau_B&=\MAC_{K_{\mathrm{cfm},B}}
+ (\Encode(\mathsf{DST}_{B},\mathsf{th})),\\
+\tau_A&=\MAC_{K_{\mathrm{cfm},A}}
+ (\Encode(\mathsf{DST}_{A},\mathsf{th},\tau_B)).
+\end{aligned}
+\label{eq:confirmation-tags}
+\end{equation}
+Message parsing checks the canonical encoding and the field types and
+lengths specified by the configuration. Received copies of
+$\mathsf{suiteID}$, $\mathsf{ID}_B$, and $e_B$ are distinguished by
+primes. In Algorithm~\ref{alg:responder-reply}, $\IPM_A^{e_A}$ is
+obtained from the received $M_1$, whereas $\IPM_B^{e_B}$ is supplied
+locally. The lengths $\ell_N$ and $\ell_r$ are fixed by the
+configuration.
+
+\label{subsec:failure-erasure}
+A failed check or local transmission aborts the session. Each abort
+erases the session secrets and their copies, terminates the session,
+and returns $\bot$.
+Session secrets include ephemeral decapsulation keys and their
+reconstruction material, fresh mixing randomness, encapsulation
+randomness, key contributions, derivation intermediates, confirmation
+keys, and tentative session keys. These erasure rules also cover
+retained internal copies; long-term identity secrets are excluded.
+
+Algorithm~\ref{alg:initiator-start} retains the following state for
+Algorithm~\ref{alg:initiator-finish}:
+\begin{equation}
+\mathsf{st}_A=(\mathcal I,N_A,\mathsf{ek}_A^E,\mathsf{dk}_A^E,
+ \mathsf{ct}_{AB}^{I},K_1,r_A^{\mathrm{mix}}).
+\label{eq:online-state-a}
+\end{equation}
+
+\begin{algorithm}[htbp]
+\caption{InitiatorStart}
+\label{alg:initiator-start}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},(\mathsf{ID}_A,e_A),(\mathsf{ID}_B,e_B),
+ \IPM_A^{e_A},\IPM_B^{e_B},s_A^{\mathrm{mix},e_A},t_A,\mathcal R_A$
+\Ensure $(M_1,\mathsf{st}_A)$, or $\bot$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\For{$i\in\{A,B\}$}
+\State $\mathsf{IM}_i^{e_i}\gets\mathsf{ValidateIPM}
+ (\mathsf{pp},\mathsf{ID}_i,e_i,\IPM_i^{e_i},t_A,\mathcal R_A)$
+\EndFor
+\State \textbf{if} $\bot\in\{\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B}\}$ \textbf{then abort}
+\State $\mathcal I\gets(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})$
+\State Read $\mathsf{ek}_B^{I,e_B}$ from $\mathsf{IM}_B^{e_B}$
+\State $(\mathsf{ek}_A^E,\mathsf{dk}_A^E)\gets\HQCKeyGen()$
+\State $N_A\xleftarrow{\$}\{0,1\}^{\ell_N}$,
+ $r_A^{\mathrm{mix}}\xleftarrow{\$}\{0,1\}^{\ell_r}$
+\State Construct $\mathsf{ctx}_1$ using Eq.~\eqref{eq:mix-contexts}
+\State $(K_1,\mathsf{ct}_{AB}^{I})\gets\mathsf{MixEncaps}(\mathcal X_1)$
+\State Save $\mathsf{st}_A$ using Eq.~\eqref{eq:online-state-a}
+\State Construct $M_1$ using Eq.~\eqref{eq:online-messages}
+\State Send $M_1$ to $B$
+\State \textbf{if} local transmission fails \textbf{then abort}
+\State \Return $(M_1,\mathsf{st}_A)$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+Algorithm~\ref{alg:responder-reply} retains the following state for
+Algorithm~\ref{alg:responder-finish}:
+\begin{equation}
+\mathsf{st}_B=(\mathcal P,\widehat K_1,K_2,K_3,
+ \widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},
+ \mathsf{th},\tau_B,r_B^{\mathrm{mix}}).
+\label{eq:online-state-b}
+\end{equation}
+
+\begin{algorithm}[htbp]
+\caption{ResponderReply}
+\label{alg:responder-reply}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},(\mathsf{ID}_A,e_A),(\mathsf{ID}_B,e_B),\IPM_B^{e_B}$
+\Statex \hspace{\algorithmicindent}$\mathsf{dk}_B^{I,e_B},s_B^{\mathrm{mix},e_B},M_1,t_B,\mathcal R_B$
+\Ensure $(M_2,\mathsf{st}_B)$, or $\bot$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State Parse $M_1$ using Eq.~\eqref{eq:online-messages}
+\State \textbf{if} parsing fails \textbf{then abort}
+\State \textbf{if} $(\mathsf{suiteID}',\mathsf{ID}_B',e_B')
+ \ne(\mathsf{suiteID},\mathsf{ID}_B,e_B)$ \textbf{then abort}
+\For{$i\in\{A,B\}$}
+\State $\mathsf{IM}_i^{e_i}\gets\mathsf{ValidateIPM}
+ (\mathsf{pp},\mathsf{ID}_i,e_i,\IPM_i^{e_i},t_B,\mathcal R_B)$
+\EndFor
+\State \textbf{if} $\bot\in\{\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B}\}$ \textbf{then abort}
+\State $\mathcal I\gets(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})$
+\State Read $\mathsf{ek}_A^{I,e_A}$ from $\mathsf{IM}_A^{e_A}$
+\State $\widehat K_1\gets\HQCDecaps(\mathsf{dk}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$
+\State $N_B\xleftarrow{\$}\{0,1\}^{\ell_N}$,
+ $r_B^{\mathrm{mix}}\xleftarrow{\$}\{0,1\}^{\ell_r}$
+\State Construct $\mathsf{ctx}_2$ using Eq.~\eqref{eq:mix-contexts}
+\State $(K_2,\mathsf{ct}_{BA}^{I})\gets\mathsf{MixEncaps}(\mathcal X_2)$
+\State $(K_3,\mathsf{ct}_{BA}^{E})\gets\HQCEncaps(\mathsf{ek}_A^E)$
+\State Construct $\mathcal P$ using Eq.~\eqref{eq:public-session-record}
+\State $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})
+ \gets\mathsf{DeriveSessionKeys}(\mathcal Y_B)$
+\State $\tau_B\gets\MAC_{K_{\mathrm{cfm},B}}
+ (\Encode(\mathsf{DST}_B,\mathsf{th}))$
+\State Save $\mathsf{st}_B$ using Eq.~\eqref{eq:online-state-b}
+\State Construct $M_2$ using Eq.~\eqref{eq:online-messages}
+\State Send $M_2$ to $A$
+\State \textbf{if} local transmission fails \textbf{then abort}
+\State \Return $(M_2,\mathsf{st}_B)$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{InitiatorFinish}
+\label{alg:initiator-finish}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},\mathsf{dk}_A^{I,e_A},\mathsf{st}_A,M_2$
+\Ensure $(M_3,\mathsf{SK})$, or $\bot$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State $(\mathcal I,N_A,\mathsf{ek}_A^E,\mathsf{dk}_A^E,
+ \mathsf{ct}_{AB}^{I},K_1,r_A^{\mathrm{mix}})\gets\mathsf{st}_A$
+\State $(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})\gets\mathcal I$
+\State Read $(\mathsf{ID}_B,e_B)$ from $\mathsf{IM}_B^{e_B}$
+\State Parse $M_2$ using Eq.~\eqref{eq:online-messages}
+\State \textbf{if} parsing fails \textbf{then abort}
+\State \textbf{if} $(\mathsf{ID}_B',e_B')\ne(\mathsf{ID}_B,e_B)$ \textbf{then abort}
+\State $\widehat K_2\gets\HQCDecaps(\mathsf{dk}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$
+\State $\widehat K_3\gets\HQCDecaps(\mathsf{dk}_A^{E},\mathsf{ct}_{BA}^{E})$
+\State Construct $\mathcal P$ using Eq.~\eqref{eq:public-session-record}
+\State $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})
+ \gets\mathsf{DeriveSessionKeys}(\mathcal Y_A)$
+\State $\tau_B^*\gets\MAC_{K_{\mathrm{cfm},B}}
+ (\Encode(\mathsf{DST}_B,\mathsf{th}))$
+\State \textbf{if} $\tau_B\ne\tau_B^*$ \textbf{then abort}
+\State $\tau_A\gets\MAC_{K_{\mathrm{cfm},A}}
+ (\Encode(\mathsf{DST}_A,\mathsf{th},\tau_B))$
+\State $M_3\gets(\tau_A)$
+\State Send $M_3$ to $B$
+\State \textbf{if} local transmission fails \textbf{then abort}
+\State Accept $\mathsf{SK}\gets\widetilde{\mathsf{SK}}$
+\State Retain $\mathsf{SK}$; erase all other session secrets and copies
+\State \Return $(M_3,\mathsf{SK})$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{ResponderFinish}
+\label{alg:responder-finish}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},\mathsf{st}_B,M_3$
+\Ensure $\mathsf{SK}$, or $\bot$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State Read $\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},\mathsf{th},\tau_B$
+ from $\mathsf{st}_B$
+\State Parse $M_3$ as $(\tau_A)$
+\State \textbf{if} parsing fails \textbf{then abort}
+\State $\tau_A^*\gets\MAC_{K_{\mathrm{cfm},A}}
+ (\Encode(\mathsf{DST}_A,\mathsf{th},\tau_B))$
+\State \textbf{if} $\tau_A\ne\tau_A^*$ \textbf{then abort}
+\State Accept $\mathsf{SK}\gets\widetilde{\mathsf{SK}}$
+\State Retain $\mathsf{SK}$; erase all other session secrets and copies
+\State \Return $\mathsf{SK}$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+\FloatBarrier
+
+A successful local transmission does not imply delivery to the peer.
+The initiator accepts after verifying $\tau_B$ and successfully
+transmitting $M_3$; the responder accepts after receiving and verifying
+$M_3$. Consequently, loss of $M_3$ can leave $A$ accepted while $B$
+awaits confirmation.
+

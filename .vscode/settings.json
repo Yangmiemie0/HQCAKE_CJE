@@ -1,0 +1,41 @@
+{
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.latex.tools": [
+    {
+      "name": "cje-build",
+      "command": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "%DIR%/build.ps1"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "CJE (XeLaTeX + BibTeX)",
+      "tools": [
+        "cje-build"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "window.title": "${dirty}${activeEditorShort}${separator}HQCAKE_CJE${separator}${appName}",
+  "files.exclude": {
+    "**/*.aux": true,
+    "**/*.bbl": true,
+    "**/*.blg": true,
+    "**/*.fls": true,
+    "**/*.fdb_latexmk": true,
+    "**/*.log": true,
+    "**/*.out": true,
+    "**/*.synctex.gz": true,
+    "**/*.toc": true,
+    "**/*.xdv": true,
+    "build/cjereport.bst": true,
+    "build/references_cje.bib": true,
+    "references_cje.bib": true
+  }
+}

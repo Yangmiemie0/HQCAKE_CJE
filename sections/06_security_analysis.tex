@@ -1,0 +1,585 @@
+% !TeX root = ../main.tex
+\section{Correctness and Security Analysis}
+\label{sec:analysis}
+\label{sec:correctness}
+\label{sec:security}
+
+We analyze correctness, authentication, session-key security, and
+forward secrecy for the construction of Section~\ref{sec:scheme} under the
+model of Section~\ref{sec:system-model}. The principal reductions use the
+classical random-oracle model (ROM); a separate conditional extension
+addresses quantum-accessible public oracles and classical protocol APIs.
+
+\subsection{Protocol Correctness}
+\label{subsec:correctness}
+
+\par\medskip\noindent\textbf{Theorem (Protocol correctness).}\enspace
+Consider a single honest execution as specified in
+Definition~\ref{def:correctness}. Model $H_{\mathrm{mix}}$ as an independent
+random oracle, and assume that the root-derivation function $\PRF$ and the
+seed-derivation function $\mathsf F$ satisfy pseudorandom function (PRF)
+security. With $\delta_{\mathrm{HQC}}$ as defined in
+Section~\ref{subsec:hqc-overview}, the correctness failure probability
+satisfies
+\begin{equation}
+  \Pr[\mathsf{CorrectnessFail}]
+  \le 3\delta_{\mathrm{HQC}}+\epsilon_{\mathrm{seed}},
+  \label{eq:correctness-bound}
+\end{equation}
+where $\epsilon_{\mathrm{seed}}$ is the total PRF distinguishing loss defined
+in the proof. If $\delta_{\mathrm{HQC}}$ and $\epsilon_{\mathrm{seed}}$ are
+negligible in $\lambda$, the protocol satisfies
+Definition~\ref{def:correctness}.
+
+\par\smallskip\noindent\textit{Proof.}\enspace
+For $i\in\{0,1,2,3\}$, let $p_i$ denote the probability of
+$\mathsf{CorrectnessFail}$ in game $\mathcal G_i$. Each distinguisher below
+outputs $1$ exactly when $\mathsf{CorrectnessFail}$ occurs in its simulated
+execution.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_0$ (Honest execution).}\enspace
+Both parties use the same identity descriptor pair $\mathcal I$. With $M_1$
+and $M_2$ delivered unchanged, both parties construct the same public session
+record $\mathcal P$ from $\mathcal I$ and the exchanged fields.
+
+For $j\in\{1,2,3\}$, let $D_j=\{\widehat K_j\ne K_j\}$ denote the
+decapsulation mismatch event for contribution $K_j$. All three decapsulations
+precede the initiator's verification of $\tau_B$. If none of these events
+occurs, then $\mathcal Y_A=\mathcal Y_B$, so
+Algorithm~\ref{alg:derive-session-keys} yields the same tentative session key,
+confirmation keys, and transcript hash at both parties. The initiator
+successfully verifies $\tau_B$ and accepts after sending $M_3$. The responder
+successfully verifies $\tau_A$ upon receiving $M_3$ and accepts the same
+session key. This implication holds in all four games because each game uses
+the same key-derivation and confirmation steps.
+
+\par\smallskip\noindent
+\textbf{Game $\mathcal G_1$ (Uniform internal messages).}\enspace
+Sample the two internal messages of $\mathsf{MixEncaps}$ independently and
+uniformly from the HQC message space. In $\mathcal G_0$, distinct direction
+tags and canonical encoding ensure that the two calls to $H_{\mathrm{mix}}$
+have distinct inputs. The second call uses a fresh oracle input whose context
+includes the first ciphertext. Each output is therefore uniform given the
+preceding execution and the current input. Independent uniform sampling
+preserves the distribution of the values used to determine correctness, so
+$p_0=p_1$.
+
+\par\smallskip\noindent
+\textbf{Game $\mathcal G_2$ (Uniform root secrets).}\enspace
+Replace the root-derivation function keyed by $\mathsf{msk}$ with a random
+function of the same output length.
+Algorithm~\ref{alg:kgc-identity-keygen} encodes the identity and epoch in
+each derivation input, so distinct identity--epoch configurations receive
+independent uniform root secrets. The distinguisher $\mathcal B_0$ queries
+its function oracle on the required derivation inputs and uses the returned
+values as root secrets to simulate the execution. A real PRF oracle yields
+$\mathcal G_1$, and a random function oracle yields $\mathcal G_2$. Thus the
+distinguishing advantage of $\mathcal B_0$ is $\epsilon_0=|p_1-p_2|$.
+
+\par\smallskip\noindent
+\textbf{Game $\mathcal G_3$ (Uniform HQC seeds).}\enspace
+Starting from $\mathcal G_2$, first replace the initiator's identity HQC
+seed. The distinguisher $\mathcal B_A$ queries its function oracle on
+$\mathsf{DST}_{\mathrm{HQC}}$ and uses the reply as the initiator's seed.
+It generates the corresponding identity key pair and issues the associated
+identity public material. For a distinct responder configuration, it
+generates that configuration as in $\mathcal G_2$. If the roles share one
+configuration, it uses the same configuration for both. The seed is the
+only output needed from the oracle because $\mathcal G_1$ samples the
+internal messages independently of the long-term mixing secrets.
+With a real $\mathsf F$ oracle keyed by a uniform root secret, the failure
+probability is $p_2$. With a random function oracle, denote the failure
+probability by $p_A$. Thus $\epsilon_A=|p_2-p_A|$.
+
+For distinct configurations, $\mathcal B_B$ samples the initiator's seed
+uniformly in both cases and queries its function oracle on
+$\mathsf{DST}_{\mathrm{HQC}}$ for the responder's seed. It generates the
+responder's identity key pair and issues the corresponding identity public
+material. A real $\mathsf F$ oracle reproduces the execution with failure
+probability $p_A$. A random function oracle yields $\mathcal G_3$, in which
+the identity HQC seeds are independently and uniformly sampled for distinct
+configurations. Hence $\epsilon_B=|p_A-p_3|$. For a shared configuration,
+the first replacement already yields $\mathcal G_3$, so $p_A=p_3$ and
+$\epsilon_B=0$.
+
+By the triangle inequality,
+\[
+\begin{aligned}
+  |p_1-p_3|
+  &\le |p_1-p_2|+|p_2-p_A|+|p_A-p_3| \\
+  &= \epsilon_0+\epsilon_A+\epsilon_B
+     \coloneqq \epsilon_{\mathrm{seed}}.
+\end{aligned}
+\]
+
+\par\smallskip\noindent
+\textbf{Failure probability in $\mathcal G_3$.}\enspace
+For each of $K_1$ and $K_2$, the recipient's initial HQC seed, the internal
+message, and the salt are independently and uniformly sampled from their
+respective domains.
+Algorithm~\ref{alg:kgc-identity-keygen} uses the standard HQC seed
+conversion and key-generation steps. The operations following message
+sampling agree with standard HQC encapsulation and decapsulation.
+Each pair of operations therefore has the input distribution required by
+the correctness bound in Section~\ref{subsec:hqc-overview}.
+The exchange for $K_3$ already uses standard HQC key generation,
+encapsulation, and decapsulation. A correctness failure in $\mathcal G_3$ implies that at least one of
+$D_1,D_2,D_3$ occurs. By the union bound,
+\[
+  p_3 \le \sum\nolimits_{j=1}^{3} \Pr\nolimits_{\mathcal G_3}[D_j]
+      \le 3\delta_{\mathrm{HQC}}.
+\]
+
+Since $\Pr[\mathsf{CorrectnessFail}]=p_0=p_1$, the preceding bounds give
+\[
+  p_0 \le p_3+\epsilon_{\mathrm{seed}}
+      \le 3\delta_{\mathrm{HQC}}+\epsilon_{\mathrm{seed}}.
+  \tag*{$\square$}
+\]
+This proves the claimed bound. \hfill$\square$
+
+\subsection{Reduction Framework in the Classical ROM}
+\label{subsec:rom-preliminary-lemmas}
+
+Let $N_{\mathrm{IE}}$ bound identity--epoch states, $Q_A,Q_B$ the
+initiator and responder sessions, and $Q_{\mathrm{mix}}$ honest
+$\textsf{MixEncaps}$ calls. The query budgets for $H_{\mathrm{mix}}$,
+$H_{\mathrm{comb}}$, and $H_{\mathrm{tr}}$ are $q_{\mathrm{mix}}$,
+$q_{\mathrm{comb}}$, and $q_{\mathrm{tr}}$, respectively. Write
+$\ell_s=|s_i^{\mathrm{mix},e}|$, $\ell_\xi=|\xi_i^e|$, and
+$\kappa=|K_j|$. The following lemmas link identity derivation to source
+hiding and then to pseudorandom key combination.
+
+\par\medskip\noindent\textbf{Lemma 1 (Pseudorandom identity derivation).}\enspace
+For an honest target identity--epoch $U$, assume $L_U$ is unrevealed
+and the KGC is uncompromised. PRF security of the root derivation and
+$\mathsf{F}$ permits the pair
+$(\mathsf{seed}_U^{I,e},s_U^{\mathrm{mix},e})$ to be replaced by
+independent, length-matched uniform strings despite
+admissible leakage of other identities. Let $\mathsf{Bad}_{\mathrm{rootColl}}$
+denote a collision between the target root and another honest root in the
+random-function hybrid. The resulting target-specific loss is
+\begin{equation}
+ \epsilon_{{\rm ID},U}^{\rm ROM}
+ := \Adv_{\rm root}^{\rm PRF,PPT\text{-}cl}
+ +\Adv_{F}^{\rm PRF,PPT\text{-}cl}
+ +\frac{N_{\rm IE}-1}{2^{\ell_\xi}}.
+ \label{eq:rom-id-loss}
+\end{equation}
+
+\par\smallskip\noindent\textit{Proof sketch.}\enspace
+First replace the target root $\xi_U^e$ by a random string; then
+replace the two domain-separated outputs of $\mathsf{F}_{\xi_U^e}$ by
+independent strings. Excluding $\mathsf{Bad}_{\mathrm{rootColl}}$
+separates the target keyed instance from other roots. The identity HQC
+public key depends only on the seed branch, leaving the independent
+mixing-secret branch hidden. \hfill$\square$
+
+\par\medskip\noindent\textbf{Lemma 2 (MixEncaps input hiding in the ROM).}\enspace
+Consider a target \textsf{MixEncaps} invocation of an honest sender
+$U$, where
+$m=H_{\mathrm{mix}}(\Encode(\mathsf{DST},s_U^{\mathrm{mix}},
+ r_U^{\mathrm{mix}},\mathsf{ctx}))$.
+When $\neg(L_U\land E_U)$, the target output can be replaced by its
+independent random-function value, preserving consistency for repeated
+complete inputs. Set $\rho_S^{\mathrm{ROM}}=q_{\mathrm{mix}}2^{-\ell_s}$ and
+$\rho_R^{\mathrm{ROM}}=q_{\mathrm{mix}}2^{-\lambda}$.
+The target-specific sender-side loss is
+\begin{equation}
+ \epsilon_{{\rm Mix},U}^{\rm ROM}
+ :=\max\left\{
+ \epsilon_{{\rm ID},U}^{\rm ROM}+\rho_S^{\rm ROM},
+ \rho_R^{\rm ROM}
+ \right\}.
+ \label{eq:rom-mix-loss}
+\end{equation}
+
+\par\smallskip\noindent\textit{Proof sketch.}\enspace
+If $\neg L_U$, Lemma~1 hides the $\ell_s$-bit mixing secret even
+when $E_U$ reveals $r_U^{\mathrm{mix}}$. A classical oracle query must
+still guess the exact hidden input. If $L_U\land\neg E_U$, secrecy
+instead rests on the fresh $\lambda$-bit $r_U^{\mathrm{mix}}$.
+The public HQC key, salt, and ciphertext may verify a guess only after
+that hidden oracle input has been queried. These two cases give the
+stated loss. \hfill$\square$
+
+\par\medskip\noindent\textbf{Lemma 3 (HQC contribution hiding).}\enspace
+After Lemma~2, the internal message underlying either identity-related
+contribution has the distribution used by standard HQC encapsulation;
+the remaining HQC-2025 operations are unchanged. Contribution $K_3$
+already uses standard ephemeral HQC encapsulation.
+
+Let $\mathsf{Bad}_{\mathrm{mixReuse}}^{\star}$ denote another
+relevant honest $\textsf{MixEncaps}$ call using exactly the target's
+complete input. Injective encoding and fresh $r^{\mathrm{mix}}$ imply
+\begin{equation}
+ \Pr[\mathsf{Bad}_{\rm mixReuse}^{\star}]
+ \leq \frac{Q_{\rm mix}-1}{2^{\lambda}}.
+ \label{eq:mix-reuse-bound}
+\end{equation}
+A global $(ek,ct)\mapsto K$ simulation table preserves the key on
+replayed KEM sources. Write
+$\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}
+:=\Adv_{\mathrm{HQC2025}}^{\mathrm{IND\text{-}CCA2,ROM}}$.
+The resulting target-specific bounds are
+\begin{align}
+ \epsilon_{K_1}^{\rm ROM}
+ &\leq \epsilon_{{\rm ID},B}^{\rm ROM}
+ +\epsilon_{{\rm Mix},A}^{\rm ROM}
+ +\frac{Q_{\rm mix}-1}{2^{\lambda}}
+ +\epsilon_{\rm HQC}^{\rm ROM}+\delta_{\rm HQC},
+ \label{eq:rom-k1-loss}\\
+ \epsilon_{K_2}^{\rm ROM}
+ &\leq \epsilon_{{\rm ID},A}^{\rm ROM}
+ +\epsilon_{{\rm Mix},B}^{\rm ROM}
+ +\frac{Q_{\rm mix}-1}{2^{\lambda}}
+ +\epsilon_{\rm HQC}^{\rm ROM}+\delta_{\rm HQC},
+ \label{eq:rom-k2-loss}\\
+ \epsilon_{K_3}^{\rm ROM}
+ &\leq \epsilon_{\rm HQC}^{\rm ROM}+\delta_{\rm HQC}.
+ \label{eq:rom-k3-loss}
+\end{align}
+The protocol-level correctness union bound of
+Eq.~\eqref{eq:correctness-bound} is separate from these single-source losses.
+
+\par\medskip\noindent\textbf{Lemma 4 (One-hidden-source combiner).}\enspace
+Suppose one contribution $K_h^{\star}$ has been replaced by an
+independent uniform $\kappa$-bit string, while other fields may be
+adversary known. Distinguishing the combiner output in
+line~\ref{algline:combiner} of Algorithm~\ref{alg:derive-session-keys} from an independent random-function value then
+requires an oracle query containing the hidden contribution, giving
+\begin{equation}
+ \epsilon_{\rm comb}^{\rm ROM}=q_{\rm comb}2^{-\kappa}.
+ \label{eq:rom-comb-loss}
+\end{equation}
+Repeated complete combiner inputs remain consistent. The subsequent
+$\mathsf{HKDF.Expand}$ calls use the multi-query PRF interface of
+Section~\ref{subsec:primitive-assumptions}, with loss
+$\epsilon_{\mathrm{KDF}}^{\mathrm{ROM}}
+:=\Adv_{\mathrm{KDF}}^{\mathrm{mPRF,PPT\text{-}cl}}$.
+
+\par\medskip\noindent\textbf{Lemma 5 (Freshness-to-source coverage).}\enspace
+Table~\ref{tab:exposure-matrix} and
+Eq.~\eqref{eq:hidden-source-coverage} guarantee a candidate hidden source
+for each fresh engaged session. This is an exposure-level implication;
+Lemmas~1--4 supply computational hiding. Without an engaged peer, the
+prefix conditions of Section~\ref{subsec:freshness} select $K_1$ for
+initiator acceptance or $K_2$ for responder acceptance. Neither is claimed
+to remain hidden under unrestricted post-acceptance leakage.
+
+\par\medskip\noindent\textbf{Auxiliary lemma (Origin-to-engagement).}\enspace
+Let $\mathsf{BadNonce}$ be the event that two different honest initiator sessions share
+an $N_A$, or two different honest responder sessions share an $N_B$.  Then
+\begin{equation}
+ \Pr[\mathsf{BadNonce}]
+ \leq
+ \frac{\binom{Q_A}{2}+\binom{Q_B}{2}}{2^{\lambda}}.
+ \label{eq:bad-nonce-bound}
+\end{equation}
+Conditioned on $\neg\mathsf{BadNonce}$ and canonical injective transcript encoding,
+\begin{align*}
+ &\mathsf{Accept}_A(\pi_A,T_0,\mathsf{SK})\\
+ &\quad\land \mathsf{Origin}_B(T_0,\tau_B)\\
+ &\quad\Longrightarrow \mathsf{PartialMatch}(\pi_A,\pi_B),\\
+ &\mathsf{Accept}_B(\pi_B,T_0,\mathsf{SK})\\
+ &\quad\land \mathsf{Origin}_A(T_0,\tau_B,\tau_A)\\
+ &\quad\Longrightarrow \mathsf{FullMatch}(\pi_A,\pi_B).
+\end{align*}
+This implication uses exact $T_0$ equality and message causality, not an
+$H_{\mathrm{tr}}$ collision assumption.
+
+\par\medskip\noindent\textbf{Auxiliary lemma (Origin uniqueness).}\enspace
+Conditioned on $\neg\mathsf{BadNonce}$, a fixed accepted transcript
+has at most one honest origin in each direction: two distinct origins would
+require equal $N_A$ or equal $N_B$ in the canonical $T_0$, contradicting
+the nonce-uniqueness condition. Thus
+$\Pr[\mathsf{Bad}_{\mathrm{inj},A}\lor\mathsf{Bad}_{\mathrm{inj},B}]
+\leq\Pr[\mathsf{BadNonce}]$.
+The argument is structural and requires no additional oracle programming.
+
+\subsection{Authentication, Key Confirmation, and KCI}
+\label{subsec:authentication-analysis}
+
+Authentication precedes key indistinguishability because it rules out
+fresh acceptance without an engaged peer. Write
+$\epsilon_{\mathrm{DSig}}^{\mathrm{ROM}}
+:=\Adv_{\DSig}^{\mathrm{EUF\text{-}CMA,PPT\text{-}cl}}$, and group the transcript-collision and direction-specific KMAC
+verification losses as
+\begin{equation}
+\begin{aligned}
+ \epsilon_{\mathrm{tr}}^{\mathrm{ROM}}
+ &:=\Adv_{\mathrm{Coll}}^{\mathrm{RO}}(H_{\mathrm{tr}})
+ \leq \frac{\binom{q_{\mathrm{tr}}}{2}}{2^{\ell_{\mathrm{tr}}}},\\
+ \epsilon_{\mathrm{MAC},d}^{\mathrm{ROM}}
+ &:=\Adv_{\mathrm{KMAC}}^{\mathrm{PRF,PPT\text{-}cl}}
+ +q_{\mathrm{ver},d}2^{-\tau}, \quad d\in\{A,B\}.
+\end{aligned}
+ \label{eq:rom-mac-loss}
+\end{equation}
+Here $\tau$ denotes the tag length and verification uses the
+classical KMAC PRF interface.
+
+Collect the per-source and direction-specific losses as follows:
+\begin{equation}
+\begin{aligned}
+ \Psi_{d,h}^{\mathrm{ROM}}
+ &:=\epsilon_{K_h}^{\mathrm{ROM}}
+  +\epsilon_{\mathrm{comb}}^{\mathrm{ROM}}
+  +\epsilon_{\mathrm{KDF}}^{\mathrm{ROM}},\\
+ \Theta_{A,h}^{\mathrm{ROM}}
+ &:=\Psi_{A,h}^{\mathrm{ROM}}+\epsilon_{\mathrm{MAC},B}^{\mathrm{ROM}},\\
+ \Theta_{B,h}^{\mathrm{ROM}}
+ &:=\Psi_{B,h}^{\mathrm{ROM}}+\epsilon_{\mathrm{MAC},A}^{\mathrm{ROM}}.
+\end{aligned}
+ \label{eq:rom-psi}
+\end{equation}
+Here the confirmation direction is reversed: $A$ verifies $\tau_B$,
+whereas $B$ verifies $\tau_A$.
+A selector fixes the accepting role, target session, hidden source, and
+HQC challenge embedding. Conservative guessing factors are
+\begin{align}
+ \Lambda_{A1}&\leq N_{\rm IE}Q_A,&
+ \Lambda_{A2}&\leq N_{\rm IE}Q_B,&
+ \Lambda_{A3}&\leq Q_AQ_B,\notag\\
+ \Lambda_{B1}&\leq N_{\rm IE}Q_AQ_B,&
+ \Lambda_{B2}&\leq N_{\rm IE}Q_B,&
+ \Lambda_{B3}&\leq Q_AQ_B.
+ \label{eq:rom-selectors}
+\end{align}
+KDF and KMAC are evaluated in the selected session, without further
+session guessing; the KGC has one authorization-signing key.
+
+\par\medskip\noindent\textbf{Theorem (Injective origin authentication).}\enspace
+Under Lemmas~1--5, the two auxiliary correspondence lemmas above, the primitive
+assumptions of Section~\ref{subsec:primitive-assumptions}, and the
+freshness-qualified honest-peer authentication experiment of
+Section~\ref{subsec:security-goals}, define the conservative ROM bound
+\begin{equation}
+\begin{aligned}
+ \mathcal B_{\rm InjAuth}^{\rm ROM}
+ := {}&\epsilon_{\rm DSig}^{\rm ROM}
+ +\epsilon_{\rm tr}^{\rm ROM}
+ +\Pr[\mathsf{BadNonce}]\\
+ &+\sum_{h=1}^{3}\Lambda_{Ah}\Theta_{A,h}^{\rm ROM}
+ +\sum_{h=1}^{3}\Lambda_{Bh}\Theta_{B,h}^{\rm ROM}.
+\end{aligned}
+\label{eq:rom-injauth-bound}
+\end{equation}
+Then
+\begin{equation}
+ \Adv_{\Pi}^{\rm InjAuth,ROM}(\mathcal A)
+ \leq \mathcal B_{\rm InjAuth}^{\rm ROM}.
+ \label{eq:rom-injauth-adv}
+\end{equation}
+
+\par\smallskip\noindent\textit{Proof sketch.}\enspace
+For an engaged session, Lemma~5 supplies an eligible $\mathsf{HH}_h$.
+A fixed selection rule identifies the corresponding source;
+Lemmas~1--3 replace it by an independent uniform key, and Lemma~4 and
+the KDF PRF step hide the confirmation key. Except for KGC-signature
+forgery or transcript collision, a valid tag without its honest origin
+then yields the KMAC event of Eq.~\eqref{eq:rom-mac-loss}.
+
+For a session with no engaged peer, consider the first fresh bad
+acceptance. The prefix rules protect $K_1$ until initiator acceptance or
+$K_2$ until responder acceptance; subsequent leakage cannot create a tag
+that had to be delivered earlier. This proves existence of an honest
+origin. The origin-uniqueness lemma adds injectivity except on
+$\mathsf{BadNonce}$. Hence authentication is an injective
+acceptance-to-origin correspondence with directional explicit key
+confirmation, not a claim that $\mathsf{Accept}_A$ implies
+$\mathsf{Accept}_B$. \hfill$\square$
+
+Under the same $\mathsf{AuthFresh}$ conditions, this correspondence
+also gives the directional KCI statements: disclosing $L_A$ does not
+permit impersonation of honest $B$ to $A$, with the symmetric claim for
+$L_B$.
+
+\subsection{AKE Session-Key Indistinguishability}
+\label{subsec:ake-security}
+
+\par\medskip\noindent\textbf{Theorem (Session-key indistinguishability).}\enspace
+Let $\pi^{\star}$ be an accepted fresh test session.  Under the same assumptions as the
+injective authentication theorem,
+\begin{equation}
+\begin{aligned}
+ \Adv_{\Pi}^{\rm AKE,ROM}(\mathcal A)
+ \leq{}&\mathcal B_{\rm InjAuth}^{\rm ROM}\\
+ &+\sum_{h=1}^{3}\Lambda_{Ah}\Psi_{A,h}^{\rm ROM}
+ +\sum_{h=1}^{3}\Lambda_{Bh}\Psi_{B,h}^{\rm ROM}.
+\end{aligned}
+\label{eq:rom-ake-bound}
+\end{equation}
+
+\par\smallskip\noindent\textit{Proof sketch.}\enspace
+For an engaged test session, Lemma~5 selects a candidate source;
+Lemmas~1--3 replace that source by a uniform contribution, Lemma~4
+randomizes $\mathsf{PRK}$, and the KDF hybrid randomizes the session key.
+For $K_1$ or $K_2$, the appropriate branch of Lemma~2 is essential:
+when the long-term mix secret is known, hiding relies on the unrevealed
+$r^{\mathrm{mix}}$ rather than re-randomizing a known secret.
+
+If an accepted test session has no engaged partner, origin existence
+and the origin-to-engagement lemma, conditioned on nonce uniqueness,
+produce a \textsf{PartialMatch} or \textsf{FullMatch} contradiction. The authentication
+bound already covers this failure and transcript collisions; neither
+is charged twice. \hfill$\square$
+
+\subsection{Secure-Erasure Forward Secrecy}
+\label{subsec:pfs-security}
+
+\par\medskip\noindent\textbf{Theorem (Secure-erasure forward secrecy).}\enspace
+Consider a historical session that is \textsf{FullMatch}, for which both parties completed
+bidirectional confirmation, accepted, and performed the erasures required by
+Section~\ref{subsec:failure-erasure}.  Assume that $E_A$ and $E_B$ were not revealed
+before erasure and that \textsf{CorruptKGC} did not occur.  After completion, allow
+both $L_A$ and $L_B$ to be revealed.  Then the historical session key remains
+indistinguishable in the ROM, with
+\begin{equation}
+ \begin{gathered}
+ \Adv_{\Pi}^{\rm PFS,ROM}(\mathcal A)
+ \leq \Lambda_{{\rm PFS},3}
+ \left(
+ \epsilon_{K_3}^{\rm ROM}
+ +\epsilon_{\rm comb}^{\rm ROM}
+ +\epsilon_{\rm KDF}^{\rm ROM}
+ \right),
+ \\
+ \Lambda_{{\rm PFS},3}\leq Q_AQ_B.
+ \end{gathered}
+ \label{eq:rom-pfs-bound}
+\end{equation}
+
+\par\smallskip\noindent\textit{Proof sketch.}\enspace
+After disclosure of $L_A+L_B$, conservatively treat $K_1$ and $K_2$
+as known. Erasure of $A$'s ephemeral HQC decapsulation secret and $B$'s
+encapsulation randomness, together with absence of prior ephemeral
+reveals, leaves $K_3$ as the required hidden source. Lemmas~3--4 and
+the KDF hybrid then randomize the historical application key. Secure
+erasure is a precondition, not an advantage term. This theorem excludes
+prior ephemeral or full-state reveal and KGC compromise; the separate
+post-erasure KGC experiment of Section~\ref{sec:formal-verification}
+is symbolic only. \hfill$\square$
+
+\subsection{Contribution Dependence and Exposure Coverage}
+\label{subsec:component-ablation}
+
+The three contributions serve distinct roles under cross-exposure.
+Table~\ref{tab:component-ablation} records which proof argument loses its
+hidden source if a contribution is omitted or the identity-related
+encapsulations are replaced by standard ones. These are implications
+of the exposure model, not measured attack probabilities.
+
+\begin{table}[!htbp]
+\centering
+\caption{Structural role of each key contribution.}
+\label{tab:component-ablation}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}X@{}}
+\toprule
+\textbf{Modification} & \textbf{Effect on the proof} \\
+\midrule
+Omit $K_1$ & Loss of the initiator's hidden-until-accept source; the $B\to A$ origin-authentication/KCI argument no longer applies. \\
+Omit $K_2$ & Loss of the responder's corresponding source; the $A\to B$ confirmation argument no longer applies. \\
+Omit $K_3$ & Following $L_A+L_B$ disclosure, no source remains for the secure-erasure PFS reduction. \\
+Standard encapsulation for $K_1,K_2$ & Sender randomness alone can reproduce these sources; revealing $E_A+E_B$ exposes all three contributions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In particular, replacing $\textsf{MixEncaps}$ with ordinary sender-side
+encapsulation removes the $E_A+E_B$ coverage supplied by
+Eqs.~\eqref{eq:exp-k1}--\eqref{eq:exp-k2}; it does not constitute an
+empirical attack-rate comparison.
+
+\subsection{Conditional QROM Extension}
+\label{subsec:qrom-extension}
+
+The following extension is conditional. A quantum polynomial-time (QPT)
+adversary may query public $H_{\mathrm{mix}}$, $H_{\mathrm{comb}}$, and
+$H_{\mathrm{tr}}$ in superposition, while protocol, reveal, test,
+signing, and keyed interfaces remain classical
+\citep{PanWagnerZeng2023}. Partnership, exposure, freshness, nonce
+uniqueness, and the session selectors remain as in the ROM argument.
+
+The extension assumes the required QPT security of root derivation,
+$\mathsf{F}$, $\textsf{HKDF.Expand}$, KMAC, and KGC signatures under
+the specified classical keyed interfaces. It also assumes
+$\mathsf{A}_{\mathrm{HQC\text{-}QROM}}$: the exact HQC-2025 KEM
+satisfies the single-user, single-challenge IND-CCA2 interface against
+QPT adversaries with the modeled quantum-accessible public oracles and
+classical decapsulation queries. This is an additional assumption, not
+a theorem asserted by the HQC-2025 specification~\citep{HQC2025}.
+
+The classical hidden-input losses for $\textsf{MixEncaps}$ and the
+one-hidden-source combiner become QROM hidden-slice terms
+\citep{SaitoXagawaYamakawa2018}:
+\begin{equation}
+\begin{aligned}
+\rho_S^{Q}&=2\widehat q_{\mathrm{mix}}2^{-\ell_s/2},&
+\rho_R^{Q}&=2\widehat q_{\mathrm{mix}}2^{-\lambda/2},\\
+\epsilon_{\mathrm{comb}}^{Q}&=2\widehat q_{\mathrm{comb}}2^{-\kappa/2}.
+\end{aligned}
+\label{eq:qrom-main-losses}
+\end{equation}
+Classical nonce sampling leaves $\Pr[\mathsf{BadNonce}]$ unchanged;
+transcript-hash collisions instead use a quantum-query bound. Let
+$\epsilon_{K_h}^{Q}$, $\epsilon_{\mathrm{KDF}}^{Q}$, and
+$\epsilon_{\mathrm{MAC},d}^{Q}$ be the corresponding QPT losses. Set
+$\Psi_{d,h}^{Q}:=\epsilon_{K_h}^{Q}+\epsilon_{\mathrm{comb}}^{Q}
++\epsilon_{\mathrm{KDF}}^{Q}$ and
+$\Theta_{A,h}^{Q}:=\Psi_{A,h}^{Q}+\epsilon_{\mathrm{MAC},B}^{Q}$,
+$\Theta_{B,h}^{Q}:=\Psi_{B,h}^{Q}+\epsilon_{\mathrm{MAC},A}^{Q}$.
+With the ROM selectors of Equation~\eqref{eq:rom-selectors}, set
+\begin{equation}
+\begin{aligned}
+\mathcal B_{\mathrm{InjAuth}}^{Q}:={}&
+\epsilon_{\mathrm{DSig}}^{Q}+\epsilon_{\mathrm{tr}}^{Q}
++\Pr[\mathsf{BadNonce}]\\
+&+\sum_{h=1}^{3}\Lambda_{Ah}\Theta_{A,h}^{Q}
+ +\sum_{h=1}^{3}\Lambda_{Bh}\Theta_{B,h}^{Q}.
+\end{aligned}
+\label{eq:qrom-main-auth-loss}
+\end{equation}
+The conditional authentication, AKE, and PFS bounds retain the ROM
+decomposition:
+\begin{align}
+\Adv_{\Pi}^{\mathrm{InjAuth,QROM}}(\mathcal A)
+&\leq\mathcal B_{\mathrm{InjAuth}}^{Q},
+\label{eq:qrom-injauth-adv}\\
+\Adv_{\Pi}^{\mathrm{AKE,QROM}}(\mathcal A)
+&\leq\mathcal B_{\mathrm{InjAuth}}^{Q}\notag\\
+&\quad +\sum_{h=1}^{3}\bigl(\Lambda_{Ah}\Psi_{A,h}^{Q}
+ +\Lambda_{Bh}\Psi_{B,h}^{Q}\bigr),
+\label{eq:qrom-ake-bound}\\
+\Adv_{\Pi}^{\mathrm{PFS,QROM}}(\mathcal A)
+&\leq\Lambda_{\mathrm{PFS},3}\bigl(\epsilon_{K_3}^{Q}\notag\\
+&\quad +\epsilon_{\mathrm{comb}}^{Q}
++\epsilon_{\mathrm{KDF}}^{Q}\bigr).
+\label{eq:qrom-pfs-bound}
+\end{align}
+Detailed per-source hybrids and QROM terms are given in the companion
+appendix. Without $\mathsf{A}_{\mathrm{HQC\text{-}QROM}}$ and the
+stated QPT assumptions, these bounds do not provide an independently
+instantiated HQC-2025 QROM guarantee.
+
+\subsection{Security Scope and Limitations}
+\label{subsec:security-scope}
+
+Under the stated assumptions, the main results cover session-key
+indistinguishability and freshness-qualified injective origin authentication
+in both directions. They also cover directional key confirmation, KCI
+resistance, and secure-erasure PFS for \textsf{FullMatch} sessions. Injectivity matches each acceptance to a unique honest origin;
+it does not imply bilateral completion. Transcript, source, role, and
+epoch binding provide structural replay, unknown-key-share, and known-key
+protections, but no separate tight bounds are claimed for these attacks.
+
+The computational claims exclude unrestricted
+$\mathsf{FullStateReveal}$: reuse of identity HQC keys within an epoch
+allows replay of $(ek,ct)$, and state leakage from another session may reveal
+a source needed by the target. General KGC compromise, pre-erasure
+PFS-ephemeral exposure, denial of service, side channels, and identity
+privacy also lie outside scope. The post-session KGC-compromise experiment
+in Section~\ref{sec:formal-verification} supplies only restricted
+symbolic evidence after bilateral erasure.

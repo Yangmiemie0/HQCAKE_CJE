@@ -1,0 +1,100 @@
+% !TeX root = ../main.tex
+\section{Introduction}
+\label{sec:introduction}
+
+Post-quantum authenticated key exchange (AKE) has largely focused on
+lattice-based constructions, while code-based protocol designs remain
+comparatively less explored. Standardized post-quantum key-encapsulation mechanisms (KEMs) broaden the
+cryptographic basis for AKE, but KEM security alone does not establish
+authentication or session-key security. When long-term identity keys and
+session-specific ephemeral secrets coexist, security further depends on how
+these two classes of secret state jointly contribute to key establishment,
+how the resulting session key is bound to the communicating parties and the
+current session, and what guarantees remain under different combinations of
+secret exposure. Their treatment requires a consistent protocol construction, key schedule,
+and session-freshness model
+\citep{CanettiKrawczyk2001,LaMacchiaEtAl2007,NISTSP800227}.
+
+This challenge is particularly relevant to KGC-assisted identity-based
+systems. Here, identity-associated public keys are distributed through
+KGC-signed public identity material rather than derived from identity
+strings alone. A key generation center (KGC) provisions
+identity-associated long-term key material, whereas each online execution additionally introduces
+session-specific ephemeral secrets. Long-term material persists across sessions, whereas ephemeral secrets
+are local to an execution and may be exposed through different compromise
+paths. Combining independent KEM outputs therefore does not, by itself,
+specify how these sources protect the session key or what remains secure
+under mixed exposure. A suitable AKE construction must account for their
+distinct secret dependencies and bind them to authenticated identities and
+the session transcript.
+
+Relevant advances span lattice-based post-quantum AKE, KEM-based
+authentication, and randomness-hardened KEM handshakes
+\citep{SchwabeEtAl2020,BoydEtAl2023,AngelEtAl2022}. The selection of
+Hamming Quasi-Cyclic (HQC) for NIST standardization further motivates
+protocol designs using a code-based KEM \citep{NISTIR8545,HQC2025}.
+For the KGC-assisted setting considered here, the remaining question is:
+\emph{how can KGC-issued long-term identity material and session-specific
+ephemeral secrets jointly participate in HQC-based key establishment, while
+the resulting key is bound to both peer identities and the session transcript
+and admits a clear security characterization under mixed
+long-term/ephemeral exposure?}
+
+To address this question, we propose a three-message KGC-assisted
+identity-based AKE protocol built from HQC. For each identity epoch, the KGC
+provisions identity-associated long-term HQC key material together with a
+separately derived long-term mixing secret and authenticates the
+corresponding identity public material (IPM), thereby establishing a trusted
+binding among the user identity, epoch, and long-term HQC public key. The KGC
+does not participate in the subsequent online exchange. The protocol derives
+three HQC-based key contributions with distinct secret dependencies. Two
+identity-related contributions use \textsf{MixEncaps}, which incorporates
+the sender's long-term mixing secret, fresh session randomness, and a
+domain-separated session context into the internal HQC
+encapsulation-message derivation while preserving standard receiver-side
+decapsulation. The third contribution is obtained through standard HQC
+encapsulation under the initiator's ephemeral public key. A domain-separated
+key schedule then binds the three shared secrets to the authenticated peer
+identities and session transcript to derive the session key and
+direction-specific key-confirmation keys.
+
+The security analysis uses an ID-eCK-style model with
+\textsf{FullMatch}/\textsf{PartialMatch} partnership to capture mixed
+secret exposure and asymmetric acceptance. It addresses session-key
+indistinguishability, bidirectional injective origin authentication,
+key-compromise impersonation (KCI) resistance, and secure-erasure forward
+secrecy. Staged Tamarin verification and an independent two-process TCP
+prototype provide complementary symbolic and implementation evidence.
+
+\noindent\textbf{Contributions.} The main contributions are summarized below.
+
+\textbf{(1) KGC-assisted HQC authenticated key exchange.}
+We integrate KGC-provisioned identity material and ephemeral HQC
+encapsulation in a three-message AKE, using \textsf{MixEncaps} and a
+transcript-bound key schedule while retaining standard HQC decapsulation.
+
+\textbf{(2) Security model for mixed long-term/ephemeral exposure.}
+We specify KEM-aware exposure relations, session partnership, and
+freshness conditions for analyzing authentication and key security under
+mixed long-term/ephemeral compromise.
+
+\textbf{(3) Computational and symbolic security analysis.}
+We provide computational security arguments alongside staged Tamarin
+verification of executability, secrecy, key agreement, and injective
+origin authentication within the symbolic model.
+
+\textbf{(4) Complete implementation and end-to-end evaluation.}
+We measure the C implementation and two-process TCP handshake under
+controlled network conditions; the incremental \textsf{MixEncaps}
+derivation takes less than 1\% of standard HQC encapsulation time.
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:related} reviews post-quantum AKE, KEM-based AKE, and related
+work on HQC and code-based key establishment.
+Section~\ref{sec:preliminaries} introduces the cryptographic preliminaries.
+Section~\ref{sec:system-model} presents the system and security model, and
+Section~\ref{sec:scheme} describes the proposed protocol.
+Sections~\ref{sec:analysis} and~\ref{sec:formal-verification} present the
+security analysis and Tamarin verification, respectively.
+Section~\ref{sec:implementation-performance} reports the implementation and
+performance evaluation, and Section~\ref{sec:conclusion} concludes the paper.

@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-13",
+  "scope": "Read-only review of Sections 3 and 5; adjacent sections consulted for dependencies only",
+  "files": {
+    "sections/03_preliminaries.tex": {
+      "sha256": "ADF0BFD914AE7C571A0BC9B1823B7485AB2FCD664016314B9C5EBAE394B4512F",
+      "bytes": 10499,
+      "last_modified": "2026-11-12T14:12:29.086Z"
+    },
+    "sections/05_protocol.tex": {
+      "sha256": "1A54A6C35A0B2A410B0C3E85ABD3E3EDB90198210B6B0AAE07F4199269670AFA",
+      "bytes": 31289,
+      "last_modified": "2026-11-13T10:24:46.190Z"
+    },
+    "sections/04_system_model.tex": {
+      "sha256": "9D0FA07BA5403DDEFF68AAE07DD8F01DE264A73F54D5710FE19BABBA56390EBD",
+      "bytes": 18049,
+      "last_modified": "2026-11-03T06:54:03.620Z"
+    },
+    "sections/06_security_analysis.tex": {
+      "sha256": "91A9C0ABA9ECF79011CAA02EAC8E1CE736BE8341B9827C6FF6777E1E0C367C53",
+      "bytes": 22343,
+      "last_modified": "2026-11-03T06:54:03.624Z"
+    },
+    "references.bib": {
+      "sha256": "D055BE99CC0B6EDA926AB5AFD8673EA8E498D2F9428FD5CFE319C7CF70F07752",
+      "bytes": 19368,
+      "last_modified": "2026-11-12T14:05:58.241Z"
+    },
+    "references_cje.bib": {
+      "sha256": "D8EB354162DD4D37F47846B3B298C61B28A6C872794E92E46515B94FF051E217",
+      "bytes": 20407,
+      "last_modified": "2026-11-13T10:24:50.417Z"
+    },
+    "main.tex": {
+      "sha256": "32D9590DF26A04B66A5935CAF65AC1432564660A0DAF622B405FB505C13A3B5A",
+      "bytes": 3012,
+      "last_modified": "2026-11-10T03:49:03.966Z"
+    },
+    "cjeart.cls": {
+      "sha256": "12524606D4D26D8C11374EA1C6BA219F31C3E31FFCB8471F8BA7A1590F87E261",
+      "bytes": 16131,
+      "last_modified": "2022-10-21T03:09:50.000Z"
+    },
+    "cjereport.bst": {
+      "sha256": "231C489DEB156F3FD98A0FC7E685213B6D02F524DF0152CCA4DA91621F06EDD9",
+      "bytes": 33446,
+      "last_modified": "2022-10-13T14:49:52.000Z"
+    },
+    "build/main.pdf": {
+      "sha256": "63F101EF827A1B7B6D5A36AC169B080B498B75DFCA7878912E660469BDC73E92",
+      "bytes": 259520,
+      "last_modified": "2026-11-13T10:25:02.390Z"
+    },
+    "build/main.log": {
+      "sha256": "D6EEFD51825A9E9D021170F0EB7C7D7BDDD309A2A22CD6AB538A84DFE93EB5C7",
+      "bytes": 71252,
+      "last_modified": "2026-11-13T10:25:02.421Z"
+    },
+    "hqc_specifications_v5.1.pdf": {
+      "sha256": "45BE0BC16B6A44836A5F6D9F7BAFBAF39E368D0BCEAC6AA1FEA64D1320471B2F",
+      "bytes": 2027078,
+      "last_modified": "2026-11-12T09:01:53.247Z"
+    }
+  }
+}

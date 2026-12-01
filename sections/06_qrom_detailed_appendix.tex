@@ -1,0 +1,116 @@
+% !TeX root = ../main.tex
+% Optional appendix: add \appendix and \input{sections/06_qrom_detailed_appendix} after the main sections, if the detailed conditional bounds are needed.
+% This file preserves the detailed QROM loss terms from the supplied source.
+\section{Detailed Conditional QROM Reduction}
+\label{app:qrom-details}
+
+The preceding ROM argument is the main computational proof. We additionally
+state a conditional quantum random-oracle-model (QROM) extension, following
+the distinction between quantum-accessible public oracles and classical
+protocol/reveal interfaces used in QROM AKE analysis
+\citep{PanWagnerZeng2023}. Partnership, freshness, exposure predicates,
+nonce-based uniqueness, and session selectors are unchanged. Only the
+computational assumptions and oracle-query bounds are replaced.
+
+\paragraph{QROM interfaces}
+The adversary is quantum polynomial time (QPT) and may query
+$H_{\mathrm{mix}}$, $H_{\mathrm{comb}}$, and $H_{\mathrm{tr}}$ in
+superposition. All protocol, reveal, and test interfaces, as well as
+keyed-oracle and signing interfaces, remain classical.
+
+\paragraph{QROM form of Lemma 1}
+The root/F hybrid remains unchanged at the protocol level.  We replace the classical
+PRF advantages in Equation~\eqref{eq:rom-id-loss} by QPT-classical-query PRF
+advantages, retaining the same target-root collision term:
+\begin{equation}
+ \epsilon_{{\rm ID},U}^{Q}
+ :=\Adv_{\rm root}^{\rm PRF,QPT\text{-}cl}
+ +\Adv_{F}^{\rm PRF,QPT\text{-}cl}
+ +\frac{N_{\rm IE}-1}{2^{\ell_\xi}}.
+ \label{eq:qrom-id-loss}
+\end{equation}
+
+\paragraph{QROM form of Lemma 2}
+For the secret slice of $H_{\rm mix}$, the Saito--Xagawa--Yamakawa QROM lemma gives a
+bound of the form $2q_H2^{-\ell/2}$ for distinguishing a random-oracle slice indexed
+by a hidden uniform value \cite{SaitoXagawaYamakawa2018}.  Mapping its product-domain
+oracle to the canonical protocol encoding yields
+\begin{equation}
+ \rho_S^{Q}=2\widehat q_{\rm mix}2^{-\ell_s/2},\qquad
+ \rho_R^{Q}=2\widehat q_{\rm mix}2^{-\lambda/2},
+ \label{eq:qrom-mix-query-loss}
+\end{equation}
+and
+\begin{equation}
+ \epsilon_{{\rm Mix},U}^{Q}
+ :=\max\left\{
+ \epsilon_{{\rm ID},U}^{Q}+\rho_S^{Q},
+ \rho_R^{Q}
+ \right\}.
+ \label{eq:qrom-mix-loss}
+\end{equation}
+The public HQC ciphertext and salt are treated as auxiliary information; they do not
+alter the need to hit the hidden random-oracle slice.
+
+\paragraph{QROM form of Lemma 3}
+The event $\mathsf{Bad}_{\rm mixReuse}^{\star}$ and its bound in
+Equation~\eqref{eq:mix-reuse-bound} arise from honest classical sampling and therefore
+remain unchanged.  The KEM step is conditional on the bottom assumption
+$\mathsf{A}_{\rm HQC\text{-}QROM}$: the exact HQC-2025 KEM satisfies the required
+single-user, single-challenge IND-CCA2 game against a QPT adversary with quantum
+access to its modeled public random oracles and classical decapsulation queries.
+We write the corresponding advantage as
+$\epsilon_{\rm HQC}^{Q}=\Adv_{\rm HQC2025}^{\rm IND\text{-}CCA2,QROM}$ and obtain
+\begin{align}
+ \epsilon_{K_1}^{Q}
+ &\leq \epsilon_{{\rm ID},B}^{Q}
+ +\epsilon_{{\rm Mix},A}^{Q}
+ +\frac{Q_{\rm mix}-1}{2^{\lambda}}
+ +\epsilon_{\rm HQC}^{Q}+\delta_{\rm HQC},\notag\\
+ \epsilon_{K_2}^{Q}
+ &\leq \epsilon_{{\rm ID},A}^{Q}
+ +\epsilon_{{\rm Mix},B}^{Q}
+ +\frac{Q_{\rm mix}-1}{2^{\lambda}}
+ +\epsilon_{\rm HQC}^{Q}+\delta_{\rm HQC},\notag\\
+ \epsilon_{K_3}^{Q}
+ &\leq \epsilon_{\rm HQC}^{Q}+\delta_{\rm HQC}.
+ \label{eq:qrom-source-losses}
+\end{align}
+The currently published HQC-2025 specification provides the KEM theorem in the
+classical ROM; the exact end-to-end assumption above is therefore kept explicit rather
+than presented as an already instantiated HQC-2025 QROM theorem \cite{HQC2025}.
+
+\paragraph{QROM form of Lemma 4}
+Applying the same secret-slice technique to $H_{\rm comb}$ gives
+\begin{equation}
+ \epsilon_{\rm comb}^{Q}
+ =2\widehat q_{\rm comb}2^{-\kappa/2}.
+ \label{eq:qrom-comb-loss}
+\end{equation}
+The KDF assumption becomes
+$\epsilon_{\rm KDF}^{Q}=\Adv_{\rm KDF}^{\rm mPRF,QPT\text{-}cl}$.
+For KMAC confirmation, with a classical online verifier,
+\begin{equation}
+ \epsilon_{{\rm MAC},d}^{Q}
+ :=\Adv_{\rm KMAC}^{\rm PRF,QPT\text{-}cl}
+ +q_{{\rm ver},d}2^{-\tau}.
+ \label{eq:qrom-mac-loss}
+\end{equation}
+For the KGC signature, let
+$\epsilon_{\rm DSig}^{Q}=\Adv_{\DSig}^{\rm EUF\text{-}CMA,QPT\text{-}cl}$.
+Finally, define
+\begin{equation}
+ \epsilon_{\rm tr}^{Q}
+ :=\Adv_{\rm Coll}^{\rm QRO}(H_{\rm tr};\widehat q_{\rm tr},\ell_{\rm tr}),
+ \qquad
+ \epsilon_{\rm tr}^{Q}
+ =O\!\left(\frac{\widehat q_{\rm tr}^{3}}{2^{\ell_{\rm tr}}}\right).
+ \label{eq:qrom-transcript-collision}
+\end{equation}
+
+\paragraph{Connection to the main bounds}
+With these source, combiner, KDF, MAC, and transcript losses, the
+conditional authentication, AKE, and PFS bounds are stated in
+Equations~\eqref{eq:qrom-injauth-adv}--\eqref{eq:qrom-pfs-bound}.
+Their selector factors and structural correspondence arguments are exactly
+those of the classical-ROM analysis.

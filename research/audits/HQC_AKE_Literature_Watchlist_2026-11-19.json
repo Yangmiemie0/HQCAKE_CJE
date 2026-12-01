@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-19",
+  "previous": "HQC_AKE_Literature_Watchlist_2026-11-13.json",
+  "checks": [
+    {"eprint": "2026/1992", "revision": "2026-10-08", "delta": "ACM CCS 2026 official schedule lists 2026-11-18; not actual presentation evidence"},
+    {"eprint": "2026/1581", "revision": "2026-08-14", "delta": "CRYPTO 2026 Part X pages 267-298 verified at publisher"},
+    {"eprint": "2025/657", "revision": "2026-06-16", "delta": "unchanged"},
+    {"eprint": "2023/1933", "revision": "2025-11-13", "delta": "unchanged"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "pages": 21,
+  "section_checks": {
+    "03_preliminaries.tex": {
+      "references": 1,
+      "unique_references": 1,
+      "unresolved_in_aux": []
+    },
+    "05_protocol.tex": {
+      "references": 28,
+      "unique_references": 15,
+      "unresolved_in_aux": []
+    }
+  },
+  "whole_document_undefined_reference_targets": [
+    "eq:combiner",
+    "eq:exp-k1",
+    "eq:exp-k2",
+    "eq:hidden-source-coverage",
+    "tab:exposure-matrix"
+  ],
+  "duplicate_labels": false,
+  "undefined_citations": false,
+  "rendered_pages": [
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "formal_files_changed_since_snapshot": [],
+  "report_integrity": {
+    "nul_characters": false,
+    "fence_count": 246
+  },
+  "mechanical_consistency": "One numeric-precision warning concerned TikZ coordinates 11 and 11.00; not manuscript measurement data."
+}

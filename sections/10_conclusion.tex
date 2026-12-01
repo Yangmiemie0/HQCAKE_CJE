@@ -1,0 +1,36 @@
+% !TeX root = ../main.tex
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a three-message, HQC-based authenticated key exchange
+protocol in a KGC-assisted identity-based setting. The construction combines
+epoch-scoped identity material with session-ephemeral key establishment through
+two directional \textsf{MixEncaps} contributions and one standard HQC
+contribution. By incorporating a sender-held long-term mixing secret, fresh
+session randomness, and protocol context into the internal HQC message
+derivation, \textsf{MixEncaps} preserves standard receiver-side decapsulation.
+A transcript-bound key schedule and direction-specific confirmation tags bind
+the resulting session key to the authenticated identities and protocol
+execution.
+
+To characterize security under secret compromise, we developed a KEM-aware,
+ID-eCK-style model that distinguishes fully and partially matching sessions
+and captures the exposure dependencies of the three key contributions. Under
+the stated assumptions in the classical random-oracle model, the analysis
+establishes session-key indistinguishability, bidirectional injective origin
+authentication, resistance to key-compromise impersonation, and forward secrecy
+subject to bilateral secure erasure. Staged Tamarin verification provides
+complementary symbolic evidence for the protocol flow and selected compromise
+scenarios; it does not replace the computational analysis. The extension to the
+quantum random-oracle model remains conditional on the specified HQC security
+assumption.
+
+A C implementation and two-process TCP evaluation show that the additional
+\textsf{MixEncaps} derivation costs less than 1\% of a matched standard HQC
+encapsulation. Overall computation remains dominated by HQC operations, while
+HQC public keys and ciphertexts account for most transmitted data: the framed
+three-message exchange requires 39,526~bytes for PQ-3 and 62,619~bytes for
+PQ-5. These results demonstrate a modest incremental computational cost but
+substantial communication requirements. Future work will examine the required
+QROM assumption more closely and explore reductions in protocol communication
+cost without changing the established security goals.

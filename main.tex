@@ -1,0 +1,80 @@
+% !TeX program = xelatex
+% CJE manuscript-template migration candidate.
+\documentclass[a4paper,times]{cjeart}
+\usepackage[T1]{fontenc}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{fix-cm}
+\usepackage{booktabs,tabularx,array,multirow,longtable,threeparttable,adjustbox}
+\usepackage{tikz,pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithm,algpseudocode}
+\usepackage{needspace}
+\usepackage{placeins} % Only explicit barriers in the manuscript.
+% Wide floats use the standard two-column placement.
+\usepackage{microtype}
+\usepackage{indentfirst}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\journalname{Chinese Journal of Electronics}
+\journaltype{Research Article}
+\title[Identity-Based AKE over HQC]{Identity-Based Authenticated Key Exchange over HQC}
+\author{Yang Ni\affilnums{1}, Li Zichen\affilnums{1}}
+\corrauth{Zichen Li}
+\email{lizc2020@163.com}
+\affiliation{\affilnum{1}School of Cyberspace Security, Beijing Institute of Graphic Communication, Beijing, China}
+\authorcopy{Ni \emph{et al.}}
+\input{sections/00_frontmatter_cje}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\concat}{\parallel}
+\newcommand{\KGC}{\mathsf{KGC}}
+\newcommand{\PRF}{\mathsf{PRF}}
+\newcommand{\KDF}{\mathsf{KDF}}
+\newcommand{\MAC}{\mathsf{MAC}}
+\newcommand{\Encode}{\mathsf{Encode}}
+\newcommand{\Decode}{\mathsf{Decode}}
+\newcommand{\Truncate}{\mathsf{Truncate}}
+\newcommand{\DSig}{\mathsf{DSig}}
+\newcommand{\KeyGen}{\mathsf{KeyGen}}
+\newcommand{\Sign}{\mathsf{Sign}}
+\newcommand{\Verify}{\mathsf{Verify}}
+\newcommand{\Validate}{\mathsf{Validate}}
+\newcommand{\IPM}{\mathsf{IPM}}
+\newcommand{\ISK}{\mathsf{ISK}}
+\newcommand{\HQCKeyGen}{\mathsf{HQC\text{-}KEM.Keygen}}
+\newcommand{\DeriveHQCKeyPair}{\mathsf{DeriveHQCKeyPair}}
+\newcommand{\HQCEncaps}{\mathsf{HQC\text{-}KEM.Encaps}}
+\newcommand{\HQCDecaps}{\mathsf{HQC\text{-}KEM.Decaps}}
+\newcommand{\PKEKeyGen}{\mathsf{HQC\text{-}PKE.Keygen}}
+\newcommand{\PKEEnc}{\mathsf{HQC\text{-}PKE.Encrypt}}
+\newcommand{\PKEDec}{\mathsf{HQC\text{-}PKE.Decrypt}}
+\newcommand{\Adv}{\mathrm{Adv}}
+\algrenewcommand\algorithmicprocedure{\textbf{procedure}}
+\algrenewcommand\algorithmicend{\textbf{end}}
+\algrenewcommand\algorithmicreturn{\textbf{return}}
+\algrenewcommand\algorithmicif{\textbf{if}}
+\algrenewcommand\algorithmicthen{\textbf{then}}
+\newcolumntype{Y}[1]{>{\hsize=#1\hsize\linewidth=\hsize\raggedright\arraybackslash}X}
+\theoremstyle{emsart}
+\newtheorem{definition}{Definition}
+\begin{document}
+\maketitle
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_preliminaries}
+\input{sections/04_system_model}
+\input{sections/05_protocol}
+\input{sections/06_security_analysis}
+\input{sections/07_symbolic_verification}
+\input{sections/08_cost_accounting}
+\input{sections/10_conclusion}
+\appendix
+\input{sections/06_qrom_detailed_appendix}
+\bibliographystyle{cjereport}
+\bibliography{references_cje}
+\end{document}
+
+

@@ -1,0 +1,263 @@
+% Replace Section 5.1 only; retain the following Section 5.2.
+\subsection{System Setup and Identity Provisioning}
+\label{subsec:system-setup}
+\label{subsec:identity-key-extraction}
+
+The KGC initializes the system, derives user identity keys, and issues
+ the corresponding identity public material. An identity encapsulation
+key is used only after the corresponding identity public material has
+been validated.
+
+\par\smallskip\noindent\textbf{System setup.}
+For a security parameter $\lambda$, the cryptographic configuration is
+ denoted by
+\[
+ \mathsf{cfg}=
+ (\mathsf{par}_{\mathrm{HQC}},\mathsf{aux},
+  \Encode,\mathsf{dst},\boldsymbol{\ell}).
+\]
+Here $\mathsf{par}_{\mathrm{HQC}}$ specifies the HQC parameter set.
+The component $\mathsf{aux}$ specifies the instantiation choices for the
+ auxiliary primitives, whose interfaces are defined in
+Section~\ref{sec:preliminaries}.
+The remaining components specify the encoding rules, domain-separation
+ tags, and length parameters, respectively.
+The identifier $\mathsf{suiteID}$ uniquely identifies this configuration
+ and the protocol version.
+Algorithm~\ref{alg:kgc-setup} generates the public parameters, the master
+ secret, and the KGC signing key pair.
+
+\begin{algorithm}[htbp]
+\caption{KGC.Setup}
+\label{alg:kgc-setup}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $1^\lambda$
+\Ensure $(\mathsf{pp},\mathsf{msk},sk_{\mathrm{KGC}})$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State Select $\mathsf{cfg}$ and $\mathsf{suiteID}$ for $\lambda$
+\State $\mathsf{msk}\xleftarrow{\$}\{0,1\}^{\lambda}$
+\State $(pk_{\mathrm{KGC}},sk_{\mathrm{KGC}})
+  \gets\DSig.\KeyGen(1^\lambda)$
+\State $\mathsf{pp}\gets
+  (\mathsf{suiteID},\mathsf{cfg},pk_{\mathrm{KGC}})$
+\State \Return $(\mathsf{pp},\mathsf{msk},sk_{\mathrm{KGC}})$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+The public parameters $\mathsf{pp}$ are distributed through an
+ authenticated initialization channel.
+The KGC keeps $\mathsf{msk}$ and $sk_{\mathrm{KGC}}$ secret.
+
+\par\smallskip\noindent\textbf{Identity-key generation.}
+For a registered identity $\mathsf{ID}_i$ in epoch $e$,
+Algorithm~\ref{alg:kgc-identity-keygen} uses $\PRF$, keyed by the
+$\lambda$-bit master secret $\mathsf{msk}$, to derive an
+$\ell_\xi$-bit identity root secret $\xi_i^e$.
+This root secret serves as the key for two domain-separated evaluations
+ of $\mathsf{F}$, which produce an $\ell_{\mathrm{seed}}$-bit initial
+HQC seed and an $\ell_s$-bit long-term mixing secret, respectively.
+The length $\ell_\xi$ is chosen to match the key-length requirements of
+$\mathsf{F}$, while $\ell_{\mathrm{seed}}$ matches the initial seed length
+ required by the selected HQC specification.
+
+To generate the identity encapsulation and decapsulation keys, the
+ algorithm applies the seed conversion specified in Section~3.7 of the
+HQC specification~\citep{HQC2026} and invokes $\PKEKeyGen$.
+The resulting encryption key serves as the identity encapsulation key,
+ while the initial seed serves as the compact identity decapsulation key.
+
+Let $L_{\mathrm{seed}}=\ell_{\mathrm{seed}}/8$ denote the seed length
+ in bytes. The parameter $k$ is the code dimension of the selected HQC
+ parameter set. Following the HQC specification, the appended value
+$k/8$ is represented as a single byte.
+
+\begin{algorithm}[htbp]
+\caption{KGC.IdentityKeyGen}
+\label{alg:kgc-identity-keygen}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},\mathsf{msk},\mathsf{ID}_i,e$
+\Ensure $(\eta_i^e,\mathsf{ek}_i^{I,e},
+  \mathsf{dk}_i^{I,e},s_i^{\mathrm{mix},e})$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State $\eta_i^e\xleftarrow{\$}\{0,1\}^{\lambda}$
+\State \adjustbox{max width=\linewidth}{$
+  x\gets\Encode(\mathsf{DST}_{\mathrm{seed}},\mathsf{suiteID},
+  \mathsf{ID}_i,e,\eta_i^e)$}
+\State $\xi_i^e\gets\PRF_{\mathsf{msk}}(x)$
+\State $\mathsf{seed}_i^{I,e}\gets
+  \mathsf{F}_{\xi_i^e}(\mathsf{DST}_{\mathrm{HQC}})$
+\State $s_i^{\mathrm{mix},e}\gets
+  \mathsf{F}_{\xi_i^e}(\mathsf{DST}_{\mathrm{mix\text{-}key}})$
+\State $\mathsf{seed}_{i,\mathrm{PKE}}^{I,e}
+  \gets 0^{\ell_{\mathrm{seed}}}$
+\State $\mathsf{ctx}_i^{I,e}\gets\mathsf{XOF.Init}()$
+\State \adjustbox{max width=\linewidth}{$
+  \mathsf{ctx}_i^{I,e}\gets\mathsf{XOF.Absorb}
+  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_i^{I,e}\|k/8,
+  L_{\mathrm{seed}}+1)$}
+\State \adjustbox{max width=\linewidth}{$
+  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_{i,\mathrm{PKE}}^{I,e})
+  \gets\mathsf{XOF.GetBytes}
+  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_{i,\mathrm{PKE}}^{I,e},
+  L_{\mathrm{seed}})$}
+\State \adjustbox{max width=\linewidth}{$
+  (\mathsf{ek}_i^{I,e},\mathsf{dk}_{i,\mathrm{PKE}}^{I,e})
+  \gets\PKEKeyGen(\mathsf{seed}_{i,\mathrm{PKE}}^{I,e})$}
+\State $\mathsf{dk}_i^{I,e}\gets\mathsf{seed}_i^{I,e}$
+\State \Return $(\eta_i^e,\mathsf{ek}_i^{I,e},
+  \mathsf{dk}_i^{I,e},s_i^{\mathrm{mix},e})$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+Algorithm~\ref{alg:kgc-identity-keygen} computes the PKE decryption key
+$\mathsf{dk}_{i,\mathrm{PKE}}^{I,e}$ internally and outputs the initial
+ seed $\mathsf{seed}_i^{I,e}$ as the identity decapsulation key
+$\mathsf{dk}_i^{I,e}$.
+
+The KGC delivers $(\mathsf{dk}_i^{I,e},s_i^{\mathrm{mix},e})$ to the user
+ through an authenticated confidential enrollment channel.
+Any identity root secret $\xi_i^e$, or other material sufficient to
+ reconstruct these secrets, retained by the user is included in $L_i^e$.
+
+\par\smallskip\noindent\textbf{Issuance of identity public material.}
+The identity fields to be signed are collected in
+\begin{equation}
+\adjustbox{max width=\dimexpr\linewidth-2.8em\relax}{$
+ \mathsf{rec}_i^e=
+ (\mathsf{ID}_i,e,\eta_i^e,
+  t_{i,\mathrm{start}}^e,t_{i,\mathrm{end}}^e,
+  \mathsf{ek}_i^{I,e}),$}
+\label{eq:ipm-format}
+\end{equation}
+where $t_{i,\mathrm{start}}^e<t_{i,\mathrm{end}}^e$ define the validity
+ interval.
+In encodings and record constructions, $\mathsf{rec}_i^e$ abbreviates
+ these six fields in the displayed order.
+Thus $(\mathsf{rec}_i^e,\omega_i^e)$ denotes a flat seven-field public
+ record.
+Algorithm~\ref{alg:kgc-issue-ipm} signs the identity fields together with
+ the local $\mathsf{suiteID}$ to produce $\IPM_i^e$.
+
+\begin{algorithm}[htbp]
+\caption{KGC.IssueIPM}
+\label{alg:kgc-issue-ipm}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},sk_{\mathrm{KGC}},\mathsf{rec}_i^e$
+\Ensure $\IPM_i^e$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State \adjustbox{max width=\linewidth}{$
+  M_i^e\gets\Encode(\mathsf{DST}_{\mathrm{IPM}},
+  \mathsf{suiteID},\mathsf{rec}_i^e)$}
+\State $\omega_i^e\gets\DSig.\Sign_{sk_{\mathrm{KGC}}}(M_i^e)$
+\State $\IPM_i^e\gets(\mathsf{rec}_i^e,\omega_i^e)$
+\State \Return $\IPM_i^e$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+The KGC publishes $\IPM_i^e$.
+Identity provisioning maintains at most one active record for each
+$(\mathsf{ID}_i,e)$, and renewal advances the epoch.
+
+\par\smallskip\noindent\textbf{Validation of identity public material.}
+A party validates identity public material against the identity
+$\mathsf{ID}^{\star}$ and epoch $e^{\star}$ selected for the session.
+Algorithm~\ref{alg:validate-ipm} checks that the record is authorized by
+ the KGC and applicable to that identity, epoch, and validation time.
+The same procedure is used for local and peer identity material.
+If all checks pass, the algorithm returns $\mathsf{IM}_i^e$.
+
+Parsing checks the canonical encoding and the prescribed types and
+ lengths of all seven fields under the selected configuration.
+It separates the record into $\mathsf{rec}_i^e$ and $\omega_i^e$.
+Parsing or format-check failure causes the algorithm to return $\bot$.
+The signed message is reconstructed using the local $\mathsf{suiteID}$,
+ and the signature is verified using the authenticated $pk_{\mathrm{KGC}}$.
+
+Local policy determines whether revocation checking is enabled.
+When enabled, $\mathcal{R}$ supplies the applicable authenticated
+ revocation information.
+The check fails if this information is unavailable or invalid, or if
+ the record has been revoked.
+When revocation checking is disabled, $\mathcal{R}=\bot$.
+
+\begin{algorithm}[htbp]
+\caption{ValidateIPM}
+\label{alg:validate-ipm}
+\begingroup
+\small
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\Require $\mathsf{pp},\mathsf{ID}^{\star},e^{\star},
+  \mathsf{IPM},t,\mathcal{R}$
+\Ensure $\mathsf{IM}_i^e$ or $\bot$
+\end{algorithmic}
+\vspace{1pt}
+{\color{black}\hrule height 0.3pt}
+\vspace{1pt}
+\begin{algorithmic}[1]
+\setlength{\itemsep}{1pt}
+\State $(\mathsf{rec}_i^e,\omega_i^e)
+  \gets\mathsf{Parse}(\mathsf{IPM})$
+\State \textbf{if} parsing or format checks fail
+  \textbf{then return} $\bot$
+\State \adjustbox{max width=\linewidth}{%
+  \textbf{if} $(\mathsf{ID}_i,e)\ne(\mathsf{ID}^{\star},e^{\star})$
+  \textbf{then return} $\bot$}
+\State \textbf{if}
+  $t\notin[t_{i,\mathrm{start}}^e,t_{i,\mathrm{end}}^e)$
+  \textbf{then return} $\bot$
+\State \adjustbox{max width=\linewidth}{$
+  M_i^e\gets\Encode(\mathsf{DST}_{\mathrm{IPM}},
+  \mathsf{suiteID},\mathsf{rec}_i^e)$}
+\State \adjustbox{max width=\linewidth}{%
+  \textbf{if}
+  $\DSig.\Verify_{pk_{\mathrm{KGC}}}(M_i^e,\omega_i^e)\ne1$
+  \textbf{then return} $\bot$}
+\State \adjustbox{max width=\linewidth}{%
+  \textbf{if} enabled revocation check fails
+  \textbf{then return} $\bot$}
+\State $\mathsf{IM}_i^e\gets\mathsf{rec}_i^e$
+\State \Return $\mathsf{IM}_i^e$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+\FloatBarrier

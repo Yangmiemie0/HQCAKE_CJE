@@ -1,0 +1,76 @@
+The protocol consists of an offline identity-provisioning phase and a
+three-message online exchange, as illustrated in
+Fig.~\ref{fig:protocol-sequence}. During provisioning, the KGC derives
+users' identity keys and signs the corresponding public identity records.
+The online exchange uses the provisioned identity keys and an ephemeral
+HQC key pair to derive a session key and perform key confirmation.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+ x=1cm,y=1cm,>=stealth,
+ font=\fontsize{9}{11}\selectfont,
+ heading/.style={font=\fontsize{9}{11}\selectfont\bfseries,inner sep=0pt},
+ note/.style={inner sep=0pt,align=left},
+ stage/.style={draw=black,line width=.5pt,inner sep=5pt,align=center},
+ flow/.style={->,line width=.6pt},
+ lifeline/.style={draw=black!45,densely dashed,line width=.4pt},
+ message/.style={->,line width=.65pt},
+ acceptance/.style={circle,fill=black,inner sep=0pt,minimum size=2.3pt}
+]
+\path[use as bounding box] (0,.25) rectangle (17.55,-5.60);
+\node[heading,anchor=north] at (2.05,.18)
+ {(a) Offline identity provisioning};
+\node[heading,anchor=north] at (11.00,.18)
+ {(b) Three-message online exchange};
+\draw[black!35,line width=.4pt] (4.25,-.35)--(4.25,-5.50);
+
+\node[stage,anchor=north,text width=3.35cm] (kgc) at (2.05,-.70)
+ {\textbf{KGC}\\[5pt]
+  \begin{tabular}{@{}ll@{}}
+  Setup & Alg.~\ref{alg:kgc-setup}\\[3pt]
+  IdentityKeyGen & Alg.~\ref{alg:kgc-identity-keygen}\\[3pt]
+  IssueIPM & Alg.~\ref{alg:kgc-issue-ipm}
+  \end{tabular}};
+\node[note,align=center,text width=3.95cm] (material) at (2.05,-3.65)
+ {Public: $\IPM_i^{e_i}$\\[6pt]
+  Private: $(\mathsf{dk}_i^{I,e_i},s_i^{\mathrm{mix},e_i})$};
+\node[stage,text width=3.35cm] (user) at (2.05,-5.10)
+ {\textbf{User $i\in\{A,B\}$}};
+\draw[flow] (kgc.south)--(material.north);
+\draw[flow] (material.south)--(user.north);
+
+\node[heading,anchor=west] at (4.72,-.55) {Initiator $A$};
+\node[heading,anchor=east] at (17.40,-.55) {Responder $B$};
+\draw[lifeline] (4.75,-.80)--(4.75,-5.45);
+\draw[lifeline] (17.40,-.80)--(17.40,-5.45);
+\node[note,anchor=north west] at (4.97,-.95)
+ {InitiatorStart (Algorithm~\ref{alg:initiator-start})};
+\draw[message] (4.75,-1.85)--
+ node[above=3pt,inner sep=1pt]
+ {$M_1=(\mathsf{suiteID},\IPM_A^{e_A},\mathsf{ID}_B,e_B,N_A,
+ \mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I})$} (17.40,-1.85);
+\node[note,anchor=north east] at (17.18,-2.15)
+ {ResponderReply (Algorithm~\ref{alg:responder-reply})};
+\draw[message] (17.40,-3.00)--
+ node[above=3pt,inner sep=1pt]
+ {$M_2=(\mathsf{ID}_B,e_B,N_B,\mathsf{ct}_{BA}^{I},
+ \mathsf{ct}_{BA}^{E},\tau_B)$} (4.75,-3.00);
+\node[note,anchor=north west] at (4.97,-3.30)
+ {InitiatorFinish (Algorithm~\ref{alg:initiator-finish})};
+\draw[message] (4.75,-4.15)--
+ node[above=3pt,inner sep=1pt] {$M_3=(\tau_A)$} (17.40,-4.15);
+\node[acceptance] at (4.75,-4.55) {};
+\node[note,anchor=west] at (4.97,-4.55)
+ {Accept $\mathsf{SK}$ after sending $M_3$};
+\node[note,anchor=north east] at (17.18,-4.55)
+ {ResponderFinish (Algorithm~\ref{alg:responder-finish})};
+\node[acceptance] at (17.40,-5.25) {};
+\node[note,anchor=east] at (17.18,-5.25)
+ {Accept $\mathsf{SK}$ after verifying $\tau_A$};
+\end{tikzpicture}
+\caption{Protocol overview: offline identity provisioning and a successful
+three-message exchange. Algorithm references identify the local
+computations. Arrows denote send operations; dots mark local acceptance.}
+\label{fig:protocol-sequence}
+\end{figure*}

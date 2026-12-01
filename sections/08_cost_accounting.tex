@@ -1,0 +1,332 @@
+% !TeX root = ../main.tex
+\section{Implementation and Performance Evaluation}
+\label{sec:implementation-performance}
+
+We evaluate the proposed protocol at three levels: cryptographic operations,
+serialized protocol messages, and end-to-end execution between independent
+peers. This separation distinguishes the cost inherited from HQC from the
+additional work introduced by identity provisioning, \textsf{MixEncaps},
+transcript binding, and key confirmation. Unless stated otherwise, all
+reported measurements were obtained from the implementation described below;
+we do not infer cross-platform speed rankings from published results.
+
+\subsection{Implementation and Experimental Setup}
+\label{subsec:eval-methodology}
+
+The protocol was implemented in C on Ubuntu~24.04 under WSL2, using an
+Intel Core i5-11400H processor. The prototype uses liboqs~0.16.0 for HQC
+and the ML-DSA signature scheme specified by FIPS~204~\citep{NISTFIPS204},
+XKCP for cSHAKE256 and KMAC256 as specified in NIST
+SP~800-185~\citep{NISTSP800185}, and OpenSSL for the remaining
+symmetric operations. A separate, unmodified HQC implementation serves as
+the primitive baseline. In the experimental \textsf{MixEncaps} interface,
+only sender-side internal-message derivation is adapted; standard HQC
+receiver-side decapsulation, ciphertext formatting, and implicit rejection
+are retained.
+
+We consider PQ-3 (HQC-3 and ML-DSA-65) and PQ-5 (HQC-5 and
+ML-DSA-87). Both profiles employ cSHAKE256 for domain-separated derivation,
+KMAC256 for directional key confirmation, and HKDF-HMAC-SHA256 for key
+expansion~\citep{RFC5869}. The transcript digest is 48~bytes; session keys, confirmation
+keys, nonces, and mixing secrets are 32~bytes. These are concrete
+implementation profiles rather than additional assumptions in the security
+model.
+
+Primitive benchmarks comprise 500 warm-up and 5000 measured executions.
+Complete online cryptographic benchmarks use 100 warm-up and 1000 measured
+sessions; each controlled network condition uses 50 warm-up and 500 measured
+handshakes. The reported CPU measurements exclude offline KGC provisioning.
+For the TCP experiments, the primary timer starts after successful
+\texttt{connect()} and immediately before the initiator generates its
+ephemeral HQC key material; connection establishment is measured separately.
+Consequently, the sum of role-specific CPU times and the measured networked
+handshake latency represent \emph{different experimental quantities}.
+
+\subsection{Computational Performance}
+\label{subsec:analytical-component}
+\label{subsec:end-to-end-online}
+
+One successful online execution requires one ephemeral HQC key generation,
+two identity-related \textsf{MixEncaps} operations, one standard HQC
+encapsulation, and three HQC decapsulations. The initiator performs the key
+generation, one \textsf{MixEncaps}, and two decapsulations; the responder
+performs the remaining encapsulations and one decapsulation. Both peers
+validate the received identity material, derive the transcript-bound keys,
+and generate and verify their respective confirmation tags. Offline identity
+provisioning incurs one epoch-root derivation, two separated secret
+branches, one HQC identity key generation, and one KGC authorization
+signature; the measured provisioning cost is 4.124~ms for PQ-3 and 8.882~ms for PQ-5,
+and neither value is charged to every handshake.
+
+Table~\ref{tab:component-costs} reports the underlying HQC costs together
+with the measured protocol-specific work. The \textsf{MixEncaps} increments
+were obtained against the corresponding encapsulation-core runs; their
+percentages must not be recomputed using independently measured HQC
+baseline averages. For each profile and context, the additional sender-side
+processing remains below 1\% of the matched encapsulation cost. Identity
+validation and transcript/key-schedule processing remain in the microsecond
+range and do not dominate the HQC operations.
+
+\begin{table}[!htbp]
+\centering
+\caption{HQC baseline and protocol-layer processing costs.}
+\label{tab:component-costs}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Operation / cost} & \textbf{PQ-3} & \textbf{PQ-5} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Standard HQC (ms)}} \\
+Key generation & 3.626 & 9.461 \\
+Encapsulation & 7.182 & 18.860 \\
+Decapsulation & 10.882 & 28.452 \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Additional / auxiliary processing ($\mu$s)}} \\
+\textsf{MixEncaps}, $ctx_1$ & 38.263 (0.484\%) & 57.584 (0.328\%) \\
+\textsf{MixEncaps}, $ctx_2$ & 67.821 (0.858\%) & 90.505 (0.515\%) \\
+Peer-IPM validation & 76.951 & 108.318 \\
+Transcript and key schedule & 120.4 & 189.4 \\
+CBOR encoding and parsing & 29.319 & 46.468 \\
+\bottomrule
+\end{tabularx}
+\vspace{1mm}
+\parbox{0.98\linewidth}{\footnotesize\emph{Note:} Parenthesized values are
+incremental \textsf{MixEncaps} overhead relative to the encapsulation
+operation in each matched context experiment. Other auxiliary entries are
+measured independently and are not additive percentages.}
+\end{table}
+
+Table~\ref{tab:online-processing} gives the complete online CPU cost,
+measured by protocol phase. The aggregate of both roles is 66.710~ms for
+PQ-3 and 150.283~ms for PQ-5. The initiator's work includes ephemeral
+key generation and two decapsulations; the responder's work includes the
+remaining encapsulations and decapsulation. The higher PQ-5 cost reflects
+the underlying HQC parameter set rather than a change in protocol
+structure. The aggregate is a computational sum, \emph{not} the time between
+sending $M_1$ and responder acceptance over a network.
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured online cryptographic CPU time (mean, ms).}
+\label{tab:online-processing}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Protocol phase} & \textbf{PQ-3} & \textbf{PQ-5} \\
+\midrule
+Initiator: generation of $M_1$ & 12.410 & 28.078 \\
+Responder: $M_1\!\rightarrow\!M_2$ & 29.203 & 65.605 \\
+Initiator: $M_2\!\rightarrow\!M_3$ & 25.096 & 56.600 \\
+Responder: final confirmation & 0.0009 & 0.0010 \\
+\midrule
+Initiator total & 37.506 & 84.677 \\
+Responder total & 29.204 & 65.606 \\
+\textbf{Aggregate online CPU} & \textbf{66.710} & \textbf{150.283} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Communication and Implementation Validation}
+\label{subsec:wire-communication}
+\label{subsec:storage-erasure}
+
+The three-message exchange carries two HQC public keys and three HQC
+ciphertexts, together with an authorized identity-material record, nonces,
+context identifiers, and two confirmation tags. On the wire, messages use
+deterministic CBOR encoding, whose deterministic encoding requirements
+are specified in RFC~8949~\citep{RFC8949}. The cryptographic transcript
+and source contexts instead use the separate canonical, typed,
+length-delimited encoding defined in Section~\ref{sec:preliminaries}.
+Strict parsing
+precedes field validation and cryptographic reconstruction; raw CBOR bytes
+are not hashed directly as the canonical transcript.
+
+Table~\ref{tab:wire-cost} reports the serialized sizes. The deterministic
+CBOR exchange totals 39,514~bytes (PQ-3) or 62,607~bytes (PQ-5), and the
+12-byte application framing yields transmitted protocol totals of 39,526
+and 62,619~bytes. HQC public keys and ciphertexts account for approximately
+91.0\% and 92.2\% of the respective CBOR totals. The principal communication
+cost is therefore associated with HQC objects, not with the additional
+mixing computation or message encoding. Wire processing represents
+0.044\% of aggregate online CPU for PQ-3 and 0.031\% for PQ-5.
+
+\begin{table}[!htbp]
+\centering
+\caption{Serialized communication and wire-processing cost.}
+\label{tab:wire-cost}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Metric} & \textbf{PQ-3} & \textbf{PQ-5} \\
+\midrule
+$M_1$ (B) & 21,439 & 33,646 \\
+$M_2$ (B) & 18,038 & 28,924 \\
+$M_3$ (B) & 37 & 37 \\
+CBOR total (B) & 39,514 & 62,607 \\
+Application framing (B) & 12 & 12 \\
+\textbf{Framed payload (B)} & \textbf{39,526} & \textbf{62,619} \\
+\midrule
+HQC fraction of CBOR (\%) & 91.0 & 92.2 \\
+Wire processing ($\mu$s) & 29.319 & 46.468 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We tested syntactic and semantic rejection separately. For each profile,
+all 33 strict-parser cases and all 17 semantic negative scenarios met their
+expected outcomes. Parser tests included truncation, trailing data,
+non-canonical CBOR, invalid types, and malformed field lengths; semantic
+tests covered identity material, message fields, ciphertexts, and confirmation
+tags. In particular, a length-preserving ciphertext modification remains
+syntactically valid and is passed to the cryptographic layer, where
+confirmation fails as expected. This distinction preserves the standard
+HQC implicit-rejection behavior while enforcing fail-closed protocol
+acceptance.
+
+Implementation state is likewise partitioned according to the security
+model. Epoch-specific HQC identity keys and the long-term mixing secret
+remain persistent, whereas ephemeral HQC keys, session mixing randomness,
+KEM contributions, the combined pseudorandom key, and confirmation keys
+are erased at the role-specific acceptance points specified in
+Section~\ref{sec:scheme}. The default HQC decapsulation-key representations
+occupy 4602~bytes (HQC-3) and 7333~bytes (HQC-5); a 32-byte identity
+seed can instead support deterministic regeneration, trading computation for
+stored key material. These implementation choices do not alter the three
+transmitted messages or strengthen the formal erasure assumptions.
+
+\subsection{End-to-End Network Evaluation}
+\label{subsec:networked-prototype}
+\label{subsec:controlled-network}
+
+The initiator and responder were implemented as independent TCP processes.
+The responder obtains the initiator's identity encapsulation key from the
+validated $\mathsf{IPM}_A$ in $M_1$, rather than from a test-only global
+public-key variable. Each session uses a fresh TCP connection. A test-only
+post-acceptance acknowledgment verifies cross-process key agreement but is
+excluded from the protocol byte count and primary latency measurement; it
+is not a fourth AKE message. The initiator accepts after successfully
+sending $M_3$, whereas responder acceptance follows receipt and
+verification of $\tau_A$.
+
+On localhost, the mean responder-acceptance latency was 63.518~ms for
+PQ-3 and 142.522~ms for PQ-5, with 1000/1000 measured sessions successful
+for each profile. We next used Linux network namespaces, virtual Ethernet
+interfaces, and traffic control to impose symmetric delays and bandwidth
+limits over the actual TCP/IP stack. Four conditions combine 30.9- or
+195.5-ms RTT with 1-Gbit/s or 10-Mbit/s bandwidth. Each condition has
+500 measured handshakes; all 2000 measured controlled-network sessions per
+profile completed correctly. Table~\ref{tab:network-results} reports the
+mean and 95th-percentile responder-acceptance latency.
+
+\begin{table}[!htbp]
+\centering
+\caption{Responder-acceptance latency in the TCP prototype (ms).}
+\label{tab:network-results}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{PQ-3}} & \multicolumn{2}{c@{}}{\textbf{PQ-5}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Network condition} & \textbf{Mean} & \textbf{P95} & \textbf{Mean} & \textbf{P95} \\
+\midrule
+Localhost & 63.518 & 68.313 & 142.522 & 151.228 \\
+30.9-ms RTT / 1 Gbit/s & 175.649 & 180.771 & 255.589 & 263.137 \\
+30.9-ms RTT / 10 Mbit/s & 185.323 & 189.964 & 283.957 & 290.410 \\
+195.5-ms RTT / 1 Gbit/s & 751.528 & 757.688 & 832.200 & 840.990 \\
+195.5-ms RTT / 10 Mbit/s & 763.238 & 769.942 & 861.757 & 869.561 \\
+\bottomrule
+\end{tabularx}
+\vspace{1mm}
+\parbox{0.98\linewidth}{\footnotesize\emph{Note:} The primary timer excludes
+TCP connection establishment and the test-only post-acceptance
+acknowledgment. Network settings are controlled evaluation conditions, not
+deployment guarantees.}
+\end{table}
+
+% Figure 2: grouped grayscale bars; all measured values unchanged.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth,
+  height=0.29\linewidth,
+  ybar,
+  bar width=14pt,
+  ymin=0, ymax=35,
+  ytick={0,10,20,30},
+  ylabel={Additional latency (ms)},
+  symbolic x coords={PQ-3,PQ-5},
+  xtick=data,
+  xlabel={},
+  x tick label style={font=\footnotesize},
+  y tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+  ymajorgrids=true,
+  grid style={black!12,line width=0.35pt},
+  axis x line*=bottom,
+  axis y line*=left,
+  axis line style={black!70,line width=0.55pt},
+  enlarge x limits=0.45,
+  point meta=y,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize,text=black,anchor=south},
+  legend columns=2,
+  legend style={draw=none,fill=none,font=\scriptsize,
+    at={(0.50,1.03)},anchor=south,inner sep=1pt,
+    /tikz/every even column/.append style={column sep=9pt}},
+  legend cell align=left
+]
+\addplot+[draw=black!65,fill=black!20,bar shift=-15pt] coordinates {
+  (PQ-3,9.674) (PQ-5,28.368)
+};
+\addlegendentry{30.9-ms RTT}
+\addplot+[draw=black!65,fill=black!57,bar shift=15pt] coordinates {
+  (PQ-3,11.709) (PQ-5,29.557)
+};
+\addlegendentry{195.5-ms RTT}
+\end{axis}
+\end{tikzpicture}
+\caption{Additional responder-acceptance latency when bandwidth is reduced
+from 1~Gbit/s to 10~Mbit/s at fixed RTT. Both RTT settings are shown for
+each profile.}
+\label{fig:network-sensitivity}
+\end{figure}
+
+
+The results separate propagation sensitivity from payload sensitivity.
+Increasing the configured RTT from 30.9 to 195.5~ms increases mean latency
+by approximately 576--578~ms under either bandwidth setting. At a fixed
+RTT, lowering bandwidth from 1~Gbit/s to 10~Mbit/s adds
+9.674--11.709~ms for PQ-3 and 28.368--29.557~ms for PQ-5
+(Figure~\ref{fig:network-sensitivity}). The larger bandwidth penalty for
+PQ-5 is consistent with its larger serialized exchange. The observed
+latencies also include TCP and operating-system behavior; without
+packet-level tracing, the RTT-related increase is not assigned to a single
+transport mechanism.
+
+
+
+\FloatBarrier
+
+\paragraph{Interpretation and limitations.}
+The implementation confirms the practicality of the three-message exchange
+under the tested conditions and quantifies its principal trade-off. The
+additional \textsf{MixEncaps} derivation is inexpensive relative to HQC,
+but the two public keys and three ciphertexts dominate communication;
+the larger PQ-5 profile is more sensitive to bandwidth restriction. Existing
+lattice-based identity-oriented AKE schemes report smaller communication
+figures under different parameter choices and accounting conventions, so
+these results should not be interpreted as an across-scheme efficiency
+ranking. The security-model comparison belongs to
+Section~\ref{sec:related}; the present measurements establish the costs and
+implementation behavior of this particular HQC-based construction. They
+do not constitute evidence for security beyond the assumptions and exposure
+conditions of Sections~\ref{sec:system-model} and~\ref{sec:analysis}.
