@@ -18,7 +18,9 @@ Consider a single honest execution as specified in
 Definition~\ref{def:correctness}. Model $H_{\mathrm{mix}}$ as an independent
 random oracle, and assume that the root-derivation function $\PRF$ and the
 seed-derivation function $\mathsf F$ satisfy pseudorandom function (PRF)
-security. With $\delta_{\mathrm{HQC}}$ as defined in
+security. The probability is taken over the choice of $H_{\mathrm{mix}}$
+and the randomness of system setup, identity provisioning, and the online
+exchange. With $\delta_{\mathrm{HQC}}$ as defined in
 Section~\ref{subsec:hqc-overview}, the correctness failure probability
 satisfies
 \begin{equation}
@@ -82,25 +84,20 @@ Starting from $\mathcal G_2$, first replace the initiator's identity HQC
 seed. The distinguisher $\mathcal B_A$ queries its function oracle on
 $\mathsf{DST}_{\mathrm{HQC}}$ and uses the reply as the initiator's seed.
 It generates the corresponding identity key pair and issues the associated
-identity public material. For a distinct responder configuration, it
-generates that configuration as in $\mathcal G_2$. If the roles share one
-configuration, it uses the same configuration for both. The seed is the
-only output needed from the oracle because $\mathcal G_1$ samples the
-internal messages independently of the long-term mixing secrets.
-With a real $\mathsf F$ oracle keyed by a uniform root secret, the failure
-probability is $p_2$. With a random function oracle, denote the failure
-probability by $p_A$. Thus $\epsilon_A=|p_2-p_A|$.
+identity public material. The responder's configuration is generated as
+in $\mathcal G_2$. From $\mathcal G_1$ onward, the internal messages are
+sampled independently of the long-term mixing secrets, so the seed is the
+only output needed from the oracle. A real $\mathsf F$ oracle keyed by a
+uniform root secret yields failure probability $p_2$. A random function
+oracle returns a uniform seed of the configured length. Let $p_A$ be the
+failure probability in that case. Thus $\epsilon_A=|p_2-p_A|$.
 
-For distinct configurations, $\mathcal B_B$ samples the initiator's seed
-uniformly in both cases and queries its function oracle on
-$\mathsf{DST}_{\mathrm{HQC}}$ for the responder's seed. It generates the
-responder's identity key pair and issues the corresponding identity public
-material. A real $\mathsf F$ oracle reproduces the execution with failure
-probability $p_A$. A random function oracle yields $\mathcal G_3$, in which
-the identity HQC seeds are independently and uniformly sampled for distinct
-configurations. Hence $\epsilon_B=|p_A-p_3|$. For a shared configuration,
-the first replacement already yields $\mathcal G_3$, so $p_A=p_3$ and
-$\epsilon_B=0$.
+The distinguisher $\mathcal B_B$ applies the same simulation to the
+responder's configuration, sampling the initiator's seed independently
+and uniformly in both oracle cases. A real $\mathsf F$ oracle reproduces
+the execution with failure probability $p_A$. A random function oracle
+yields $\mathcal G_3$, in which both identity HQC seeds are independently
+and uniformly sampled. Hence $\epsilon_B=|p_A-p_3|$.
 
 By the triangle inequality,
 \[
@@ -136,7 +133,7 @@ Since $\Pr[\mathsf{CorrectnessFail}]=p_0=p_1$, the preceding bounds give
       \le 3\delta_{\mathrm{HQC}}+\epsilon_{\mathrm{seed}}.
   \tag*{$\square$}
 \]
-This proves the claimed bound. \hfill$\square$
+
 
 \subsection{Reduction Framework in the Classical ROM}
 \label{subsec:rom-preliminary-lemmas}

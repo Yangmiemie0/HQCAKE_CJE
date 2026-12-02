@@ -312,8 +312,8 @@ evaluates freshness at each local acceptance event.
 
 \par\smallskip\noindent\textbf{Correctness.}\enspace
 Let $\Pi$ denote the protocol specified in Section~\ref{sec:scheme}.
-Two honest parties execute $\Pi$ using identity material that is
-valid at the time of each validation. Each local transmission succeeds,
+Two honest parties with distinct identities execute $\Pi$ using
+identity material that is valid at the time of each validation. Each local transmission succeeds,
 and every protocol message is delivered promptly and without modification.
 Let $\mathsf{CorrectnessFail}$ denote the event that either party fails
 to accept or the two parties derive different session keys.
