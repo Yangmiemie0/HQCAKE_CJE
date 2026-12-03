@@ -1,0 +1,28 @@
+% Replace the former Lemma 3 up to, but excluding, Lemma 4.
+\par\smallskip\noindent\textbf{Legacy bounds.}\enspace
+The QROM appendix retains the historical bound on
+$\mathsf{Bad}_{\mathrm{mixReuse}}^\star$, the event that another honest
+$\mathsf{MixEncaps}$ invocation uses the target's complete input:
+\begin{equation}
+ \Pr[\mathsf{Bad}_{\mathrm{mixReuse}}^\star]
+ \le \frac{Q_{\mathrm{mix}}-1}{2^\lambda}.
+ \label{eq:mix-reuse-bound}
+\end{equation}
+
+The classical arguments below still use the legacy loss notation
+$\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}
+ :=\Adv_{\mathrm{HQC2025}}^{\mathrm{IND\text{-}CCA2,ROM}}$ and
+\begin{align*}
+ \epsilon_{K_1}^{\mathrm{ROM}}
+ &\le \epsilon_{\mathrm{ID},B}^{\mathrm{ROM}}
+       +\epsilon_{\mathrm{Mix},A}^{\mathrm{ROM}}
+       +\frac{Q_{\mathrm{mix}}-1}{2^\lambda}
+       +\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}+\delta_{\mathrm{HQC}},\\
+ \epsilon_{K_2}^{\mathrm{ROM}}
+ &\le \epsilon_{\mathrm{ID},A}^{\mathrm{ROM}}
+       +\epsilon_{\mathrm{Mix},B}^{\mathrm{ROM}}
+       +\frac{Q_{\mathrm{mix}}-1}{2^\lambda}
+       +\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}+\delta_{\mathrm{HQC}},\\
+ \epsilon_{K_3}^{\mathrm{ROM}}
+ &\le \epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}+\delta_{\mathrm{HQC}}.
+\end{align*}
