@@ -96,7 +96,7 @@ $H_{\mathrm{mix}},H_{\mathrm{comb}},H_{\mathrm{tr}}$, respectively. \\
 \end{table}
 
 \par\medskip\noindent
-\textbf{Lemma 1 (Pseudorandom identity derivation).}\enspace
+\textbf{Lemma 1 (Pseudorandomness of Derived Identity Secrets).}\enspace
 Let $\mathcal A$ be any PPT adversary interacting with the experiment of
 Section~\ref{subsec:adversary-queries} in the classical ROM. Before the
 experiment begins, fix a nonempty target index set
@@ -223,6 +223,113 @@ Writing $p_{1,k}=\Pr[\mathcal G_{1,k}\text{ outputs }1]$, it follows that
 The claimed bound follows by applying the triangle inequality along
 $\mathcal G_0,\mathcal G_{1,0},\ldots,\mathcal G_{1,m}$.\nobreak\hfill\(\square\)
 \end{proof}
+
+% Insert after the proof of Lemma 1 and before \subsection{Protocol Correctness}.
+\par\medskip\noindent
+\textbf{Lemma 2 (Mixed-Encapsulation Message Indistinguishability).}\enspace
+Consider a PPT adversary $\mathcal A$ in the classical ROM of
+Section~\ref{subsec:adversary-queries}. Before the experiment, fix a registration index
+$1\le u^\star\le N_{\mathrm{IE}}$ and an index $1\le j^\star\le Q_{\mathrm{mix}}$ among
+honest $\mathsf{MixEncaps}$ invocations. The target input is
+$X^\star=\Encode(d^\star,s^\star,r^\star,\mathsf{ctx}^\star)$, where $s^\star$ is the
+sender's long-term mixing secret and $r^\star$ is the invocation's mixing randomness.
+
+All games share a fixed PPT stopping rule and output procedure that may read the
+adversary's view, $\KGC$ issuance records, external query history, the Test challenge bit
+if sampled, and local session transcripts, events, and derived session keys, without
+reading the protected secret itself or private oracle bookkeeping. The output is $0$ on
+abort, if $u^\star$ was not registered through $\mathsf{CreateUser}$, or if invocation
+$j^\star$ has not occurred under that configuration by the stopping point.
+
+\par\smallskip\noindent\textbf{Protected Mixing Randomness (branch $r$).}\enspace
+Abort before answering $\mathsf{EphemeralKeyReveal}$ for the target session. This branch
+permits $\mathsf{MasterKeyReveal}$, $\mathsf{CorruptKGC}$, $\mathsf{SigningKeyReveal}$,
+and $\mathsf{IdentityKeyReveal}$ for the target sender.
+
+\par\smallskip\noindent\textbf{Protected Long-Term Mixing Secret (branch $s$).}\enspace
+Apply Lemma~1's query restrictions with $S=\{u^\star\}$ and permit disclosure of $r^\star$.
+
+Let $\mathcal G_0$ be the real game. In $\mathcal G_2$, the target invocation
+independently samples a uniform HQC internal message without accessing
+$H_{\mathrm{mix}}(X^\star)$. In branch $s$, $\mathcal G_2$ also uses the modified
+identity-derivation experiment of Lemma~1 with $S=\{u^\star\}$. In both branches,
+$q_{\mathrm{mix}}$ also counts $H_{\mathrm{mix}}$ evaluations triggered by $\mathsf{Send}$
+in adversary-controlled sessions. Let $p_i^{(r)}$ and $p_i^{(s)}$ be the probabilities
+that $\mathcal G_i$ outputs $1$ in the respective branches, and let
+$\epsilon_{\mathrm{ID}}$ be the loss from this application of Lemma~1. Then
+\begin{equation}
+\label{eq:rom-mix-loss}
+\begin{aligned}
+ \bigl|p_0^{(r)}-p_2^{(r)}\bigr|
+ &\le (q_{\mathrm{mix}}+Q_{\mathrm{mix}}-1)2^{-\ell_r},\\
+ \bigl|p_0^{(s)}-p_2^{(s)}\bigr|
+ &\le \epsilon_{\mathrm{ID}}
+      +(q_{\mathrm{mix}}+Q_{\mathrm{mix}}-1)2^{-\ell_s}\\
+ &\quad +(Q_{\mathrm{mix}}-1)2^{-\ell_r}.
+\end{aligned}
+\end{equation}
+
+\begin{proof}
+\noindent\textbf{From $\mathcal G_0$ to $\mathcal G_1$ (Uniform Protected
+Component).}\enspace
+In branch $r$, the protocol already samples $r^\star$ independently and uniformly, so
+$p_0^{(r)}=p_1^{(r)}$. In branch $s$, $\mathcal G_1$ adopts the final game of Lemma~1. The
+target configuration receives independently sampled uniform values for its identity seed
+and mixing secret. Other configurations evaluate $\mathsf F$ under independently sampled
+uniform roots. Hence $\lvert p_0^{(s)}-p_1^{(s)}\rvert\le\epsilon_{\mathrm{ID}}$. Both
+branches still use $H_{\mathrm{mix}}(X^\star)$ for the target message.
+
+\par\smallskip\noindent\textbf{Auxiliary Experiments.}\enspace
+Both experiments independently sample a uniform target message from the HQC message space
+and follow the branch's stopping and disclosure rules. Recording the events defined below
+leaves the responses and the stopping rule unchanged.
+
+In $\mathcal H^{(r)}$, the target message and other responses can be generated without
+reading $r^\star$, whose disclosure is blocked. Algorithms~\ref{alg:initiator-start}
+and~\ref{alg:responder-reply} generate $r^\star$ within the local phase containing the
+target invocation. Let $B_r$ occur if a candidate from an adversarial access or another
+honest invocation equals $r^\star$. Each such access supplies at most one candidate, and
+the candidate list is independent of $r^\star$. Excluding $j^\star$ leaves at most
+$Q_{\mathrm{mix}}-1$ honest candidates. Thus $\Pr_{\mathcal
+H^{(r)}}[B_r]\le(q_{\mathrm{mix}}+Q_{\mathrm{mix}}-1)2^{-\ell_r}$.
+
+In $\mathcal H^{(s)}$, other honest invocations under the target configuration use
+separate oracle records indexed by $(d,r,\mathsf{ctx})$. With fixed $s^\star$ and
+injective encoding, two such invocations have equal full inputs exactly when their tuples
+agree. The target uses its separately sampled message. Adversarial accesses and honest
+invocations under other configurations use the shared oracle records. Let $B_s$ occur if
+any such input contains $s^\star$ in its mixing-secret field. Key generation and issuance
+use an identity seed sampled independently of $s^\star$, and responses from the separate
+records require no access to $s^\star$. The candidates are therefore independent of
+$s^\star$, giving $\Pr_{\mathcal
+H^{(s)}}[B_s]\le(q_{\mathrm{mix}}+Q_{\mathrm{mix}}-1)2^{-\ell_s}$.
+
+Let $B_{\mathrm{reuse}}$ occur if another honest invocation under the target configuration
+uses the target tuple. This requires equal mixing randomness. Presampling independent
+randomness for each honest invocation index gives $\Pr_{\mathcal
+H^{(s)}}[B_{\mathrm{reuse}}]\le(Q_{\mathrm{mix}}-1)2^{-\ell_r}$ by a union bound.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_2$ (Independent Target Message).}\enspace
+The target uses an independent uniform message without accessing the oracle record at
+$X^\star$. Couple $\mathcal G_1$ and $\mathcal G_2$ with one execution of the
+corresponding auxiliary experiment, sharing random samples, common oracle responses, and
+stopping and output randomness. At a fresh $X^\star$, use the same uniform sample as the
+oracle response in $\mathcal G_1$ and as the target message in $\mathcal G_2$. With the
+same salt and remaining inputs, both games produce the same target ciphertext. If
+$X^\star$ was previously accessed, $\mathcal G_1$ reuses the recorded response while
+$\mathcal G_2$ still samples independently. Prior and subsequent accesses to the target
+input are covered by $B_r$ in branch $r$ and $B_s\cup B_{\mathrm{reuse}}$ in branch $s$.
+In branch $s$, the inputs to the shared and separate oracle records remain disjoint until
+$B_s$ occurs.
+
+Until the corresponding event, the three executions agree on the interaction and the
+records available to the stopping and output procedures. After the event, each game
+follows its own rules to preserve its distribution. Without the event, the coupled outputs
+agree. Hence $\lvert p_1^{(r)}-p_2^{(r)}\rvert\le\Pr_{\mathcal H^{(r)}}[B_r]$ and $\lvert
+p_1^{(s)}-p_2^{(s)}\rvert\le\Pr_{\mathcal H^{(s)}}[B_s\cup B_{\mathrm{reuse}}]$. The
+triangle inequality gives the stated bounds.\nobreak\hfill\(\square\)
+\end{proof}
+
 
 \subsection{Protocol Correctness}
 \label{subsec:correctness}
@@ -352,33 +459,18 @@ The draft arguments that follow use the legacy identity-derivation loss
   + \frac{N_{\rm IE}-1}{2^{\ell_\xi}}.
 \end{equation}
 
-\par\medskip\noindent\textbf{Lemma 2 (MixEncaps input hiding in the ROM).}\enspace
-Consider a target \textsf{MixEncaps} invocation of an honest sender
-$U$, where
-$m=H_{\mathrm{mix}}(\Encode(\mathsf{DST},s_U^{\mathrm{mix}},
- r_U^{\mathrm{mix}},\mathsf{ctx}))$.
-When $\neg(L_U\land E_U)$, the target output can be replaced by its
-independent random-function value, preserving consistency for repeated
-complete inputs. Set $\rho_S^{\mathrm{ROM}}=q_{\mathrm{mix}}2^{-\ell_s}$ and
-$\rho_R^{\mathrm{ROM}}=q_{\mathrm{mix}}2^{-\lambda}$.
-The target-specific sender-side loss is
-\begin{equation}
+% Replace the former Lemma 2 and its proof sketch with this bridge.
+The draft bounds below retain the legacy notation
+\[
+\begin{aligned}
+ \rho_S^{\mathrm{ROM}} &= q_{\mathrm{mix}}2^{-\ell_s},\qquad
+ \rho_R^{\mathrm{ROM}} = q_{\mathrm{mix}}2^{-\lambda},\\
  \epsilon_{{\rm Mix},U}^{\rm ROM}
- :=\max\left\{
- \epsilon_{{\rm ID},U}^{\rm ROM}+\rho_S^{\rm ROM},
- \rho_R^{\rm ROM}
- \right\}.
- \label{eq:rom-mix-loss}
-\end{equation}
+ &:= \max\{\epsilon_{{\rm ID},U}^{\rm ROM}+\rho_S^{\mathrm{ROM}},
+           \rho_R^{\mathrm{ROM}}\}.
+\end{aligned}
+\]
 
-\par\smallskip\noindent\textit{Proof sketch.}\enspace
-If $\neg L_U$, Lemma~1 hides the $\ell_s$-bit mixing secret even
-when $E_U$ reveals $r_U^{\mathrm{mix}}$. A classical oracle query must
-still guess the exact hidden input. If $L_U\land\neg E_U$, secrecy
-instead rests on the fresh $\lambda$-bit $r_U^{\mathrm{mix}}$.
-The public HQC key, salt, and ciphertext may verify a guess only after
-that hidden oracle input has been queried. These two cases give the
-stated loss. \hfill$\square$
 
 \par\medskip\noindent\textbf{Lemma 3 (HQC contribution hiding).}\enspace
 After Lemma~2, the internal message underlying either identity-related
