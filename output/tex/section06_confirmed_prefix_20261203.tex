@@ -1,0 +1,353 @@
+% !TeX root = ../main.tex
+% Replace the beginning of sections/06_security_analysis.tex through
+% the end of the former Lemma 1. Keep the existing Lemma 2 and following text.
+\section{Correctness and Security Analysis}
+\label{sec:analysis}
+\label{sec:correctness}
+\label{sec:security}
+
+This section analyzes the protocol of Section~\ref{sec:scheme} under the
+model defined in Section~\ref{sec:system-model}. It first states the security
+assumptions and supporting lemmas for the classical random-oracle model
+(ROM), then proves protocol correctness, session-key indistinguishability,
+mutual authentication and key confirmation, and erasure-based forward
+secrecy. The final subsection gives a conditional extension to the quantum
+random-oracle model (QROM), in which the adversary may query public random
+oracles in superposition and uses classical interfaces to interact with the
+protocol.
+
+\subsection{Security Assumptions and Lemmas}
+\label{subsec:rom-preliminary-lemmas}
+
+\par\smallskip\noindent\textbf{Random oracles.}\enspace
+In the classical ROM of Section~\ref{subsec:adversary-queries}, the functions
+$H_{\mathrm{mix}},H_{\mathrm{comb}},H_{\mathrm{tr}}$ are modeled as mutually
+independent random oracles, each independent of the random oracles used by
+HQC-KEM. To simulate a random oracle, a reduction samples an independent
+uniform response of the configured length for each new input and returns
+the stored response on repeated inputs.
+
+\par\smallskip\noindent\textbf{Identity derivation.}\enspace
+The functions $\PRF$ and $\mathsf F$ in
+Algorithm~\ref{alg:kgc-identity-keygen} are assumed to be secure
+pseudorandom functions (PRFs) under uniformly sampled keys of $\lambda$ and
+$\ell_\xi$ bits, respectively. For each PRF assumption in this subsection,
+the ideal random function samples an independent uniform string of the
+prescribed length for each new valid input and returns the same string on
+repeated inputs. Section~\ref{subsec:system-setup} specifies the output
+length associated with each tag of $\mathsf F$. Throughout this subsection,
+$\mathcal B$ denotes a PPT algorithm. The PRF advantages of $\PRF$ and
+$\mathsf F$ are denoted by $\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}
+(\mathcal B)$ and $\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B)$,
+respectively. Each PRF advantage is the absolute difference between the
+probabilities that $\mathcal B$ outputs $1$ when interacting with the real
+keyed primitive and with its ideal random function.
+
+\par\smallskip\noindent
+\textbf{HQC-KEM, key expansion, and authentication.}\enspace
+The analysis assumes that standard HQC-KEM satisfies indistinguishability
+under adaptive chosen-ciphertext attacks (IND-CCA2) in the classical ROM.
+In the standard IND-CCA2 experiment,
+$\operatorname{Adv}^{\mathrm{IND\text{-}CCA2,ROM}}_{\mathrm{HQC}}(\mathcal B)$
+is the absolute difference between the probabilities that $\mathcal B$
+outputs $1$ when given the real encapsulated key versus an independent
+uniform key in $\{0,1\}^{\kappa}$, where $\kappa$ is the HQC-KEM
+shared-secret bit length. This advantage equals twice the bit-guessing
+advantage used in Theorem~6.4 of the HQC specification~\citep{HQC2026}.
+For key expansion, the PRF assumption applies to $\mathsf{HKDF.Expand}$ on
+the valid inputs of Algorithm~\ref{alg:derive-session-keys} under a uniform
+$\mathsf{PRK}$ of the configured combiner-output length. Each valid
+$\mathsf{info}$ determines the output length $L$ in bytes, and the
+corresponding PRF advantage is denoted by
+$\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{KDF}}(\mathcal B)$.
+The signature assumption is existential unforgeability under adaptive
+chosen-message attacks (EUF-CMA) for $\DSig$, with forgery probability
+$\operatorname{Adv}^{\mathrm{EUF\text{-}CMA}}_{\mathsf{DSig}}(\mathcal B)$.
+Key confirmation relies on PRF security of $\MAC$ under a uniformly sampled
+$\ell_{\mathrm{MAC}}$-bit confirmation key, with tags of the configured
+length. Let $\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf{MAC}}(\mathcal B)$
+denote its PRF advantage.
+
+Table~\ref{tab:proof-notation} gives upper bounds for a single execution of
+the experiment.
+
+\begin{table}[!t]
+\centering
+\caption{Registration, session, and query bounds.}
+\label{tab:proof-notation}
+\small
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$N_{\mathrm{IE}}$ &
+Number of successfully registered identity--epoch configurations,
+including those of honest and adversary-controlled identities. \\
+$Q_A,Q_B$ &
+Numbers of local initiator and responder sessions, respectively. \\
+$Q_{\mathrm{mix}}$ &
+Number of $\mathsf{MixEncaps}$ invocations by local sessions of honest
+identities. \\
+$q_{\mathrm{mix}},q_{\mathrm{comb}},q_{\mathrm{tr}}$ &
+Numbers of direct adversarial queries to
+$H_{\mathrm{mix}},H_{\mathrm{comb}},H_{\mathrm{tr}}$, respectively. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\par\medskip\noindent
+\textbf{Lemma 1 (Pseudorandom identity derivation).}\enspace
+Let $\mathcal A$ be any PPT adversary interacting with the experiment of
+Section~\ref{subsec:adversary-queries} in the classical ROM. Before the
+experiment begins, fix a nonempty target index set
+$S\subseteq\{1,\ldots,N_{\mathrm{IE}}\}$. Registration indices are assigned
+in order of successful registration, and $\mathcal A$ may choose identity
+strings adaptively.
+
+In the real experiment $\mathcal G_0$, identity derivation follows
+Algorithm~\ref{alg:kgc-identity-keygen}. In the modified experiment
+$\mathcal G_2$, each configuration registered at an index $u\in S$ receives
+an independently sampled uniform pair. For each configuration registered
+at an index $i\notin S$, its root secret is sampled independently and
+uniformly, and $\mathsf F$ is evaluated under that root as in
+Algorithm~\ref{alg:kgc-identity-keygen}. The samples in $\mathcal G_2$ are
+\[
+\begin{aligned}
+(\mathsf{seed}_u^{I,e_u},s_u^{\mathrm{mix},e_u})
+  &\xleftarrow{\$}\{0,1\}^{\ell_{\mathrm{seed}}}
+                   \times\{0,1\}^{\ell_s} && (u\in S),\\
+\xi_i^{e_i}
+  &\xleftarrow{\$}\{0,1\}^{\ell_\xi} && (i\notin S).
+\end{aligned}
+\]
+Identity key generation, identity public material issuance, and session
+execution use the resulting seed and mixing secret consistently for each
+configuration.
+
+Both experiments abort and output $0$ before answering a query in any
+of the following cases:
+\begin{enumerate}
+\item $\mathcal A$ issues $\mathsf{MasterKeyReveal}$ or $\mathsf{CorruptKGC}$.
+\item An otherwise valid $\mathsf{CreatePeer}$ query would register an
+      identity at an index in $S$.
+\item An otherwise successful $\mathsf{IdentityKeyReveal}$ query targets
+      a configuration registered at an index in $S$.
+\end{enumerate}
+
+All other queries are handled as specified in
+Section~\ref{subsec:adversary-queries}. In particular,
+$\mathsf{SigningKeyReveal}$ is allowed, as are registrations of
+adversary-controlled identities and long-term key reveals at indices
+outside $S$. At normal termination, the experiment computes its output bit
+by applying the same fixed PPT procedure to $\mathcal A$'s output, the KGC
+issuance records, the local session states, and the query history.
+
+Let $p_j=\Pr[\mathcal G_j\text{ outputs }1]$ for $j\in\{0,2\}$. Then there
+are PPT distinguishers $\mathcal B_{\mathrm{root}}$ and $\mathcal B_{F,u}$
+for $u\in S$ such that
+\begin{equation}
+\label{eq:rom-id-loss}
+|p_0-p_2|
+\le \operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}})
+   +\sum_{u\in S}\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_{F,u}).
+\end{equation}
+The distinguisher $\mathcal B_{\mathrm{root}}$ makes at most
+$N_{\mathrm{IE}}$ queries to its challenge oracle, and each
+$\mathcal B_{F,u}$ makes exactly two.
+
+\begin{proof}
+Each reduction below simulates the experiment for $\mathcal A$. For each
+successful registration, the reduction samples the public value
+$\eta_i^{e_i}$ as in Algorithm~\ref{alg:kgc-identity-keygen} and obtains the
+configuration's seed and mixing secret as described below. It uses the seed
+to generate the identity key pair as in the remaining steps of
+Algorithm~\ref{alg:kgc-identity-keygen} and issues identity public material
+using Algorithm~\ref{alg:kgc-issue-ipm}. It uses the resulting key material
+consistently in local sessions and returns the complete $L_i^{e_i}$
+whenever a query calls for its disclosure. Since
+Algorithm~\ref{alg:kgc-setup} generates the KGC signing key pair independently
+of $\mathsf{msk}$, the reduction generates the pair locally and can answer
+$\mathsf{SigningKeyReveal}$. Queries to any modeled public random oracles
+are handled as described above. Each reduction applies the stated abort
+rules and returns the experiment's output bit.
+
+\par\smallskip\noindent\textbf{From $\mathcal G_0$ to $\mathcal G_1$.}\enspace
+Game $\mathcal G_1$ replaces $\PRF_{\mathsf{msk}}$ in
+Algorithm~\ref{alg:kgc-identity-keygen} with its ideal random function.
+The registration rules of Section~\ref{subsec:system-entities} give distinct
+identity strings to distinct successful registrations. Because the encoding
+in Section~\ref{subsec:primitive-assumptions} is injective and the
+derivation input $x_i^{e_i}$ includes the identity string, the root
+derivation inputs are distinct even when $\mathcal A$ chooses identities
+adaptively. Each registration therefore receives a fresh independent
+uniform root secret in $\mathcal G_1$.
+
+The distinguisher $\mathcal B_{\mathrm{root}}$ obtains each root secret by
+submitting $x_i^{e_i}$ to its challenge oracle. A real keyed oracle yields
+$\mathcal G_0$, and an ideal random function yields $\mathcal G_1$. With
+$p_1=\Pr[\mathcal G_1\text{ outputs }1]$, this gives
+\[
+|p_0-p_1|\le
+\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}}).
+\]
+
+\par\smallskip\noindent\textbf{From $\mathcal G_1$ to $\mathcal G_2$.}\enspace
+Write $S=\{u_1<\cdots<u_m\}$. For $0\le k\le m$, game $\mathcal G_{1,k}$
+samples independent uniform pairs for configurations registered at indices
+$u_1,\ldots,u_k$. For every other registered configuration, it samples an
+independent uniform root and evaluates $\mathsf F$ under that root.
+Thus $\mathcal G_{1,0}=\mathcal G_1$ and $\mathcal G_{1,m}=\mathcal G_2$.
+
+For $1\le k\le m$, the distinguisher $\mathcal B_{F,u_k}$ queries its
+challenge oracle once on each of $\mathsf{DST}_{\mathrm{HQC}}$ and
+$\mathsf{DST}_{\mathrm{mix\text{-}key}}$ before running $\mathcal A$.
+If registration reaches $u_k$, $\mathcal B_{F,u_k}$ uses the two responses
+as that configuration's identity seed and mixing secret. It samples
+independent uniform pairs for registrations at $u_1,\ldots,u_{k-1}$.
+At all other indices except $u_k$, it samples independent uniform roots
+and evaluates $\mathsf F$ locally.
+
+With a real keyed oracle, the uniform challenge key and the locally sampled
+roots can be viewed as independent samples assigned in advance to their
+respective registration indices. Each sample is used only if registration
+reaches its index. If a locally sampled root coincides with the challenge
+key, the real oracle and the local evaluation agree on both tags. The
+simulation therefore has the distribution of $\mathcal G_{1,k-1}$. With
+an ideal random function, the responses at the two distinct tags form an
+independent uniform pair, giving the distribution of $\mathcal G_{1,k}$.
+Writing $p_{1,k}=\Pr[\mathcal G_{1,k}\text{ outputs }1]$, it follows that
+\[
+|p_{1,k-1}-p_{1,k}|\le
+\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_{F,u_k}).
+\]
+The claimed bound follows by applying the triangle inequality along
+$\mathcal G_0,\mathcal G_{1,0},\ldots,\mathcal G_{1,m}$.\nobreak\hfill\(\square\)
+\end{proof}
+
+\subsection{Protocol Correctness}
+\label{subsec:correctness}
+
+\par\medskip\noindent\textbf{Theorem (Protocol correctness).}\enspace
+Consider the single honest execution specified in
+Definition~\ref{def:correctness} of Section~\ref{subsec:security-goals}.
+Model $H_{\mathrm{mix}}$ as an independent random oracle and assume the
+PRF security of $\PRF$ and $\mathsf F$ as stated in
+Section~\ref{subsec:rom-preliminary-lemmas}. The probability is taken over
+the choice of $H_{\mathrm{mix}}$ and the randomness of system setup,
+identity provisioning, and the online exchange.
+
+Let $p_{\mathrm{fail}}=\Pr[\mathsf{CorrectnessFail}]$, and let
+$\delta_{\mathrm{HQC}}$ be the standard HQC-KEM key-mismatch bound defined
+in Section~\ref{subsec:hqc-overview}. The proof constructs PPT
+distinguishers $\mathcal B_{\mathrm{root}},\mathcal B_{F,1},\mathcal B_{F,2}$
+such that
+\begin{equation}
+\label{eq:correctness-bound}
+p_{\mathrm{fail}}\le 3\delta_{\mathrm{HQC}}
++\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}})
++2\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_F).
+\end{equation}
+For each security parameter $\lambda$, $\mathcal B_F$ denotes whichever
+of $\mathcal B_{F,1}$ and $\mathcal B_{F,2}$ attains the maximum PRF
+advantage. Both $\mathcal B_{\mathrm{root}}$ and $\mathcal B_F$ make at
+most two queries to their respective challenge oracles. If
+$\delta_{\mathrm{HQC}}$ is negligible in $\lambda$, the bound is
+negligible under the stated PRF assumptions, and the protocol satisfies
+Definition~\ref{def:correctness}.
+
+\begin{proof}
+For each game $\mathcal G_i$ defined below, let
+$p_i=\Pr_{\mathcal G_i}[\mathsf{CorrectnessFail}]$. For $j\in\{1,2,3\}$,
+let $D_j=\{\widehat K_j\ne K_j\}$ denote the decapsulation mismatch event
+for contribution $K_j$. HQC decapsulation returns a key even under
+implicit rejection. Each party therefore proceeds with the returned key,
+and all three decapsulations are performed before the initiator verifies
+$\tau_B$.
+
+In each game, the two parties use the same identity descriptor pair
+$\mathcal I$ and construct the same public session record $\mathcal P$.
+If none of the $D_j$ occurs, then $\mathcal Y_A=\mathcal Y_B$, so
+Algorithm~\ref{alg:derive-session-keys} gives both parties the same
+tentative session key, confirmation keys, and transcript hash. The
+initiator successfully verifies $\tau_B$, sends $M_3$, and accepts. Upon
+receiving $M_3$, the responder successfully verifies $\tau_A$ and accepts
+the same session key. Thus, in all three games,
+\[
+\mathsf{CorrectnessFail}\subseteq D_1\cup D_2\cup D_3.
+\]
+
+\par\smallskip\noindent
+\textbf{Game $\mathcal G_0$ (Honest execution).}\enspace
+The parties execute the protocol of Section~\ref{sec:scheme} under the
+conditions of Definition~\ref{def:correctness}. Hence $p_0=p_{\mathrm{fail}}$.
+
+\par\smallskip\noindent
+\textbf{Game $\mathcal G_1$ (Uniform identity seeds and mixing secrets).}\enspace
+This game replaces each party's identity HQC seed and long-term mixing
+secret with an independent uniform pair. The KGC generates the identity key
+pair from the sampled seed and issues the corresponding identity public
+material. Each party uses its sampled mixing secret in the exchange.
+
+Lemma~1 bounds the resulting change in failure probability. The PPT
+algorithm $\mathcal A$ registers the two parties in sequence via
+$\mathsf{CreateUser}$ and drives the honest exchange without making reveal
+queries. The two successful registrations occupy indices $1$ and $2$,
+giving $S=\{1,2\}$. At termination, the experiment checks both parties'
+acceptance states and session keys and outputs $1$ exactly when
+$\mathsf{CorrectnessFail}$ occurs. Lemma~1 therefore gives
+\[
+|p_0-p_1|
+\le \operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}})
+   +\sum_{u=1}^{2}\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_{F,u}).
+\]
+The root distinguisher makes at most one challenge-oracle query per
+registration, and each $\mathsf F$ distinguisher makes exactly two queries,
+one per tag.
+
+\par\smallskip\noindent
+\textbf{Game $\mathcal G_2$ (Uniform internal messages).}\enspace
+Starting from $\mathcal G_1$, this game replaces the two $H_{\mathrm{mix}}$
+responses with independently and uniformly sampled messages from the HQC
+message space. In $\mathcal G_1$, the two calls to $\mathsf{MixEncaps}$ are
+the only evaluations of $H_{\mathrm{mix}}$. The second query includes the
+first ciphertext in its context, and the distinct direction tags and
+injective encoding ensure that the two inputs differ. Since $H_{\mathrm{mix}}$
+is independent of the HQC random oracles, each query on a new input returns a
+uniform message conditional on the preceding execution and the current input.
+Independent uniform sampling therefore preserves the failure probability,
+giving $p_1=p_2$.
+
+For each of $K_1$ and $K_2$ in $\mathcal G_2$, the recipient's initial HQC
+seed, the internal message, and the salt are independently and uniformly
+sampled from their respective domains.
+Algorithm~\ref{alg:kgc-identity-keygen} uses the standard HQC seed
+conversion and key-generation steps. Given the message and salt,
+$\mathsf{MixEncaps}$ follows the remaining standard HQC encapsulation steps,
+and the recipient uses standard HQC decapsulation. For $K_3$, the protocol
+uses a freshly generated standard HQC ephemeral key pair together with
+standard encapsulation and decapsulation. Each $D_j$ therefore has
+probability at most $\delta_{\mathrm{HQC}}$ by
+Section~\ref{subsec:hqc-overview}. The event inclusion above and the union
+bound give
+\[
+p_2\le \sum_{j=1}^{3}\Pr_{\mathcal G_2}[D_j]\le 3\delta_{\mathrm{HQC}}.
+\]
+
+Finally, $p_{\mathrm{fail}}=p_0\le p_1+|p_0-p_1|$ and
+$p_1=p_2\le 3\delta_{\mathrm{HQC}}$. At each $\lambda$, the two $\mathsf F$
+advantages sum to at most twice their maximum. Substitution yields
+the stated bound.\nobreak\hfill\(\square\)
+\end{proof}
+
+% End of the confirmed text. The following bridge preserves the old
+% notation used by the existing Lemmas 2--5 and the QROM appendix.
+\subsection*{Reduction Framework in the Classical ROM}
+
+The draft arguments that follow use the legacy identity-derivation loss
+\begin{equation}
+\label{eq:legacy-rom-id-loss}
+\epsilon_{{\rm ID},U}^{\rm ROM}
+ := \Adv_{\rm root}^{\rm PRF,PPT\text{-}cl}
+  + \Adv_{F}^{\rm PRF,PPT\text{-}cl}
+  + \frac{N_{\rm IE}-1}{2^{\ell_\xi}}.
+\end{equation}
