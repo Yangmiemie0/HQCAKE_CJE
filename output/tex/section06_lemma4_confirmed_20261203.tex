@@ -1,0 +1,87 @@
+% Insert after Lemma 3 and before the Protocol Correctness subsection.
+\par\medskip\noindent
+\textbf{Lemma 4 (Key Derivation from One Hidden Contribution).}\enspace
+Let $\mathcal G_0$ be the final game of Lemma~3 and let $K^\star=K_h^\star$ denote
+the uniform replacement for contribution $h\in\{1,2,3\}$. Track its occurrences by
+assignment. Identity decapsulation supplies slots $1$ and $2$ in
+Algorithms~\ref{alg:responder-reply} and~\ref{alg:initiator-finish}, respectively,
+while the designated ephemeral decapsulation supplies slot $3$. Thus
+$I_1=I_2=\{1,2\}$ and $I_3=\{3\}$.
+
+For each local derivation (Algorithm~\ref{alg:derive-session-keys}) with at least
+one tracked slot in $I_h$, form a symbolic combiner input by marking every tracked
+slot with $\star$ and retaining all other fields. For each distinct symbolic input,
+game $\mathcal G_2$ bypasses public $H_{\mathrm{comb}}$ and replaces
+$\mathsf{HKDF.Expand}$ under its $\mathsf{PRK}$ by an independent ideal random
+function $R_t$. For each function, every new valid $\mathsf{info}$ receives an
+independent uniform string of the required byte length, and repeated inputs reuse
+their outputs. Unmarked local calls and direct queries proceed as in $\mathcal
+G_0$.
+
+The games inherit the stopping rule and output procedure of Lemmas~2 and~3. Both
+may read derived session keys, confirmation tags, and local events, without
+directly reading $K^\star$, intermediate $\mathsf{PRK}$ values, or private oracle
+records. Let $p_i=\Pr[\mathcal G_i\text{ outputs }1]$ and $n=Q_A+Q_B$
+(Table~\ref{tab:proof-notation}). There is a PPT distinguisher $\mathcal
+B_{\mathrm{KDF}}$ making at most $3n$ queries such that
+
+\begin{align}
+|p_0-p_2|
+ &\le \epsilon_{\mathrm{comb},h}^{\mathrm{ROM}}
+      +n\,\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{KDF}}
+         (\mathcal B_{\mathrm{KDF}}),\notag\\
+\epsilon_{\mathrm{comb},h}^{\mathrm{ROM}}
+ &= |I_h|(q_{\mathrm{comb}}+n)2^{-\kappa}.
+ \label{eq:rom-comb-loss}
+\end{align}
+
+\begin{proof}
+\noindent\textbf{From $\mathcal G_0$ to $\mathcal G_1$.}\enspace
+Game $\mathcal G_1$ samples an independent uniform $\mathsf{PRK}$ of the configured
+length for each new symbolic input in a private table $\mathcal T_{\mathrm{priv}}$.
+Repeated inputs reuse the recorded value. Other accesses use public
+$H_{\mathrm{comb}}$, and expansion remains real. An auxiliary execution generates
+the complete candidate list using only the markers, without reading $K^\star$. The
+analysis then checks whether the independent sample $K^\star$ occurs in this list.
+Recording hits leaves responses, session execution, and stopping unchanged. Thus
+the entire adaptive candidate list is independent of $K^\star$.
+
+After substituting the hidden value, a private input can coincide with a public
+input, or with a private input with different marked positions, only if an unmarked
+slot in $I_h$ equals $K^\star$. With identical marked positions, canonical
+injective encoding preserves differences in the other fields. Before a hit,
+distinct symbolic inputs therefore yield distinct encodings after substituting
+$K^\star$ for the markers, and the private and public inputs remain disjoint.
+Couple the two games using the same responses until a hit. If no hit occurs, both
+games provide identical records to the stopping rule and output procedure. For
+direct queries, count only inputs that parse as canonical combiner inputs.
+Algorithms~\ref{alg:responder-reply} and~\ref{alg:initiator-finish} call
+$\mathsf{DeriveSessionKeys}$ at most once per local session in their respective
+roles. Each of the at most $q_{\mathrm{comb}}+n$ accesses supplies at most $|I_h|$
+concrete candidates, so a union bound gives
+$|p_0-p_1|\le\epsilon_{\mathrm{comb},h}^{\mathrm{ROM}}$.
+
+\par\smallskip\noindent\textbf{From $\mathcal G_1$ to $\mathcal G_2$.}\enspace
+If $n=0$, the games coincide. Otherwise, index the at most $n$ private entries by
+first creation and sample $k$ uniformly from $\{1,\ldots,n\}$. The reduction uses
+lazily sampled ideal functions for the first $k-1$ entries and real expansion under
+locally sampled uniform $\mathsf{PRK}$ values for later entries. At creation of
+entry $k$, it routes every expansion for that entry to the single-key PRF challenge
+oracle, whose uniform key serves implicitly as the entry’s $\mathsf{PRK}$. Routing
+by entry index requires no collision test or additional loss for coincident
+$\mathsf{PRK}$ values. If entry $k$ is never created, the reduction makes no
+challenge-oracle queries. The real and ideal challenge oracles implement the games
+before and after replacement of entry $k$, respectively. The reduction returns the
+experiment’s output bit. Telescoping yields
+$|p_1-p_2|=n\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{KDF}}(\mathcal
+B_{\mathrm{KDF}})$, with at most $3n$ oracle queries.
+
+Each $c_j$ encodes the public KEM source (Table~\ref{tab:kem-contributions}), its
+tag, and the suite identifier $\mathsf{suiteID}$. Nonces and identity descriptors
+appear explicitly in $T_0$, and $\mathsf{info}$ encodes its hash $\mathsf{th}$. The
+full symbolic input selects $R_t$. Injective encoding separates the three expansion
+tags and distinct transcript hashes. Thus distinct $(t,\mathsf{info})$ pairs
+receive independent uniform outputs, including the three keys at distinct tags
+under one $R_t$. Repeated pairs reuse their outputs. The triangle inequality gives
+the claimed bound.\nobreak\hfill\(\square\)
+\end{proof}
