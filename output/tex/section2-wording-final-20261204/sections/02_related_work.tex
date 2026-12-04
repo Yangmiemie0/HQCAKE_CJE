@@ -1,0 +1,78 @@
+% !TeX root = ../main.tex
+\section{Related Work}
+\label{sec:related}
+
+Authentication in KEM-based authenticated key exchange (AKE) depends on how peers obtain authenticated public keys and how the handshake uses the shared secrets from encapsulation.
+Table~\ref{tab:related-work-comparison} compares how representative protocols provision those keys, use KEMs in the handshake, and analyze the resulting security guarantees.
+
+\begin{Table*}[t]
+\centering
+\caption{Comparison of KEM-based authenticated key exchange protocols.}
+\label{tab:related-work-comparison}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{0.98\linewidth}{@{}p{0.13\linewidth}Y{0.98}Y{1.22}Y{0.80}Y{1.00}@{}}
+\toprule
+\textbf{Protocol} & \textbf{Key provisioning} & \textbf{KEM use} & \textbf{Model or method} & \textbf{Assessed properties} \\
+\midrule
+FSXY \cite{FujiokaEtAl2012} & GC: authenticated public keys\newline ID-GC: identity private keys & Two static encapsulations with derived coins\newline One ephemeral encapsulation & CK$^+$ / id-CK$^+$\newline Standard model & Session-key secrecy \\
+KEMTLS\textsuperscript{a} \cite{SchwabeEtAl2020} & Certified static KEM keys & Static KEM authentication\newline Ephemeral KEM & Multi-stage AKE & Stage-key secrecy\newline Server authentication \\
+PQNoise (IK) \cite{AngelEtAl2022} & Known responder public key\newline Encrypted initiator static public key & SEEC-derived coins for key generation and encapsulation & fACCE & Stage-wise authentication and confidentiality \\
+pMAKE \cite{ZhaoEtAl2026PMAKE} & Post-specified peer\newline Authenticated static public keys & Combined static and ephemeral keys (AFS-KEM) & Post-id eCK-PFS\newline ROM and QROM & Key secrecy with PFS\newline Explicit authentication \\
+Muckle\# \cite{BattarbeeEtAl2025} & Authenticated static keys & Long-term HQC in prototype & HAKE & Final master-secret secrecy \\
+HqcLethe \cite{WongGleissenthall2026HqcLethe} & Known server ML-KEM public key\newline Anonymous client & Static ML-KEM authentication\newline Streamed ephemeral HQC with standard decapsulation & SSProve (computational)\newline ProVerif (symbolic) & Masked-stream leakage simulation\newline Session secrecy, server authentication and forward-secrecy boundary \\
+TriQ-KEX\textsuperscript{b} \cite{LuoEtAl2026TriQKEX} & Endpoint-generated static keys & Ordinary static decapsulation\newline Weakened ephemeral decapsulation & FSXY CK$^+$ framework & Conditional session-key secrecy claim \\
+\midrule
+\textbf{This work} & KGC-derived user secrets\newline KGC-signed IPM & Two static-key MixEncaps calls\newline One ephemeral HQC encapsulation\newline Standard HQC decapsulation for all three & Adapted id-eCK\newline Classical ROM & Session-key indistinguishability\newline Mutual authentication and key confirmation\newline Erasure-based forward secrecy \\
+\bottomrule
+\end{tabularx}
+
+\vspace{1mm}
+\begin{minipage}{0.98\linewidth}
+\footnotesize\raggedright
+The listed properties are selected results under each work's own model.\par
+\textsuperscript{a} The KEMTLS row summarizes the analyzed server-authenticated handshake. Appendix C of the cited full version sketches a mutual-authentication extension.\par
+\textsuperscript{b} TriQ-KEX is a first-round candidate submission to the ICCS NGCC call (kex-09).
+\end{minipage}
+\end{Table*}
+
+\subsection{Identity-Based AKE}
+
+Early pairing-based identity-based AKE schemes rely on a trusted authority to issue identity private keys \cite{ChenKudla2003,McCullaghBarreto2005}.
+Islam and Zeadally proposed a two-party identity-based AKE based on lattice assumptions \cite{IslamZeadally2020}.
+Chang et al.\ identified an impersonation flaw in that construction and proposed a certificate-based migration in which devices generate their own signing keys \cite{ChangHsuTso2026}.
+
+Chen et al.\ use a trusted authority to derive Falcon signing keys and authenticate their public-key bindings \cite{ChenEtAl2026FalconBinding}, whereas KEMTLS allows endpoints to generate and retain their own static decapsulation keys and obtain certificates for the corresponding public keys \cite{SchwabeEtAl2020}.
+The present protocol uses an offline key generation center (KGC) to derive users' long-term secrets and sign identity public material (IPM) binding each identity and epoch to a long-term HQC public key.
+This arrangement entails key escrow because the KGC can reconstruct derivable user secrets from its master secret and the required public identity data.
+
+Section~\ref{sec:system-model} draws on ID-eCK analyses of long-term and ephemeral secret exposure \cite{HuangCao2009,FujiokaEtAl2013IdECK}.
+The model separately accounts for disclosure of the KGC master secret and disclosure of its signing key.
+The model limits ephemeral reveal to specified random inputs, a distinction motivated by prior work on the scope of ephemeral-key and session-state reveal queries \cite{Cremers2009}.
+LaTLS illustrates the use of eCK for an NTRU-based TLS handshake with an online proxy \cite{ZhangChengLi2022LaTLS}.
+
+\subsection{KEM-Based AKE}
+
+Boyd et al.\ show how to assemble generic AKE protocols from modular KEM-based components \cite{BoydEtAl2023}.
+FSXY derives the randomness for two static-key encapsulations from long-term secrets and fresh session randomness, using a public-key KEM for the static components of GC and an identity-based KEM (IB-KEM) for those of ID-GC \cite{FujiokaEtAl2012}.
+With static--ephemeral entropy combination (SEEC) enabled, the IK pattern of PQNoise derives randomness for ephemeral key generation and all three encapsulations \cite{AngelEtAl2022}.
+MixEncaps applies this approach to the two encapsulations to long-term HQC public keys, deriving the internal message and sampling the salt independently.
+The recipients decapsulate the resulting ciphertexts using the HQC v5.1 algorithm \cite{HQC2026}.
+
+pMAKE combines static and ephemeral key material through an authenticated forward-secure KEM (AFS-KEM).
+In its post-specified-peer setting, the peer's identity and static public key are unknown at session initiation \cite{ZhaoEtAl2026PMAKE}.
+Its key-secrecy analysis covers the classical and quantum random oracle models (ROM and QROM), and its test query requires local acceptance.
+The experiment in Section~\ref{sec:system-model} can test an eligible responder session while it awaits the initiator's final confirmation, before the responder accepts.
+The security analysis of the proposed protocol is in the classical ROM.
+Section~\ref{subsec:qrom-extension} discusses the requirements for an extension to the QROM.
+
+\subsection{HQC in Key Establishment}
+
+HQC is a quasi-cyclic code-based KEM selected by NIST for standardization in 2025 \cite{AguilarMelchorEtAl2018,NISTIR8545}.
+Muckle\# evaluates HQC as a long-term authentication KEM in a hybrid AKE prototype \cite{BattarbeeEtAl2025}, whereas HqcLethe authenticates the server with a long-term ML-KEM public key known to the client and uses HQC for ephemeral encapsulation \cite{WongGleissenthall2026HqcLethe}.
+The HqcLethe client reassembles the streamed ciphertext before invoking standard HQC decapsulation.
+
+TriQ-KEX instantiates the three-encapsulation FSXY arrangement over quasi-cyclic codes \cite{LuoEtAl2026TriQKEX}.
+It uses ordinary TriQ-KEM decapsulation for the two ciphertexts addressed to long-term public keys and weakened TriQ-wKEM decapsulation for the ciphertext addressed to the ephemeral public key.
+The present handshake uses HQC for both roles, with the same HQC v5.1 $\HQCDecaps$ routine for all three ciphertexts.
