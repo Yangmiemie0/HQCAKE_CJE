@@ -1,0 +1,134 @@
+\subsection{Erasure-Based Forward Secrecy}
+\label{subsec:pfs-security}
+
+Definition~\ref{def:erasure-forward-secrecy} scores guesses on a subset
+of the fresh executions in Section~\ref{subsec:ake-security}. Restricting
+the scoring event can remove cancellations between correct and incorrect
+guesses, so the AKE bound does not directly bound the forward-secrecy
+advantage. Full matching and the absence of ephemeral reveals for both
+sessions yield a bound based solely on $K_3$.
+
+\par\medskip\noindent\textbf{Theorem (Erasure-based forward secrecy).}\enspace
+Assume the HQC-KEM IND-CCA2 and $\mathsf{HKDF.Expand}$ PRF security of
+Section~\ref{subsec:rom-preliminary-lemmas}. Let $H_{\mathrm{comb}}$ and
+$H_{\mathrm{tr}}$ be mutually independent random oracles, independent
+of the HQC random oracles. For every PPT adversary $\mathcal A$ in the
+classical ROM,
+\begin{equation}
+ \Adv^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)
+ \le B_{\mathrm{FS,bad}}+2\sum_{m\in\mathcal M_{\mathrm{FS}}}D_m^{\mathrm{FS}}.
+ \label{eq:rom-pfs-bound}
+\end{equation}
+Here $B_{\mathrm{FS,bad}}$ bounds
+$\Pr[\mathsf{BadNonce}\cup\mathsf{BadTrColl}]$, and
+$|\mathcal M_{\mathrm{FS}}|\le Q_AQ_B$.
+The term $D_m^{\mathrm{FS}}$ is the larger of the two combined loss bounds
+obtained by applying the $K_3$ case of Lemma~3 and Lemma~4 to $W_m$ and
+$W'_m$, respectively.
+
+\begin{proof}
+\noindent\textbf{Game $\mathcal G_0$.}\enspace
+Run the forward-secrecy experiment of
+Definition~\ref{def:erasure-forward-secrecy}.
+Let $\mathsf{ValidFS}$ be the event that a valid $\mathsf{Test}$ query is
+made and the tested session is fresh and has a fully matching peer in
+$H_{\mathrm{end}}$. The event also requires both sessions to have
+completed the erasures specified in Section~\ref{sec:scheme} by
+termination. If either party's long-term material is exposed, its first
+exposure must occur after both sessions have completed those erasures.
+The event further requires that no $\mathsf{EphemeralKeyReveal}$
+succeeds for either session and no query reveals the KGC master secret
+or signing private key throughout the experiment. A responder can
+be tested after sending $M_2$ and subsequently complete full matching
+and erasure with its peer before both parties' long-term material is exposed.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_1$.}\enspace
+The interaction is unchanged. If
+$\mathsf{Bad}_{\mathrm{FS}}=\mathsf{BadNonce}\cup\mathsf{BadTrColl}$ occurs,
+the experiment outputs an independent uniform bit at termination. Reuse
+these two events from Section~\ref{subsec:ake-security}. Outside
+$\mathsf{BadNonce}$, the initiator generated its ephemeral encapsulation
+key before the matching responder encapsulated. The embedding uses
+the honest local key-generation record, so no signature reduction is needed.
+For $p_i=\Pr[\mathcal G_i\text{ outputs }1]$, $i=0,1$, the change in the
+score on $\mathsf{Bad}_{\mathrm{FS}}$ gives
+$2|p_0-p_1|\le B_{\mathrm{FS,bad}}$, where
+\[
+\begin{aligned}
+B_{\mathrm{FS,bad}}
+ &= \Bigl[\binom{Q_A}{2}+\binom{Q_B}{2}+Q_AQ_B\Bigr]2^{-\ell_N}\\
+ &\quad+\binom{q_{\mathrm{tr}}+Q_A+Q_B}{2}2^{-\ell_{\mathrm{tr}}}.
+\end{aligned}
+\]
+
+Outside $\mathsf{BadNonce}$, the fully matching pair is unique.
+Full matching also ensures that both owners are honestly registered.
+The tuple $m=(3,i_A^\star,i_B^\star)$ identifies the pair for either
+tested role. The tuples partition
+$\mathsf{ValidFS}\land\neg\mathsf{Bad}_{\mathrm{FS}}$ into classes $C_m$.
+Set $W_m=\mathbf 1[C_m\land b'=b]$ and
+$W'_m=\mathbf 1[C_m\land b'\ne b]$. Then
+\[
+2p_1-1=\sum_{m\in\mathcal M_{\mathrm{FS}}}\bigl(
+ \Pr\nolimits_{\mathcal G_1}[W_m=1]-
+ \Pr\nolimits_{\mathcal G_1}[W'_m=1]\bigr).
+\]
+
+Fix $m$ before execution. In any unrestricted $\mathcal G_1$ execution
+in which either indicator equals one, no ephemeral reveal succeeds for
+either designated session. Nonexistent-session queries
+still return $\bot$. Thus imposing Lemma~3's abort rule preserves
+both probabilities.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{2,m}$.}\enspace
+Apply Lemma~3's $K_3$ case to each indicator. The simulation permits both
+parties' long-term material to be exposed after erasure. Full matching
+identifies the ephemeral key and challenge ciphertext $\mathsf{ct}^\star$.
+A tested responder uses $K^\star$ from the designated encapsulation.
+Lemma~3 samples $\mathsf{ct}^\star$ in advance and returns $K^\star$
+on its decapsulation under the designated ephemeral key.
+A tested initiator therefore already used $K^\star$ even if full
+matching occurs after $\mathsf{Test}$. Lemma~3 accounts for
+decapsulation mismatch through $\delta_{\mathrm{HQC}}$.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{3,m}$.}\enspace
+Apply Lemma~4 to the tracked derivations. The two replacements give
+\[
+\bigl|\Pr\nolimits_{\mathcal G_1}[W_m=1]
+     -\Pr\nolimits_{\mathcal G_{3,m}}[W_m=1]\bigr|
+\le D_m^{\mathrm{FS}},
+\]
+and the same bound holds for $W'_m$.
+By Section~\ref{subsec:ake-security}, a successful
+$\mathsf{SessionKeyReveal}$ for the test session or another session whose
+key is derived from the same ideal-function entry violates freshness
+condition~2. Since matching records persist
+(Section~\ref{subsec:partnership}), the reveal excludes $C_m$ even
+if it precedes $\mathsf{Test}$ or full matching.
+
+Couple the branches up to $\mathsf{Test}$. If the tested key was not
+derived from the target ideal entry, or that entry was already revealed,
+neither execution can enter $C_m$. Otherwise, no successful
+$\mathsf{SessionKeyReveal}$ has disclosed the entry, and confirmation
+tags use separate confirmation-key entries. Its value can therefore be
+sampled at $\mathsf{Test}$. Both branches return a common uniform $Z$.
+The real branch
+assigns $Z$ to the entry and the random branch assigns an independent
+uniform value. The adversary's views agree until the first successful
+reveal of that entry, which excludes both runs.
+Without such a reveal, the views, class membership, and guess agree.
+Thus
+\[
+\Pr\nolimits_{\mathcal G_{3,m}}[W_m=1]
+=\Pr\nolimits_{\mathcal G_{3,m}}[W'_m=1].
+\]
+
+Summing the losses proves the bound. It is negligible under the
+HQC-KEM IND-CCA2 and $\mathsf{HKDF.Expand}$ PRF assumptions, with
+$H_{\mathrm{comb}}$ and $H_{\mathrm{tr}}$ mutually independent and
+independent of the HQC random oracles, negligible $\delta_{\mathrm{HQC}}$,
+polynomial session and query bounds, and superlogarithmic
+$\ell_N,\ell_{\mathrm{tr}},\kappa$ in $\lambda$. Thus the protocol satisfies
+Definition~\ref{def:erasure-forward-secrecy} in the classical
+ROM.\nobreak\hfill\(\square\)
+\end{proof}

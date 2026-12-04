@@ -105,12 +105,8 @@ in order of successful registration, and $\mathcal A$ may choose identity
 strings adaptively.
 
 In the real experiment $\mathcal G_0$, identity derivation follows
-Algorithm~\ref{alg:kgc-identity-keygen}. In the modified experiment
-$\mathcal G_2$, each configuration registered at an index $u\in S$ receives
-an independently sampled uniform pair. For each configuration registered
-at an index $i\notin S$, its root secret is sampled independently and
-uniformly, and $\mathsf F$ is evaluated under that root as in
-Algorithm~\ref{alg:kgc-identity-keygen}. The samples in $\mathcal G_2$ are
+Algorithm~\ref{alg:kgc-identity-keygen}. In $\mathcal G_2$, the experiment
+samples the following values independently across successful registrations:
 \[
 \begin{aligned}
 (\mathsf{seed}_u^{I,e_u},s_u^{\mathrm{mix},e_u})
@@ -120,6 +116,8 @@ Algorithm~\ref{alg:kgc-identity-keygen}. The samples in $\mathcal G_2$ are
   &\xleftarrow{\$}\{0,1\}^{\ell_\xi} && (i\notin S).
 \end{aligned}
 \]
+For each $i\notin S$, the experiment evaluates $\mathsf F$ under the
+sampled root as in Algorithm~\ref{alg:kgc-identity-keygen}.
 Identity key generation, identity public material issuance, and session
 execution use the resulting seed and mixing secret consistently for each
 configuration.
@@ -186,10 +184,8 @@ The distinguisher $\mathcal B_{\mathrm{root}}$ obtains each root secret by
 submitting $x_i^{e_i}$ to its challenge oracle. A real keyed oracle yields
 $\mathcal G_0$, and an ideal random function yields $\mathcal G_1$. With
 $p_1=\Pr[\mathcal G_1\text{ outputs }1]$, this gives
-\[
-|p_0-p_1|\le
-\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}}).
-\]
+$|p_0-p_1|\le
+\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}})$.
 
 \par\smallskip\noindent\textbf{From $\mathcal G_1$ to $\mathcal G_2$.}\enspace
 Write $S=\{u_1<\cdots<u_m\}$. For $0\le k\le m$, game $\mathcal G_{1,k}$
@@ -215,11 +211,9 @@ key, the real oracle and the local evaluation agree on both tags. The
 simulation therefore has the distribution of $\mathcal G_{1,k-1}$. With
 an ideal random function, the responses at the two distinct tags form an
 independent uniform pair, giving the distribution of $\mathcal G_{1,k}$.
-Writing $p_{1,k}=\Pr[\mathcal G_{1,k}\text{ outputs }1]$, it follows that
-\[
-|p_{1,k-1}-p_{1,k}|\le
-\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_{F,u_k}).
-\]
+With $p_{1,k}=\Pr[\mathcal G_{1,k}\text{ outputs }1]$, this gives
+${|p_{1,k-1}-p_{1,k}|}\le
+\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_{F,u_k})$.
 The claimed bound follows by applying the triangle inequality along
 $\mathcal G_0,\mathcal G_{1,0},\ldots,\mathcal G_{1,m}$.\nobreak\hfill\(\square\)
 \end{proof}
@@ -890,12 +884,316 @@ Definition~\ref{def:session-key-indistinguishability} in the classical
 ROM.\nobreak\hfill\(\square\)
 \end{proof}
 
+\subsection{Mutual Authentication and Key Confirmation}
+\label{subsec:authentication-analysis}
 
-% End of the confirmed text. The following bridge preserves the old
-% notation used by the existing Lemmas 2--5 and the QROM appendix.
-\subsection*{Reduction Framework in the Classical ROM}
+\par\medskip\noindent
+\textbf{Theorem (Mutual authentication and key confirmation).}\enspace
+Let $\mathcal A$ be a PPT adversary in the classical ROM authentication
+experiment of Definition~\ref{def:mutual-authentication}. Let
+$n=Q_A+Q_B$, and let $\ell_{\mathrm{tag}}$ be the confirmation tag length in
+bits. Under the assumptions of Section~\ref{subsec:rom-preliminary-lemmas},
+\begin{equation}
+\begin{split}
+\Pr[\mathsf{BadAuth}]
+&\le B_{\mathrm{bad}}+\sum_{m\in\mathcal M}\Bigl(
+ D_m^{\mathrm{auth}}\\
+&\quad{}+2n\,\Adv^{\mathrm{PRF}}_{\mathsf{MAC}}
+             (\mathcal B_{\mathrm{MAC},m})\\
+&\quad{}+n\,2^{-\ell_{\mathrm{tag}}}\Bigr).
+\end{split}
+\label{eq:rom-injauth-adv}
+\end{equation}
+Here $B_{\mathrm{bad}}$ has the form given in
+Section~\ref{subsec:ake-security}, with the signature reduction
+instantiated for the authentication experiment. The term
+$D_m^{\mathrm{auth}}$ is the combined loss from applying Lemmas~3 and~4 to
+the authentication failure indicator $E_m$ defined below.
 
-The draft arguments that follow use the legacy identity-derivation loss
+\begin{proof}
+If $n=0$, there is no acceptance, so the bound holds. Assume $n\ge1$.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_0$.}\enspace
+Run the experiment of Definition~\ref{def:mutual-authentication}. Stop
+immediately at the first local acceptance that satisfies
+$\mathsf{AuthFresh}(\pi;H_t)$ and violates the definition. Denote that time
+by $t_\star$. If no such acceptance occurs, run until $\mathcal A$
+terminates. This preserves $\Pr[\mathsf{BadAuth}]$. The stopping rule is
+PPT and uses only the query history, issuance records, local events,
+and derived session keys available under Lemmas~2--4.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_1$.}\enspace
+Count a failure only if none of $\mathsf{BadForge}$, $\mathsf{BadNonce}$,
+or $\mathsf{BadTrColl}$ has occurred by $t_\star$. The probability of
+the excluded failures is at most $B_{\mathrm{bad}}$. As in
+Section~\ref{subsec:ake-security},
+$\neg\mathsf{BadForge}$ and freshness condition~5 ensure that the
+accepting session uses honestly issued identity encapsulation keys.
+Under $\neg\mathsf{BadNonce}$, the cross-role nonce comparison ensures
+that the ephemeral key used by a partially matching responder was
+previously generated by its initiator. Read the tested role in
+Table~\ref{tab:ake-contribution-selection} as the accepting role, and
+evaluate the selection in $H_{t_\star}$. Apply the same $r/s$ branch rule
+and use the same target tuples as in Section~\ref{subsec:ake-security},
+with $|\mathcal M|\le 4N_{\mathrm{IE}}^2Q_{\mathrm{mix}}+Q_AQ_B$.
+
+Each game applies the stopping rule to its own execution history.
+Let $C_m$ consist of the stopped executions in which the first
+fresh acceptance violating the definition occurs at $t_\star$, none of
+the three bad events has occurred by $t_\star$, and selection in
+$H_{t_\star}$ yields $m$. The indicator $E_m$ is one exactly on $C_m$.
+It is zero if there is no such acceptance or the reduction aborts.
+The check for $\mathsf{BadTrColl}$ uses only public $H_{\mathrm{tr}}$
+query records and local records of $(T_0,\mathsf{th})$, without reading
+the private tables of Lemma~4.
+The classes partition the failures retained in $\mathcal G_1$, so
+\[
+\Pr[\mathsf{BadAuth}]\le B_{\mathrm{bad}}+
+  \sum_{m\in\mathcal M}\Pr\nolimits_{\mathcal G_1}[E_m=1].
+\]
+
+Fix $m$ before execution and evaluate $E_m$ at the stopping point.
+Consider an execution in $\mathcal G_1$ with $E_m=1$ before imposing the
+abort restrictions of Lemma~3. A forbidden successful reveal or a
+$\mathsf{CreatePeer}$ registration at a designated index before
+$t_\star$ would appear in $H_{t_\star}$ and rule out selection of $m$.
+This contradicts $E_m=1$. Queries for nonexistent sessions retain their
+$\bot$ response from Section~\ref{subsec:adversary-queries}.
+Thus the abort restrictions leave every execution with $E_m=1$
+intact and preserve $\Pr[E_m=1]$.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{2,m}$.}\enspace
+Apply Lemma~3 to $E_m$. The designated encapsulation and every
+decapsulation of its challenge ciphertext under the designated key
+use the same independent uniform $K^\star$.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{3,m}$.}\enspace
+Apply Lemma~4 to the tracked derivations. In an execution in $C_m$,
+the accepting session uses $K^\star$ either as the designated
+encapsulation output or through decapsulation of the same ciphertext
+under the designated key. Its confirmation key therefore comes from an
+ideal expansion entry. Thus
+\[
+ \bigl|\Pr\nolimits_{\mathcal G_1}[E_m=1]
+       -\Pr\nolimits_{\mathcal G_{3,m}}[E_m=1]\bigr|
+ \le D_m^{\mathrm{auth}}.
+\]
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{4,m}$.}\enspace
+Number the at most $2n$ distinct ideal confirmation key entries
+$(t,\mathsf{info}_{\mathrm{cfm},d})$, $d\in\{A,B\}$, in order of
+creation. Replace the MAC at each entry $u$ by an independent random
+function $F_u$. The distinguisher $\mathcal B_{\mathrm{MAC},m}$ samples
+$u$ uniformly from $\{1,\ldots,2n\}$. It uses ideal functions for the
+earlier entries and real MACs under locally sampled uniform keys for
+the later entries.
+
+The uniform key of the single-key MAC PRF challenger implicitly supplies
+the confirmation key at entry $u$. The reveal interfaces of
+Section~\ref{subsec:adversary-queries} do not directly return that key,
+so $\mathcal B_{\mathrm{MAC},m}$ uses its challenge oracle for every
+generation and verification at entry $u$. If entry $u$ is never created,
+$\mathcal B_{\mathrm{MAC},m}$ makes no queries to its challenge oracle.
+Each local session performs at most one MAC computation in that
+direction, so there are at most $n$ challenge queries. Routing by entry
+index requires no key-collision test. Telescoping bounds the change by
+$2n\Adv^{\mathrm{PRF}}_{\mathsf{MAC}}(\mathcal B_{\mathrm{MAC},m})$.
+
+Consider the verification associated with an execution in $C_m$, with
+ideal MAC entry $u^\star$ and input $X^\star$. If this pair has a prior
+generation record, Algorithms~\ref{alg:responder-reply}
+and~\ref{alg:initiator-finish} and the direction tags identify the
+complementary-role origin. Both operations evaluate
+$F_{u^\star}(X^\star)$, so the verified tag equals the tag recorded at
+that origin. Injective encoding and $\neg\mathsf{BadTrColl}$ give the
+same $T_0$ and $\mathcal P$, with mutually intended honest identities.
+For responder acceptance, $X^\star$ also binds $\tau_B$.
+The two sessions share $t^\star$ and $\mathsf{th}$, so both derive the
+same session key from $R_{t^\star}(\mathsf{info}_{\mathsf{SK}}^\star)$.
+Under $\neg\mathsf{BadNonce}$, two origins in the same role cannot share
+$T_0$. Two distinct same-direction acceptances cannot share an origin
+either, since they would share $T_0$ and repeat the accepting role's
+nonce. The acceptance thus satisfies Definition~\ref{def:mutual-authentication}.
+
+In the auxiliary experiment $\mathcal H_{4,m}$, reject every verification
+at an idealized pair $(u,X)$ that has no prior generation record. Record
+only the submitted tag. Before the first generation for that pair, the
+experiment neither samples nor discloses $F_u(X)$. The analysis checks
+hits separately. At each recorded comparison the ideal tag is uniform
+independently of the guess given the history, even if the pair is used for
+generation later. Algorithms~\ref{alg:initiator-finish}
+and~\ref{alg:responder-finish} allow at most $n$ comparisons.
+Couple $\mathcal G_{4,m}$ and $\mathcal H_{4,m}$ using the same ideal tags.
+The games agree until the first recorded guess hits its ideal tag.
+
+If $E_m=1$ in $\mathcal H_{4,m}$, the designated verification must have
+passed. It must therefore have a prior generation record and, by the
+preceding argument, satisfy Definition~\ref{def:mutual-authentication}.
+This contradicts $E_m=1$, so
+$\Pr\nolimits_{\mathcal H_{4,m}}[E_m=1]=0$. The union bound gives
+\[
+  \Pr\nolimits_{\mathcal G_{4,m}}[E_m=1]\le n\,2^{-\ell_{\mathrm{tag}}}.
+\]
+
+Summing the class bounds and adding $B_{\mathrm{bad}}$ proves the theorem.
+Under the assumptions of Section~\ref{subsec:rom-preliminary-lemmas},
+including MAC PRF security, the right-hand side is negligible for
+polynomial experiment bounds, negligible $\delta_{\mathrm{HQC}}$, and
+bit lengths $\ell_r,\ell_s,\ell_N,\ell_{\mathrm{tr}},\kappa,\ell_{\mathrm{tag}}$
+that grow superlogarithmically in $\lambda$. The protocol satisfies
+Definition~\ref{def:mutual-authentication} in the classical
+ROM.\nobreak\hfill\(\square\)
+\end{proof}
+
+\par\smallskip\noindent\textbf{Directional KCI.}\enspace
+When the accepting party's long-term material is exposed while its
+intended peer's long-term material remains unexposed, and the accepting
+session's ephemeral inputs remain unrevealed, the proof applies branch $r$
+with $K_1$ for initiator acceptance and with $K_2$ for responder acceptance
+under $\mathsf{AuthFresh}$. The correspondence
+is to a prior tag-generation event, so the responder may still be
+waiting for $M_3$ when the initiator accepts.
+
+\subsection{Erasure-Based Forward Secrecy}
+\label{subsec:pfs-security}
+
+Definition~\ref{def:erasure-forward-secrecy} scores guesses on a subset
+of the fresh executions in Section~\ref{subsec:ake-security}. Restricting
+the scoring event can remove cancellations between correct and incorrect
+guesses, so the AKE bound does not directly bound the forward-secrecy
+advantage. Full matching and the absence of ephemeral reveals for both
+sessions yield a bound based solely on $K_3$.
+
+\par\medskip\noindent\textbf{Theorem (Erasure-based forward secrecy).}\enspace
+Assume the HQC-KEM IND-CCA2 and $\mathsf{HKDF.Expand}$ PRF security of
+Section~\ref{subsec:rom-preliminary-lemmas}. Let $H_{\mathrm{comb}}$ and
+$H_{\mathrm{tr}}$ be mutually independent random oracles, independent
+of the HQC random oracles. For every PPT adversary $\mathcal A$ in the
+classical ROM,
+\begin{equation}
+ \Adv^{\mathrm{FS}}_{\Pi,\mathcal A}(\lambda)
+ \le B_{\mathrm{FS,bad}}+2\sum_{m\in\mathcal M_{\mathrm{FS}}}D_m^{\mathrm{FS}}.
+ \label{eq:rom-pfs-bound}
+\end{equation}
+Here $B_{\mathrm{FS,bad}}$ bounds
+$\Pr[\mathsf{BadNonce}\cup\mathsf{BadTrColl}]$, and
+$|\mathcal M_{\mathrm{FS}}|\le Q_AQ_B$.
+The term $D_m^{\mathrm{FS}}$ is the larger of the two combined loss bounds
+obtained by applying the $K_3$ case of Lemma~3 and Lemma~4 to $W_m$ and
+$W'_m$, respectively.
+
+\begin{proof}
+\noindent\textbf{Game $\mathcal G_0$.}\enspace
+Run the forward-secrecy experiment of
+Definition~\ref{def:erasure-forward-secrecy}.
+Let $\mathsf{ValidFS}$ be the event that a valid $\mathsf{Test}$ query is
+made and the tested session is fresh and has a fully matching peer in
+$H_{\mathrm{end}}$. The event also requires both sessions to have
+completed the erasures specified in Section~\ref{sec:scheme} by
+termination. If either party's long-term material is exposed, its first
+exposure must occur after both sessions have completed those erasures.
+The event further requires that no $\mathsf{EphemeralKeyReveal}$
+succeeds for either session and no query reveals the KGC master secret
+or signing private key throughout the experiment. A responder can
+be tested after sending $M_2$ and subsequently complete full matching
+and erasure with its peer before both parties' long-term material is exposed.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_1$.}\enspace
+The interaction is unchanged. If
+$\mathsf{Bad}_{\mathrm{FS}}=\mathsf{BadNonce}\cup\mathsf{BadTrColl}$ occurs,
+the experiment outputs an independent uniform bit at termination. Reuse
+these two events from Section~\ref{subsec:ake-security}. Outside
+$\mathsf{BadNonce}$, the initiator generated its ephemeral encapsulation
+key before the matching responder encapsulated. The embedding uses
+the honest local key-generation record, so no signature reduction is needed.
+For $p_i=\Pr[\mathcal G_i\text{ outputs }1]$, $i=0,1$, the change in the
+score on $\mathsf{Bad}_{\mathrm{FS}}$ gives
+$2|p_0-p_1|\le B_{\mathrm{FS,bad}}$, where
+\[
+\begin{aligned}
+B_{\mathrm{FS,bad}}
+ &= \Bigl[\binom{Q_A}{2}+\binom{Q_B}{2}+Q_AQ_B\Bigr]2^{-\ell_N}\\
+ &\quad+\binom{q_{\mathrm{tr}}+Q_A+Q_B}{2}2^{-\ell_{\mathrm{tr}}}.
+\end{aligned}
+\]
+
+Outside $\mathsf{BadNonce}$, the fully matching pair is unique.
+Full matching also ensures that both owners are honestly registered.
+The tuple $m=(3,i_A^\star,i_B^\star)$ identifies the pair for either
+tested role. The tuples partition
+$\mathsf{ValidFS}\land\neg\mathsf{Bad}_{\mathrm{FS}}$ into classes $C_m$.
+Set $W_m=\mathbf 1[C_m\land b'=b]$ and
+$W'_m=\mathbf 1[C_m\land b'\ne b]$. Then
+\[
+2p_1-1=\sum_{m\in\mathcal M_{\mathrm{FS}}}\bigl(
+ \Pr\nolimits_{\mathcal G_1}[W_m=1]-
+ \Pr\nolimits_{\mathcal G_1}[W'_m=1]\bigr).
+\]
+
+Fix $m$ before execution. In any unrestricted $\mathcal G_1$ execution
+in which either indicator equals one, no ephemeral reveal succeeds for
+either designated session. Nonexistent-session queries
+still return $\bot$. Thus imposing Lemma~3's abort rule preserves
+both probabilities.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{2,m}$.}\enspace
+Apply Lemma~3's $K_3$ case to each indicator. The simulation permits both
+parties' long-term material to be exposed after erasure. Full matching
+identifies the ephemeral key and challenge ciphertext $\mathsf{ct}^\star$.
+A tested responder uses $K^\star$ from the designated encapsulation.
+Lemma~3 samples $\mathsf{ct}^\star$ in advance and returns $K^\star$
+on its decapsulation under the designated ephemeral key.
+A tested initiator therefore already used $K^\star$ even if full
+matching occurs after $\mathsf{Test}$. Lemma~3 accounts for
+decapsulation mismatch through $\delta_{\mathrm{HQC}}$.
+
+\par\smallskip\noindent\textbf{Game $\mathcal G_{3,m}$.}\enspace
+Apply Lemma~4 to the tracked derivations. The two replacements give
+\[
+\bigl|\Pr\nolimits_{\mathcal G_1}[W_m=1]
+     -\Pr\nolimits_{\mathcal G_{3,m}}[W_m=1]\bigr|
+\le D_m^{\mathrm{FS}},
+\]
+and the same bound holds for $W'_m$.
+By Section~\ref{subsec:ake-security}, a successful
+$\mathsf{SessionKeyReveal}$ for the test session or another session whose
+key is derived from the same ideal-function entry violates freshness
+condition~2. Since matching records persist
+(Section~\ref{subsec:partnership}), the reveal excludes $C_m$ even
+if it precedes $\mathsf{Test}$ or full matching.
+
+Couple the branches up to $\mathsf{Test}$. If the tested key was not
+derived from the target ideal entry, or that entry was already revealed,
+neither execution can enter $C_m$. Otherwise, no successful
+$\mathsf{SessionKeyReveal}$ has disclosed the entry, and confirmation
+tags use separate confirmation-key entries. Its value can therefore be
+sampled at $\mathsf{Test}$. Both branches return a common uniform $Z$.
+The real branch
+assigns $Z$ to the entry and the random branch assigns an independent
+uniform value. The adversary's views agree until the first successful
+reveal of that entry, which excludes both runs.
+Without such a reveal, the views, class membership, and guess agree.
+Thus
+\[
+\Pr\nolimits_{\mathcal G_{3,m}}[W_m=1]
+=\Pr\nolimits_{\mathcal G_{3,m}}[W'_m=1].
+\]
+
+Summing the losses proves the bound. It is negligible under the
+HQC-KEM IND-CCA2 and $\mathsf{HKDF.Expand}$ PRF assumptions, with
+$H_{\mathrm{comb}}$ and $H_{\mathrm{tr}}$ mutually independent and
+independent of the HQC random oracles, negligible $\delta_{\mathrm{HQC}}$,
+polynomial session and query bounds, and superlogarithmic
+$\ell_N,\ell_{\mathrm{tr}},\kappa$ in $\lambda$. Thus the protocol satisfies
+Definition~\ref{def:erasure-forward-secrecy} in the classical
+ROM.\nobreak\hfill\(\square\)
+\end{proof}
+
+% Historical notation retained for the existing QROM analysis.
+\subsection*{Legacy Bounds for the QROM Analysis}
+
+The QROM appendix uses the following historical ROM bounds for
+identity derivation and the reuse of a target mixing input:
 \begin{equation}
 \label{eq:legacy-rom-id-loss}
 \epsilon_{{\rm ID},U}^{\rm ROM}
@@ -903,237 +1201,35 @@ The draft arguments that follow use the legacy identity-derivation loss
   + \Adv_{F}^{\rm PRF,PPT\text{-}cl}
   + \frac{N_{\rm IE}-1}{2^{\ell_\xi}}.
 \end{equation}
-
-% Replace the former Lemma 2 and its proof sketch with this bridge.
-The draft bounds below retain the legacy notation
-\[
-\begin{aligned}
- \rho_S^{\mathrm{ROM}} &= q_{\mathrm{mix}}2^{-\ell_s},\qquad
- \rho_R^{\mathrm{ROM}} = q_{\mathrm{mix}}2^{-\lambda},\\
- \epsilon_{{\rm Mix},U}^{\rm ROM}
- &:= \max\{\epsilon_{{\rm ID},U}^{\rm ROM}+\rho_S^{\mathrm{ROM}},
-           \rho_R^{\mathrm{ROM}}\}.
-\end{aligned}
-\]
-
-
-% Replace the former Lemma 3 up to, but excluding, Lemma 4.
-\par\smallskip\noindent\textbf{Legacy bounds.}\enspace
-The QROM appendix retains the historical bound on
-$\mathsf{Bad}_{\mathrm{mixReuse}}^\star$, the event that another honest
-$\mathsf{MixEncaps}$ invocation uses the target's complete input:
 \begin{equation}
  \Pr[\mathsf{Bad}_{\mathrm{mixReuse}}^\star]
  \le \frac{Q_{\mathrm{mix}}-1}{2^\lambda}.
  \label{eq:mix-reuse-bound}
 \end{equation}
+Here $\mathsf{Bad}_{\mathrm{mixReuse}}^\star$ occurs when another honest
+$\mathsf{MixEncaps}$ invocation uses the target's complete input.
 
-The classical arguments below still use the legacy loss notation
-$\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}
- :=\Adv_{\mathrm{HQC2025}}^{\mathrm{IND\text{-}CCA2,ROM}}$ and
-\begin{align*}
- \epsilon_{K_1}^{\mathrm{ROM}}
- &\le \epsilon_{\mathrm{ID},B}^{\mathrm{ROM}}
-       +\epsilon_{\mathrm{Mix},A}^{\mathrm{ROM}}
-       +\frac{Q_{\mathrm{mix}}-1}{2^\lambda}
-       +\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}+\delta_{\mathrm{HQC}},\\
- \epsilon_{K_2}^{\mathrm{ROM}}
- &\le \epsilon_{\mathrm{ID},A}^{\mathrm{ROM}}
-       +\epsilon_{\mathrm{Mix},B}^{\mathrm{ROM}}
-       +\frac{Q_{\mathrm{mix}}-1}{2^\lambda}
-       +\epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}+\delta_{\mathrm{HQC}},\\
- \epsilon_{K_3}^{\mathrm{ROM}}
- &\le \epsilon_{\mathrm{HQC}}^{\mathrm{ROM}}+\delta_{\mathrm{HQC}}.
-\end{align*}
-
-
-% Replace the former Lemma 4 up to, but excluding, Lemma 5.
-\par\smallskip\noindent\textbf{Legacy combiner and expansion losses.}\enspace
-The classical arguments below retain the legacy notation
+The QROM extension retains the historical selectors
+\begin{equation}
+\begin{aligned}
+ \Lambda_{A1}&\le N_{\rm IE}Q_A,&
+ \Lambda_{A2}&\le N_{\rm IE}Q_B,&
+ \Lambda_{A3}&\le Q_AQ_B,\\
+ \Lambda_{B1}&\le N_{\rm IE}Q_AQ_B,&
+ \Lambda_{B2}&\le N_{\rm IE}Q_B,&
+ \Lambda_{B3}&\le Q_AQ_B.
+\end{aligned}
+\label{eq:rom-selectors}
+\end{equation}
+The historical QROM forward-secrecy bound uses the session-pair
+selection factor $\Lambda_{\mathrm{PFS},3}\le Q_AQ_B$.
+In that extension, $\mathsf{BadNonce}$ denotes the historical same-role
+collision event: two distinct honest initiator sessions share $N_A$ or
+two distinct honest responder sessions share $N_B$. Its bound is
 \[
-\begin{aligned}
- \epsilon_{\mathrm{comb}}^{\mathrm{ROM}} &= q_{\mathrm{comb}}2^{-\kappa},\\
- \epsilon_{\mathrm{KDF}}^{\mathrm{ROM}}
- &:= \Adv_{\mathrm{KDF}}^{\mathrm{mPRF,PPT\text{-}cl}}.
-\end{aligned}
-\]
-
-
-\par\medskip\noindent\textbf{Lemma 5 (Freshness-to-source coverage).}\enspace
-Table~\ref{tab:exposure-matrix} and
-Eq.~\eqref{eq:hidden-source-coverage} guarantee a candidate hidden source
-for each fresh engaged session. This is an exposure-level implication;
-Lemmas~1--4 supply computational hiding. Without an engaged peer, the
-prefix conditions of Section~\ref{subsec:freshness} select $K_1$ for
-initiator acceptance or $K_2$ for responder acceptance. Neither is claimed
-to remain hidden under unrestricted post-acceptance leakage.
-
-\par\medskip\noindent\textbf{Auxiliary lemma (Origin-to-engagement).}\enspace
-Let $\mathsf{BadNonce}$ be the event that two different honest initiator sessions share
-an $N_A$, or two different honest responder sessions share an $N_B$.  Then
-\begin{equation}
  \Pr[\mathsf{BadNonce}]
- \leq
- \frac{\binom{Q_A}{2}+\binom{Q_B}{2}}{2^{\lambda}}.
- \label{eq:bad-nonce-bound}
-\end{equation}
-Conditioned on $\neg\mathsf{BadNonce}$ and canonical injective transcript encoding,
-\begin{align*}
- &\mathsf{Accept}_A(\pi_A,T_0,\mathsf{SK})\\
- &\quad\land \mathsf{Origin}_B(T_0,\tau_B)\\
- &\quad\Longrightarrow \mathsf{PartialMatch}(\pi_A,\pi_B),\\
- &\mathsf{Accept}_B(\pi_B,T_0,\mathsf{SK})\\
- &\quad\land \mathsf{Origin}_A(T_0,\tau_B,\tau_A)\\
- &\quad\Longrightarrow \mathsf{FullMatch}(\pi_A,\pi_B).
-\end{align*}
-This implication uses exact $T_0$ equality and message causality, not an
-$H_{\mathrm{tr}}$ collision assumption.
-
-\par\medskip\noindent\textbf{Auxiliary lemma (Origin uniqueness).}\enspace
-Conditioned on $\neg\mathsf{BadNonce}$, a fixed accepted transcript
-has at most one honest origin in each direction: two distinct origins would
-require equal $N_A$ or equal $N_B$ in the canonical $T_0$, contradicting
-the nonce-uniqueness condition. Thus
-$\Pr[\mathsf{Bad}_{\mathrm{inj},A}\lor\mathsf{Bad}_{\mathrm{inj},B}]
-\leq\Pr[\mathsf{BadNonce}]$.
-The argument is structural and requires no additional oracle programming.
-
-
-
-\subsection{Authentication, Key Confirmation, and KCI}
-\label{subsec:authentication-analysis}
-
-Authentication precedes key indistinguishability because it rules out
-fresh acceptance without an engaged peer. Write
-$\epsilon_{\mathrm{DSig}}^{\mathrm{ROM}}
-:=\Adv_{\DSig}^{\mathrm{EUF\text{-}CMA,PPT\text{-}cl}}$, and group the transcript-collision and direction-specific KMAC
-verification losses as
-\begin{equation}
-\begin{aligned}
- \epsilon_{\mathrm{tr}}^{\mathrm{ROM}}
- &:=\Adv_{\mathrm{Coll}}^{\mathrm{RO}}(H_{\mathrm{tr}})
- \leq \frac{\binom{q_{\mathrm{tr}}}{2}}{2^{\ell_{\mathrm{tr}}}},\\
- \epsilon_{\mathrm{MAC},d}^{\mathrm{ROM}}
- &:=\Adv_{\mathrm{KMAC}}^{\mathrm{PRF,PPT\text{-}cl}}
- +q_{\mathrm{ver},d}2^{-\tau}, \quad d\in\{A,B\}.
-\end{aligned}
- \label{eq:rom-mac-loss}
-\end{equation}
-Here $\tau$ denotes the tag length and verification uses the
-classical KMAC PRF interface.
-
-Collect the per-source and direction-specific losses as follows:
-\begin{equation}
-\begin{aligned}
- \Psi_{d,h}^{\mathrm{ROM}}
- &:=\epsilon_{K_h}^{\mathrm{ROM}}
-  +\epsilon_{\mathrm{comb}}^{\mathrm{ROM}}
-  +\epsilon_{\mathrm{KDF}}^{\mathrm{ROM}},\\
- \Theta_{A,h}^{\mathrm{ROM}}
- &:=\Psi_{A,h}^{\mathrm{ROM}}+\epsilon_{\mathrm{MAC},B}^{\mathrm{ROM}},\\
- \Theta_{B,h}^{\mathrm{ROM}}
- &:=\Psi_{B,h}^{\mathrm{ROM}}+\epsilon_{\mathrm{MAC},A}^{\mathrm{ROM}}.
-\end{aligned}
- \label{eq:rom-psi}
-\end{equation}
-Here the confirmation direction is reversed: $A$ verifies $\tau_B$,
-whereas $B$ verifies $\tau_A$.
-A selector fixes the accepting role, target session, hidden source, and
-HQC challenge embedding. Conservative guessing factors are
-\begin{align}
- \Lambda_{A1}&\leq N_{\rm IE}Q_A,&
- \Lambda_{A2}&\leq N_{\rm IE}Q_B,&
- \Lambda_{A3}&\leq Q_AQ_B,\notag\\
- \Lambda_{B1}&\leq N_{\rm IE}Q_AQ_B,&
- \Lambda_{B2}&\leq N_{\rm IE}Q_B,&
- \Lambda_{B3}&\leq Q_AQ_B.
- \label{eq:rom-selectors}
-\end{align}
-KDF and KMAC are evaluated in the selected session, without further
-session guessing; the KGC has one authorization-signing key.
-
-\par\medskip\noindent\textbf{Theorem (Injective origin authentication).}\enspace
-Under Lemmas~1--5, the two auxiliary correspondence lemmas above, the primitive
-assumptions of Section~\ref{subsec:primitive-assumptions}, and the
-freshness-qualified honest-peer authentication experiment of
-Section~\ref{subsec:security-goals}, define the conservative ROM bound
-\begin{equation}
-\begin{aligned}
- \mathcal B_{\rm InjAuth}^{\rm ROM}
- := {}&\epsilon_{\rm DSig}^{\rm ROM}
- +\epsilon_{\rm tr}^{\rm ROM}
- +\Pr[\mathsf{BadNonce}]\\
- &+\sum_{h=1}^{3}\Lambda_{Ah}\Theta_{A,h}^{\rm ROM}
- +\sum_{h=1}^{3}\Lambda_{Bh}\Theta_{B,h}^{\rm ROM}.
-\end{aligned}
-\label{eq:rom-injauth-bound}
-\end{equation}
-Then
-\begin{equation}
- \Adv_{\Pi}^{\rm InjAuth,ROM}(\mathcal A)
- \leq \mathcal B_{\rm InjAuth}^{\rm ROM}.
- \label{eq:rom-injauth-adv}
-\end{equation}
-
-\par\smallskip\noindent\textit{Proof sketch.}\enspace
-For an engaged session, Lemma~5 supplies an eligible $\mathsf{HH}_h$.
-A fixed selection rule identifies the corresponding source;
-Lemmas~1--3 replace it by an independent uniform key, and Lemma~4 and
-the KDF PRF step hide the confirmation key. Except for KGC-signature
-forgery or transcript collision, a valid tag without its honest origin
-then yields the KMAC event of Eq.~\eqref{eq:rom-mac-loss}.
-
-For a session with no engaged peer, consider the first fresh bad
-acceptance. The prefix rules protect $K_1$ until initiator acceptance or
-$K_2$ until responder acceptance; subsequent leakage cannot create a tag
-that had to be delivered earlier. This proves existence of an honest
-origin. The origin-uniqueness lemma adds injectivity except on
-$\mathsf{BadNonce}$. Hence authentication is an injective
-acceptance-to-origin correspondence with directional explicit key
-confirmation, not a claim that $\mathsf{Accept}_A$ implies
-$\mathsf{Accept}_B$. \hfill$\square$
-
-Under the same $\mathsf{AuthFresh}$ conditions, this correspondence
-also gives the directional KCI statements: disclosing $L_A$ does not
-permit impersonation of honest $B$ to $A$, with the symmetric claim for
-$L_B$.
-
-
-\subsection{Secure-Erasure Forward Secrecy}
-\label{subsec:pfs-security}
-
-\par\medskip\noindent\textbf{Theorem (Secure-erasure forward secrecy).}\enspace
-Consider a historical session that is \textsf{FullMatch}, for which both parties completed
-bidirectional confirmation, accepted, and performed the erasures required by
-Section~\ref{subsec:failure-erasure}.  Assume that $E_A$ and $E_B$ were not revealed
-before erasure and that \textsf{CorruptKGC} did not occur.  After completion, allow
-both $L_A$ and $L_B$ to be revealed.  Then the historical session key remains
-indistinguishable in the ROM, with
-\begin{equation}
- \begin{gathered}
- \Adv_{\Pi}^{\rm PFS,ROM}(\mathcal A)
- \leq \Lambda_{{\rm PFS},3}
- \left(
- \epsilon_{K_3}^{\rm ROM}
- +\epsilon_{\rm comb}^{\rm ROM}
- +\epsilon_{\rm KDF}^{\rm ROM}
- \right),
- \\
- \Lambda_{{\rm PFS},3}\leq Q_AQ_B.
- \end{gathered}
- \label{eq:rom-pfs-bound}
-\end{equation}
-
-\par\smallskip\noindent\textit{Proof sketch.}\enspace
-After disclosure of $L_A+L_B$, conservatively treat $K_1$ and $K_2$
-as known. Erasure of $A$'s ephemeral HQC decapsulation secret and $B$'s
-encapsulation randomness, together with absence of prior ephemeral
-reveals, leaves $K_3$ as the required hidden source. Lemmas~3--4 and
-the KDF hybrid then randomize the historical application key. Secure
-erasure is a precondition, not an advantage term. This theorem excludes
-prior ephemeral or full-state reveal and KGC compromise; the separate
-post-erasure KGC experiment of Section~\ref{sec:formal-verification}
-is symbolic only. \hfill$\square$
+ \le \left[\binom{Q_A}{2}+\binom{Q_B}{2}\right]2^{-\lambda}.
+\]
 
 \subsection{Contribution Dependence and Exposure Coverage}
 \label{subsec:component-ablation}
@@ -1174,8 +1270,7 @@ The following extension is conditional. A quantum polynomial-time (QPT)
 adversary may query public $H_{\mathrm{mix}}$, $H_{\mathrm{comb}}$, and
 $H_{\mathrm{tr}}$ in superposition, while protocol, reveal, test,
 signing, and keyed interfaces remain classical
-\citep{PanWagnerZeng2023}. Partnership, exposure, freshness, nonce
-uniqueness, and the session selectors remain as in the ROM argument.
+\citep{PanWagnerZeng2023}. Partnership, exposure, and freshness follow the ROM model. The bounds below use the historical selectors in Eq.~\eqref{eq:rom-selectors} and the historical same-role nonce collision event.
 
 The extension assumes the required QPT security of root derivation,
 $\mathsf{F}$, $\textsf{HKDF.Expand}$, KMAC, and KGC signatures under
