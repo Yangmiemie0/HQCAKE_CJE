@@ -2,98 +2,20 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Post-quantum authenticated key exchange (AKE) has largely focused on
-lattice-based constructions, while code-based protocol designs remain
-comparatively less explored. Standardized post-quantum key-encapsulation mechanisms (KEMs) broaden the
-cryptographic basis for AKE, but KEM security alone does not establish
-authentication or session-key security. When long-term identity keys and
-session-specific ephemeral secrets coexist, security further depends on how
-these two classes of secret state jointly contribute to key establishment,
-how the resulting session key is bound to the communicating parties and the
-current session, and what guarantees remain under different combinations of
-secret exposure. Their treatment requires a consistent protocol construction, key schedule,
-and session-freshness model
-\citep{CanettiKrawczyk2001,LaMacchiaEtAl2007,NISTSP800227}.
+NIST's 2025 selection of Hamming Quasi-Cyclic (HQC), a code-based key encapsulation mechanism (KEM), for standardization motivates the design of post-quantum authenticated key exchange (AKE) protocols beyond lattice-based constructions~\citep{NISTIR8545}. In deployments where credentials are organized around user identities, identity-based AKE allows a key generation center (KGC) to provision long-term credentials by identity~\citep{ChenKudla2003,McCullaghBarreto2005}. Designing such an HQC-based protocol requires binding the session key to the authenticated peer identities and session record, while clearly specifying which security guarantees hold under mixed long-term and ephemeral secret exposure~\citep{CanettiKrawczyk2001,LaMacchiaEtAl2007,NISTSP800227}.
 
-This challenge is particularly relevant to KGC-assisted identity-based
-systems. Here, identity-associated public keys are distributed through
-KGC-signed public identity material rather than derived from identity
-strings alone. A key generation center (KGC) provisions
-identity-associated long-term key material, whereas each online execution additionally introduces
-session-specific ephemeral secrets. Long-term material persists across sessions, whereas ephemeral secrets
-are local to an execution and may be exposed through different compromise
-paths. Combining independent KEM outputs therefore does not, by itself,
-specify how these sources protect the session key or what remains secure
-under mixed exposure. A suitable AKE construction must account for their
-distinct secret dependencies and bind them to authenticated identities and
-the session transcript.
+Because HQC is a public-key KEM rather than an identity-based KEM, this paper realizes identity-based AKE through offline KGC enrollment: the KGC derives each user's identity decapsulation key and a separate long-term mixing secret for the relevant identity and epoch, and issues signed identity public material (IPM) binding that identity and epoch to the user's HQC encapsulation key. Each endpoint validates the peer's IPM before using the bound public key, after which the two endpoints execute the handshake independently of the KGC. Because the KGC can reconstruct these long-term secrets from its master secret and the required public identity data, this setting entails key escrow. Accordingly, the security model distinguishes master-secret disclosure, which exposes reconstructible user secrets, from signing-key disclosure, which permits an adversary to sign substituted IPM.
 
-Relevant advances span lattice-based post-quantum AKE, KEM-based
-authentication, and randomness-hardened KEM handshakes
-\citep{SchwabeEtAl2020,BoydEtAl2023,AngelEtAl2022}. The selection of
-Hamming Quasi-Cyclic (HQC) for NIST standardization further motivates
-protocol designs using a code-based KEM \citep{NISTIR8545,HQC2025}.
-For the KGC-assisted setting considered here, the remaining question is:
-\emph{how can KGC-issued long-term identity material and session-specific
-ephemeral secrets jointly participate in HQC-based key establishment, while
-the resulting key is bound to both peer identities and the session transcript
-and admits a clear security characterization under mixed
-long-term/ephemeral exposure?}
+Existing KEM-based AKE protocols demonstrate how authenticated static KEM keys support peer authentication~\citep{SchwabeEtAl2020,BoydEtAl2023} and how encapsulation randomness can be derived from long-term secrets and fresh session randomness~\citep{FujiokaEtAl2012,AngelEtAl2022}. Adapting this approach to HQC raises a concrete design question: given HQC v5.1's salted Fujisaki--Okamoto transform~\citep{HQC2026}, how should long-term-key encapsulations be structured so that recipients retain HQC v5.1 decapsulation while the security proof still accounts for ephemeral-input disclosure? To answer this question, each party invokes a mixed encapsulation routine, \textsf{MixEncaps}, to encapsulate to the peer's verified long-term HQC public key. Specifically, \textsf{MixEncaps} derives the internal message from the sender's long-term mixing secret, fresh session randomness, and a direction-specific protocol context, while sampling the salt independently. The responder additionally performs standard HQC encapsulation to the initiator's ephemeral public key, so that all three ciphertexts are processed using HQC v5.1 decapsulation. From the three shared secrets and the public session record, the key schedule derives a tentative session key and two direction-specific confirmation keys, which each endpoint then uses to compute its confirmation tag.
 
-To address this question, we propose a three-message KGC-assisted
-identity-based AKE protocol built from HQC. For each identity epoch, the KGC
-provisions identity-associated long-term HQC key material together with a
-separately derived long-term mixing secret and authenticates the
-corresponding identity public material (IPM), thereby establishing a trusted
-binding among the user identity, epoch, and long-term HQC public key. The KGC
-does not participate in the subsequent online exchange. The protocol derives
-three HQC-based key contributions with distinct secret dependencies. Two
-identity-related contributions use \textsf{MixEncaps}, which incorporates
-the sender's long-term mixing secret, fresh session randomness, and a
-domain-separated session context into the internal HQC
-encapsulation-message derivation while preserving standard receiver-side
-decapsulation. The third contribution is obtained through standard HQC
-encapsulation under the initiator's ephemeral public key. A domain-separated
-key schedule then binds the three shared secrets to the authenticated peer
-identities and session transcript to derive the session key and
-direction-specific key-confirmation keys.
+Because the responder computes its tentative session key before receiving the initiator's final confirmation, the adapted identity-based extended Canetti--Krawczyk (ID-eCK) model~\citep{FujiokaEtAl2013IdECK} permits a session-key test while the responder awaits that final confirmation, provided the responder still holds the key and both identities are honestly registered (Section~\ref{sec:system-model}). If the tested responder remains fresh at termination, its engaged-partner set is empty, and its ephemeral random inputs have been revealed, both parties' long-term secret material must remain unexposed. In this case, the proof uses the responder's unexposed long-term mixing secret to hide the internal message of the responder's long-term encapsulation (producing the shared secret $K_2$), and the resulting bound for $K_2$ supports session-key indistinguishability (Section~\ref{sec:analysis}).
 
-The security analysis uses an ID-eCK-style model with
-\textsf{FullMatch}/\textsf{PartialMatch} partnership to capture mixed
-secret exposure and asymmetric acceptance. In the classical ROM, the
-analysis establishes session-key indistinguishability, bidirectional
-injective origin authentication, key-compromise impersonation (KCI)
-resistance, and erasure-based forward secrecy under the stated assumptions.
+\noindent\textbf{Contributions.}
 
-\noindent\textbf{Contributions.} The main contributions are summarized below.
+\textbf{(1) Identity-based AKE over HQC.} Each party uses the mixed encapsulation routine \textsf{MixEncaps} to encapsulate to the peer's verified long-term HQC public key by deriving the internal message while retaining independent salt sampling, and the responder pairs this with a standard encapsulation to the initiator's ephemeral public key so that both parties use HQC v5.1 decapsulation for all received ciphertexts.
 
-\textbf{(1) KGC-assisted HQC authenticated key exchange.}
-We integrate KGC-provisioned identity material and ephemeral HQC
-encapsulation in a three-message AKE, using \textsf{MixEncaps} and a
-transcript-bound key schedule while retaining standard HQC decapsulation.
+\textbf{(2) Adapted ID-eCK model and classical random-oracle security analysis.} The model distinguishes KGC master-secret disclosure from signing-key disclosure and permits testing an eligible responder before acceptance. Under the stated assumptions in the classical random-oracle model, the analysis bounds the correctness-failure probability and establishes session-key indistinguishability, mutual authentication with key confirmation, and erasure-based forward secrecy.
 
-\textbf{(2) Security model for mixed long-term/ephemeral exposure.}
-We specify KEM-aware exposure relations, session partnership, and
-freshness conditions for analyzing authentication and key security under
-mixed long-term/ephemeral compromise.
+\textbf{(3) Prototype implementation and performance evaluation.} The C prototype passes known-answer tests, interoperability checks between the reference and AVX2 backends, agreement checks across three decapsulation paths on the tested ciphertexts, as well as negative and acceptance-time erasure checks. In paired AVX2 benchmarks, \textsf{MixEncaps} adds 24.79--68.40~$\mu$s per call relative to matched standard encapsulation, and the TCP evaluation quantifies responder-acceptance latency over 4,000 handshakes across two target round-trip times and two configured link rates.
 
-\textbf{(3) Computational security analysis.}
-We prove correctness and derive bounds for key indistinguishability,
-mutual authentication and key confirmation, and erasure-based forward
-secrecy in the classical ROM.
-
-\textbf{(4) Complete implementation and end-to-end evaluation.}
-We evaluate a C prototype based on HQC v5.1 using paired encapsulation
-benchmarks, local online timing, and two-process TCP experiments. We
-report application-layer message sizes and responder-acceptance
-latency at two target round-trip times and two configured link rates.
-
-The remainder of this paper is organized as follows.
-Section~\ref{sec:related} reviews post-quantum AKE, KEM-based AKE, and related
-work on HQC and code-based key establishment.
-Section~\ref{sec:preliminaries} introduces the cryptographic preliminaries.
-Section~\ref{sec:system-model} presents the system and security model, and
-Section~\ref{sec:scheme} describes the proposed protocol.
-Section~\ref{sec:analysis} presents the security analysis.
-Section~\ref{sec:implementation-performance} reports the implementation and
-performance evaluation, and Section~\ref{sec:conclusion} concludes the paper.
+Section~\ref{sec:related} reviews related work and Section~\ref{sec:preliminaries} introduces the cryptographic preliminaries. Sections~\ref{sec:system-model} and~\ref{sec:scheme} specify the system and security model and the protocol, respectively, while Sections~\ref{sec:analysis} and~\ref{sec:implementation-performance} present the security analysis and prototype evaluation.

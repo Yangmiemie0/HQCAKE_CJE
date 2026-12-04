@@ -681,7 +681,7 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 The session aborts if a check fails or a local transmission fails.
 Each abort erases the session secrets and their copies, terminates
 the session, and returns $\bot$.
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{InitiatorStart}
 \label{alg:initiator-start}
 \begingroup
@@ -721,7 +721,7 @@ the session, and returns $\bot$.
 \endgroup
 \end{algorithm}
 
-\begin{algorithm}[H]
+\begin{algorithm}[!htbp]
 \caption{ResponderReply}
 \label{alg:responder-reply}
 \begingroup
@@ -771,6 +771,12 @@ the session, and returns $\bot$.
 \endgroup
 \end{algorithm}
 
+\begin{figure*}[!t]
+\centering
+% Align the two final handshake procedures at the top of opposite columns.
+\begin{minipage}[t]{\columnwidth}
+\vspace{0pt}
+\setcaptiontype{algorithm}
 \begin{algorithm}[H]
 \caption{InitiatorFinish}
 \label{alg:initiator-finish}
@@ -816,6 +822,10 @@ the session, and returns $\bot$.
 \endgroup
 \end{algorithm}
 
+\end{minipage}\hfill
+\begin{minipage}[t]{\columnwidth}
+\vspace{0pt}
+\setcaptiontype{algorithm}
 \begin{algorithm}[H]
 \caption{ResponderFinish}
 \label{alg:responder-finish}
@@ -848,11 +858,14 @@ the session, and returns $\bot$.
 \endgroup
 \end{algorithm}
 
+\smallskip
 Session secrets include ephemeral decapsulation keys and their
 reconstruction material, fresh mixing randomness, encapsulation
 randomness, key contributions, derivation intermediates, confirmation
 and tentative session keys. The erasure rules cover only session
 secrets and their retained internal copies.
+\end{minipage}
+\end{figure*}
 
 \FloatBarrier
 

@@ -1,43 +1,7 @@
 % !TeX root = ../main.tex
 \begin{abstract}
-The literature on post-quantum authenticated key exchange (AKE) is
-dominated by lattice-based constructions, whereas concrete protocols
-built from code-based key-encapsulation mechanisms (KEMs) remain
-comparatively limited. We propose a three-message KGC-assisted
-identity-based AKE protocol built from Hamming Quasi-Cyclic (HQC).
-For each identity epoch, the KGC provisions long-term HQC identity
-material and a separately derived long-term mixing secret, and
-authenticates the binding between the user identity and the
-corresponding HQC public key through signed identity public material
-(IPM). The protocol combines two identity-related \textsf{MixEncaps}
-contributions with one ephemeral HQC contribution.
-\textsf{MixEncaps} incorporates the sender's long-term mixing secret,
-fresh session randomness, and a domain-separated context into the
-internal HQC message derivation while preserving standard
-receiver-side decapsulation. A domain-separated key schedule then
-binds the three shared secrets to the authenticated peer identities
-and session transcript to derive the session key and
-direction-specific key-confirmation keys.
-
-To analyze security under mixed long-term and ephemeral secret
-exposure, we formulate an ID-eCK-style security model tailored to
-KEM-based protocols. The model distinguishes \textsf{FullMatch}
-and \textsf{PartialMatch} sessions, capturing asymmetric acceptance
-and the distinct exposure paths of the three key contributions.
-Under the stated cryptographic assumptions in the classical
-random-oracle model, we establish session-key indistinguishability,
-bidirectional injective origin authentication, resistance to key-compromise
-impersonation, and forward secrecy following bilateral secure
-erasure.
-
-In the AVX2 C prototype, \textsf{MixEncaps} adds 24.79--68.40~$\mu$s
-per call (27.72\%--43.32\%) relative to matched standard HQC
-encapsulation. With prevalidated identity public material, mean local
-online cryptographic processing takes 1.189~ms and 2.180~ms for the
-HQC-3 and HQC-5 configurations, respectively. A two-process TCP
-testbed measures responder-acceptance latency under controlled
-round-trip times and link rates.
+NIST's 2025 selection of the code-based Hamming Quasi-Cyclic (HQC) key encapsulation mechanism (KEM) for standardization motivates building post-quantum authenticated key exchange (AKE) protocols over HQC. Addressing mixed long-term and ephemeral secret exposure in this setting, this paper presents a three-message identity-based AKE protocol over HQC. During offline provisioning, a key generation center derives long-term secrets for each identity and epoch and issues signed identity public material that binds the identity and epoch to the corresponding HQC public key. In the online handshake, each party encapsulates to the peer's verified long-term HQC public key using a mixed encapsulation routine, \textsf{MixEncaps}, which derives the internal message from a sender-held long-term mixing secret, fresh session randomness, and the protocol context while sampling the salt independently. The responder also performs a standard HQC encapsulation to the initiator's ephemeral public key, and both parties process all received ciphertexts with HQC v5.1 decapsulation. An adapted identity-based extended Canetti--Krawczyk model permits testing an eligible responder before acceptance. Under the stated assumptions in the classical random-oracle model, the analysis bounds the probability of correctness failure, establishes session-key indistinguishability, mutual authentication with key confirmation, and erasure-based forward secrecy, and identifies the requirements for a quantum random-oracle extension. With prevalidated identity public material, mean local online cryptographic processing on an HQC v5.1 AVX2 C prototype takes 1.189~ms for PQ-3 (HQC-3/ML-DSA-65) and 2.180~ms for PQ-5 (HQC-5/ML-DSA-87). Controlled TCP experiments further quantify the link-rate impact of their 39,526- and 62,619-byte framed messages, showing latency increases of 4.97--8.46~ms and 22.49--26.22~ms when lowering the configured rate from 1~Gbit/s to 10~Mbit/s.
 \end{abstract}
 
-\par\medskip\noindent\textbf{Keywords:} 
+\par\medskip\noindent\textbf{Keywords:}
 Post-quantum cryptography; Hamming Quasi-Cyclic; Identity-based authenticated key exchange; Key encapsulation mechanism

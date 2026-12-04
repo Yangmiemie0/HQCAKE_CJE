@@ -2,34 +2,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presented a three-message, HQC-based authenticated key exchange
-protocol in a KGC-assisted identity-based setting. The construction combines
-epoch-scoped identity material with session-ephemeral key establishment through
-two directional \textsf{MixEncaps} contributions and one standard HQC
-contribution. By incorporating a sender-held long-term mixing secret, fresh
-session randomness, and protocol context into the internal HQC message
-derivation, \textsf{MixEncaps} preserves standard receiver-side decapsulation.
-A transcript-bound key schedule and direction-specific confirmation tags bind
-the resulting session key to the authenticated identities and protocol
-execution.
+In this three-message identity-based AKE protocol over HQC, each party invokes \textsf{MixEncaps} with the peer's verified long-term HQC public key while preserving HQC v5.1 decapsulation for all three ciphertexts. The security proof covers a responder tested while awaiting final confirmation: if its session is fresh at termination, its engaged-partner set is empty at that point, and its ephemeral random inputs have been revealed, both parties' long-term secret material remains unexposed, and the reduction uses the responder's long-term mixing secret to protect the encapsulation contribution $K_2$. Under the stated assumptions in the classical random-oracle model, the analysis bounds the probability of correctness failure and establishes session-key indistinguishability and mutual authentication with key confirmation, while forward secrecy holds for fully matching sessions after both endpoints complete the prescribed erasures and subject to the model's exposure restrictions.
 
-To characterize security under secret compromise, we developed a KEM-aware,
-ID-eCK-style model that distinguishes fully and partially matching sessions
-and captures the exposure dependencies of the three key contributions. Under
-the stated assumptions in the classical random-oracle model, the analysis
-establishes session-key indistinguishability, bidirectional injective origin
-authentication, resistance to key-compromise impersonation, and forward secrecy
-subject to bilateral secure erasure.
+With prevalidated IPM, mean local online cryptographic processing on the HQC v5.1 AVX2 prototype takes 1.189~ms for PQ-3 and 2.180~ms for PQ-5, and the corresponding application-layer message totals, including framing, are 39,526 and 62,619~bytes. At fixed target round-trip times in the single-host TCP testbed, reducing the configured link rate from 1~Gbit/s to 10~Mbit/s increases mean responder-acceptance latency by 4.97--8.46~ms for PQ-3 and 22.49--26.22~ms for PQ-5. At both target round-trip times, this latency increase exceeds the mean local cryptographic processing time for each configuration.
 
-With prevalidated identity public material, mean local online processing
-on AVX2 took 1.189~ms for PQ-3 and 2.180~ms for PQ-5. HQC public keys and
-ciphertexts account for most of the application-layer payload, which
-totals 39,526~bytes for PQ-3 and 62,619~bytes for PQ-5 including framing.
-In the single-host TCP testbed, reducing the configured rate from
-1~Gbit/s to 10~Mbit/s increased mean responder-acceptance latency by
-4.97--8.46~ms for PQ-3 and 22.49--26.22~ms for PQ-5 across the two
-tested round-trip times.
-
-A QROM proof remains open and requires both a compatible HQC-KEM
-security result and new arguments for the protocol's quantum random
-oracles.
+A quantum random-oracle proof remains open and requires an HQC-KEM security bound compatible with the query interfaces in Section~\ref{subsec:qrom-extension}, together with new arguments for the protocol-layer oracle transitions.
