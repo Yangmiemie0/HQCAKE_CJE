@@ -27,23 +27,27 @@
 
 - 算法9、10已在第12页左右并排。全稿25页均已渲染检查。版式与归档的CJE模板一致，现稿含作者信息，初投前需另行生成匿名稿。见R-047。
 
+- 已基于提交 `ad10f69` 生成并核验独立的 CJE 匿名 PDF 和 TeX 源包，交付目录为 `output/pdf/cje-anonymous-20261204/`。源包解压重编成功。检查及文件指纹见 R-048。
+
+- 已重新排版算法7至10，修复第6节两处撇号缺字，并在第2节明确混合封装接口及其与接受前测试分案的联系。最新匿名文件为 `output/pdf/cje-anonymous-20261204-r049/` 下的 PDF 和 TeX ZIP。见 R-049。
+
 ## 2. 当前版本与证据
 
 | 对象 | 当前核验值 |
 |---|---|
 | 本地规范 | hqc_specifications_v5.1.pdf；2026-11-09，2,027,078字节；SHA-256 45BE0BC16B6A44836A5F6D9F7BAFBAF39E368D0BCEAC6AA1FEA64D1320471B2F |
 | 已推送的正文基线 | `1f63a9a40d3b083b14034d546118470c6993feed`，含引理1精简、§6.4及§6.5终稿和相应确认稿、交付稿 |
-| 当前正式构建 | build/main.pdf，25页，292,430字节，本地修改时间2026-12-04 22:35:43，对应R-047 |
-| 当前PDF SHA-256 | 5F6CF8C5B382665BC2F69C46F5E9A2ACB1439FF639D663795CC87556AD322388 |
+| 当前正式构建 | build/main.pdf，25页，292,402字节，本地修改时间2026-12-04 22:59:41，对应R-049 |
+| 当前PDF SHA-256 | B46A9FF5C8D2C8BCADB76FF4F71735540B0472366A11D9D66AAD736A0C367B79 |
 | 第4节最新独立预览 | tmp/section4_rom_qrom_20261120/preview-auth/build/main.pdf，21页；第4节对应R-030；SHA-256 B6AB3E3008EDE8FE13BF3FFBA1B3347EC010E425927C1D11CA41FA20A8A74DFF |
 | 第3节源码 SHA-256 | C885189805A7FAD40AE65D4AB160BB39AEAC129928AA5DDDF38F019722CB23AB |
 | 第4节源码 SHA-256 | 76D5D0991C4E1B1411213D3D8E8F993D45F29A31C42C62AA7667E3043FAA0284 |
-| 第5节活动源码 SHA-256 | 7F67CD35645FD8B679BDE475B70A9ED7F974B2F422713C18AEC55D0F5FBC7C9A，算法9、10并排 |
-| 第6节源码 SHA-256 | B1FBD7B32663EF8D5DF9DD95E5B5F74463D049CDA054D97D6C977AD7C6675288 |
+| 第5节活动源码 SHA-256 | 015C96B65B330047BF979B3A411F3D6F04662E3DCA0049202D142016DCD9D4C4 |
+| 第6节源码 SHA-256 | 5AF169D460184C4263C7FF9C862C5DC667981A399F093E7D8E8DB9E0763FE17E |
 | 第7节源码 SHA-256 | C1AECB7661FA2EB320A900C1DED123B75B87458830CDBE944E767807F235271A |
 | 第7节实验归档 | [726d610，标签 stage3-complete-20261204](https://github.com/Yangmiemie0/hqc_experiment_v51/tree/stage3-complete-20261204/results/stage3-20261204-114737)，三批正式计时CSV合计90,000行 |
 | 留档的旧QROM附录源码 SHA-256 | 3B05FEE295C6E7825AC1C7AD5EDB109309C9E039473D448DB2A966FE2FAC7438 |
-| 交付及核验记录 | project/HQC_REVISION_LOG.md 的 R-027–R-047，HQC_PAPER_AUDIT_MATRIX.md §7.9–7.22 |
+| 交付及核验记录 | project/HQC_REVISION_LOG.md 的 R-027–R-049，HQC_PAPER_AUDIT_MATRIX.md §7.9–7.22 |
 | 专项审阅 | research/audits/SECTION345_PROFESSIONAL_LANGUAGE_REVIEW_20261120.md，审阅输入为R-027之前的正式稿 |
 
 第3–12页、定义1–4和算法1–10的初次基线核对见R-028。R-032及R-033分别核验第4节和旧版正确性证明。R-034核对新版表6、式（5）引理1上界、式（6）正确性界及式（7）旧损失式的引用，均可解析。R-043撤下旧贡献消融表与Tamarin章节后，三个历史缺失引用目标的调用已退出正式构建。当前未定义交叉引用、引文和重复标签均为零。
@@ -91,6 +95,6 @@
 
 ## 7. 当前唯一下一步
 
-**任务：以R-047为基线准备并核验CJE匿名初投稿。**
+**任务：准备 CJE 初投所需的独立作者资料和版权协议等附件。**
 
-在投稿副本及其源包中检查身份信息，按投稿系统准备独立作者资料和必需附件。
+匿名 PDF 与 TeX 源包以 R-049 核验版为基线。

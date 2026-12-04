@@ -526,12 +526,12 @@ first creation and sample $k$ uniformly from $\{1,\ldots,n\}$. The reduction use
 lazily sampled ideal functions for the first $k-1$ entries and real expansion under
 locally sampled uniform $\mathsf{PRK}$ values for later entries. At creation of
 entry $k$, it routes every expansion for that entry to the single-key PRF challenge
-oracle, whose uniform key serves implicitly as the entry’s $\mathsf{PRK}$. Routing
+oracle, whose uniform key serves implicitly as the entry's $\mathsf{PRK}$. Routing
 by entry index requires no collision test or additional loss for coincident
 $\mathsf{PRK}$ values. If entry $k$ is never created, the reduction makes no
 challenge-oracle queries. The real and ideal challenge oracles implement the games
 before and after replacement of entry $k$, respectively. The reduction returns the
-experiment’s output bit. Telescoping yields
+experiment's output bit. Telescoping yields
 $|p_1-p_2|=n\operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{KDF}}(\mathcal
 B_{\mathrm{KDF}})$, with at most $3n$ oracle queries.
 

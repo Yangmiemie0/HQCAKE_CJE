@@ -57,15 +57,12 @@ LaTLS illustrates the use of eCK for an NTRU-based TLS handshake with an online 
 Boyd et al.\ show how to assemble generic AKE protocols from modular KEM-based components \cite{BoydEtAl2023}.
 FSXY derives the randomness for two static-key encapsulations from long-term secrets and fresh session randomness, using a public-key KEM for the static components of GC and an identity-based KEM (IB-KEM) for those of ID-GC \cite{FujiokaEtAl2012}.
 With static--ephemeral entropy combination (SEEC) enabled, the IK pattern of PQNoise derives randomness for ephemeral key generation and all three encapsulations \cite{AngelEtAl2022}.
-MixEncaps applies this approach to the two encapsulations to long-term HQC public keys, deriving the internal message and sampling the salt independently.
-The recipients decapsulate the resulting ciphertexts using the HQC v5.1 algorithm \cite{HQC2026}.
+For encapsulation to a peer's long-term HQC public key, MixEncaps derives the internal message from the sender's long-term mixing secret, fresh session randomness, and protocol context.
+It samples the salt independently and retains the HQC v5.1 decapsulation interface \cite{HQC2026}.
 
-pMAKE combines static and ephemeral key material through an authenticated forward-secure KEM (AFS-KEM).
-In its post-specified-peer setting, the peer's identity and static public key are unknown at session initiation \cite{ZhaoEtAl2026PMAKE}.
-Its key-secrecy analysis covers the classical and quantum random oracle models (ROM and QROM), and its test query requires local acceptance.
-The experiment in Section~\ref{sec:system-model} can test an eligible responder session while it awaits the initiator's final confirmation, before the responder accepts.
-The security analysis of the proposed protocol is in the classical ROM.
-Section~\ref{subsec:qrom-extension} discusses the requirements for an extension to the QROM.
+pMAKE uses an authenticated forward-secure KEM (AFS-KEM) with post-specified peers \cite{ZhaoEtAl2026PMAKE}. Its ROM and QROM secrecy experiments require local acceptance before testing.
+Section~\ref{sec:system-model} permits testing an eligible responder between $M_2$ and $M_3$. If the responder remains fresh with no engaged partner at termination and its ephemeral inputs have been revealed, the classical ROM proof uses its unexposed mixing secret to protect $K_2$.
+Section~\ref{subsec:qrom-extension} discusses a QROM extension.
 
 \subsection{HQC in Key Establishment}
 

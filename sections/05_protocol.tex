@@ -677,11 +677,8 @@ from $M_1$ and uses its claimed initiator identity and epoch as
 $(\mathsf{ID}_A,e_A)$. The responder supplies $\IPM_B^{e_B}$ locally.
 The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 
-\label{subsec:failure-erasure}
-The session aborts if a check fails or a local transmission fails.
-Each abort erases the session secrets and their copies, terminates
-the session, and returns $\bot$.
-\begin{algorithm}[!htbp]
+\setlength{\floatsep}{15pt plus 2pt minus 2pt}
+\begin{algorithm}[!t]
 \caption{InitiatorStart}
 \label{alg:initiator-start}
 \begingroup
@@ -721,7 +718,7 @@ the session, and returns $\bot$.
 \endgroup
 \end{algorithm}
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[!t]
 \caption{ResponderReply}
 \label{alg:responder-reply}
 \begingroup
@@ -859,6 +856,11 @@ the session, and returns $\bot$.
 \end{algorithm}
 
 \smallskip
+\label{subsec:failure-erasure}
+The session aborts if a check fails or a local transmission fails.
+Each abort erases the session secrets and their copies, terminates
+the session, and returns $\bot$.
+
 Session secrets include ephemeral decapsulation keys and their
 reconstruction material, fresh mixing randomness, encapsulation
 randomness, key contributions, derivation intermediates, confirmation
