@@ -1,6 +1,4 @@
 % !TeX root = ../main.tex
-% Replace the beginning of sections/06_security_analysis.tex through
-% the end of the former Lemma 1. Keep the existing Lemma 2 and following text.
 \section{Correctness and Security Analysis}
 \label{sec:analysis}
 \label{sec:correctness}
@@ -11,10 +9,8 @@ model defined in Section~\ref{sec:system-model}. It first states the security
 assumptions and supporting lemmas for the classical random-oracle model
 (ROM), then proves protocol correctness, session-key indistinguishability,
 mutual authentication and key confirmation, and erasure-based forward
-secrecy. The final subsection gives a conditional extension to the quantum
-random-oracle model (QROM), in which the adversary may query public random
-oracles in superposition and uses classical interfaces to interact with the
-protocol.
+secrecy. The final subsection identifies the steps needed to establish
+security in the quantum random-oracle model (QROM).
 
 \subsection{Security Assumptions and Lemmas}
 \label{subsec:rom-preliminary-lemmas}
@@ -204,9 +200,8 @@ At all other indices except $u_k$, it samples independent uniform roots
 and evaluates $\mathsf F$ locally.
 
 With a real keyed oracle, the uniform challenge key and the locally sampled
-roots can be viewed as independent samples assigned in advance to their
-respective registration indices. Each sample is used only if registration
-reaches its index. If a locally sampled root coincides with the challenge
+roots can be sampled independently in advance and used when registration
+reaches their indices. If a locally sampled root coincides with the challenge
 key, the real oracle and the local evaluation agree on both tags. The
 simulation therefore has the distribution of $\mathcal G_{1,k-1}$. With
 an ideal random function, the responses at the two distinct tags form an
@@ -316,10 +311,9 @@ input are covered by $B_r$ in branch $r$ and $B_s\cup B_{\mathrm{reuse}}$ in bra
 In branch $s$, the inputs to the shared and separate oracle records remain disjoint until
 $B_s$ occurs.
 
-Until the corresponding event, the three executions agree on the interaction and the
-records available to the stopping and output procedures. After the event, each game
-follows its own rules to preserve its distribution. Without the event, the coupled outputs
-agree. Hence $\lvert p_1^{(r)}-p_2^{(r)}\rvert\le\Pr_{\mathcal H^{(r)}}[B_r]$ and $\lvert
+The three executions agree on the interaction and the stopping and output records
+until the corresponding event, after which each game follows its own rules.
+Without the event, their outputs agree. Hence $\lvert p_1^{(r)}-p_2^{(r)}\rvert\le\Pr_{\mathcal H^{(r)}}[B_r]$ and $\lvert
 p_1^{(s)}-p_2^{(s)}\rvert\le\Pr_{\mathcal H^{(s)}}[B_s\cup B_{\mathrm{reuse}}]$. The
 triangle inequality gives the stated bounds.\nobreak\hfill\(\square\)
 \end{proof}
@@ -628,9 +622,7 @@ $\mathsf{CorrectnessFail}$ occurs. Lemma~1 therefore gives
 \le \operatorname{Adv}^{\mathrm{PRF}}_{\mathrm{root}}(\mathcal B_{\mathrm{root}})
    +\sum_{u=1}^{2}\operatorname{Adv}^{\mathrm{PRF}}_{\mathsf F}(\mathcal B_{F,u}).
 \]
-The root distinguisher makes at most one challenge-oracle query per
-registration, and each $\mathsf F$ distinguisher makes exactly two queries,
-one per tag.
+With two registrations, the query bounds follow from Lemma~1.
 
 \par\smallskip\noindent
 \textbf{Game $\mathcal G_2$ (Uniform internal messages).}\enspace
@@ -767,7 +759,10 @@ Present & Both parties' material exposed & $K_3$\\
 For $K_1$ or $K_2$, freshness keeps the recipient's long-term material
 unexposed. Use branch $r$ if the sender's ephemeral inputs remain unrevealed
 in $H_{\mathrm{end}}$. Otherwise use branch $s$, for which freshness also
-keeps the sender's long-term material unexposed. This covers a responder
+keeps the sender's long-term material unexposed. In branch $s$, the proof
+relies on the long-term mixing secret in $\mathsf{MixEncaps}$ to hide the
+internal message after the sender's ephemeral inputs are revealed.
+This covers a responder
 tested after sending $M_2$ while waiting for $M_3$. If it still has no
 partner at termination, its own $K_2$ is selected and the branch depends on
 whether its ephemeral inputs were revealed. When $K_3$ is selected,
@@ -849,11 +844,10 @@ from their common $t^\star$ and $\mathsf{th}$. An initiator key can be tested
 or revealed only after the $\tau_B$ check of
 Algorithm~\ref{alg:initiator-finish} succeeds. Deterministic MAC evaluation
 then gives the same $\tau_B$ in both records, so the sessions partially
-match. The reveal therefore violates freshness condition~2.
-Section~\ref{subsec:partnership} retains established matching records after
-a session aborts or erases its secrets. A reveal of the shared entry
+match. Revealing the shared entry violates freshness condition~2 and
 excludes $C_m$ in every continuation, including when the reveal precedes
-$\mathsf{Test}$.
+$\mathsf{Test}$, because matching records persist after abort or erasure
+(Section~\ref{subsec:partnership}).
 
 Couple the executions with $b=1$ and $b=0$ using common randomness before
 the valid $\mathsf{Test}$ query. If the tested key has no ideal entry, the
@@ -1050,9 +1044,7 @@ When the accepting party's long-term material is exposed while its
 intended peer's long-term material remains unexposed, and the accepting
 session's ephemeral inputs remain unrevealed, the proof applies branch $r$
 with $K_1$ for initiator acceptance and with $K_2$ for responder acceptance
-under $\mathsf{AuthFresh}$. The correspondence
-is to a prior tag-generation event, so the responder may still be
-waiting for $M_3$ when the initiator accepts.
+under $\mathsf{AuthFresh}$.
 
 \subsection{Erasure-Based Forward Secrecy}
 \label{subsec:pfs-security}
@@ -1164,10 +1156,9 @@ if it precedes $\mathsf{Test}$ or full matching.
 
 Couple the branches up to $\mathsf{Test}$. If the tested key was not
 derived from the target ideal entry, or that entry was already revealed,
-neither execution can enter $C_m$. Otherwise, no successful
-$\mathsf{SessionKeyReveal}$ has disclosed the entry, and confirmation
-tags use separate confirmation-key entries. Its value can therefore be
-sampled at $\mathsf{Test}$. Both branches return a common uniform $Z$.
+neither execution can enter $C_m$. Otherwise, the entry is still undisclosed
+and confirmation tags use separate confirmation-key entries, so its value
+can be sampled at $\mathsf{Test}$. Both branches return a common uniform $Z$.
 The real branch
 assigns $Z$ to the entry and the random branch assigns an independent
 uniform value. The adversary's views agree until the first successful
@@ -1189,166 +1180,55 @@ Definition~\ref{def:erasure-forward-secrecy} in the classical
 ROM.\nobreak\hfill\(\square\)
 \end{proof}
 
-% Historical notation retained for the existing QROM analysis.
-\subsection*{Legacy Bounds for the QROM Analysis}
-
-The QROM appendix uses the following historical ROM bounds for
-identity derivation and the reuse of a target mixing input:
-\begin{equation}
-\label{eq:legacy-rom-id-loss}
-\epsilon_{{\rm ID},U}^{\rm ROM}
- := \Adv_{\rm root}^{\rm PRF,PPT\text{-}cl}
-  + \Adv_{F}^{\rm PRF,PPT\text{-}cl}
-  + \frac{N_{\rm IE}-1}{2^{\ell_\xi}}.
-\end{equation}
-\begin{equation}
- \Pr[\mathsf{Bad}_{\mathrm{mixReuse}}^\star]
- \le \frac{Q_{\mathrm{mix}}-1}{2^\lambda}.
- \label{eq:mix-reuse-bound}
-\end{equation}
-Here $\mathsf{Bad}_{\mathrm{mixReuse}}^\star$ occurs when another honest
-$\mathsf{MixEncaps}$ invocation uses the target's complete input.
-
-The QROM extension retains the historical selectors
-\begin{equation}
-\begin{aligned}
- \Lambda_{A1}&\le N_{\rm IE}Q_A,&
- \Lambda_{A2}&\le N_{\rm IE}Q_B,&
- \Lambda_{A3}&\le Q_AQ_B,\\
- \Lambda_{B1}&\le N_{\rm IE}Q_AQ_B,&
- \Lambda_{B2}&\le N_{\rm IE}Q_B,&
- \Lambda_{B3}&\le Q_AQ_B.
-\end{aligned}
-\label{eq:rom-selectors}
-\end{equation}
-The historical QROM forward-secrecy bound uses the session-pair
-selection factor $\Lambda_{\mathrm{PFS},3}\le Q_AQ_B$.
-In that extension, $\mathsf{BadNonce}$ denotes the historical same-role
-collision event: two distinct honest initiator sessions share $N_A$ or
-two distinct honest responder sessions share $N_B$. Its bound is
-\[
- \Pr[\mathsf{BadNonce}]
- \le \left[\binom{Q_A}{2}+\binom{Q_B}{2}\right]2^{-\lambda}.
-\]
-
-\subsection{Contribution Dependence and Exposure Coverage}
-\label{subsec:component-ablation}
-
-The three contributions serve distinct roles under cross-exposure.
-Table~\ref{tab:component-ablation} records which proof argument loses its
-hidden source if a contribution is omitted or the identity-related
-encapsulations are replaced by standard ones. These are implications
-of the exposure model, not measured attack probabilities.
-
-\begin{table}[!htbp]
-\centering
-\caption{Structural role of each key contribution.}
-\label{tab:component-ablation}
-\footnotesize
-\renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}X@{}}
-\toprule
-\textbf{Modification} & \textbf{Effect on the proof} \\
-\midrule
-Omit $K_1$ & Loss of the initiator's hidden-until-accept source; the $B\to A$ origin-authentication/KCI argument no longer applies. \\
-Omit $K_2$ & Loss of the responder's corresponding source; the $A\to B$ confirmation argument no longer applies. \\
-Omit $K_3$ & Following $L_A+L_B$ disclosure, no source remains for the secure-erasure PFS reduction. \\
-Standard encapsulation for $K_1,K_2$ & Sender randomness alone can reproduce these sources; revealing $E_A+E_B$ exposes all three contributions. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-In particular, replacing $\textsf{MixEncaps}$ with ordinary sender-side
-encapsulation removes the $E_A+E_B$ coverage supplied by
-Eqs.~\eqref{eq:exp-k1}--\eqref{eq:exp-k2}; it does not constitute an
-empirical attack-rate comparison.
-
-\subsection{Conditional QROM Extension}
+\subsection{Toward Security in the QROM}
 \label{subsec:qrom-extension}
 
-The following extension is conditional. A quantum polynomial-time (QPT)
-adversary may query public $H_{\mathrm{mix}}$, $H_{\mathrm{comb}}$, and
-$H_{\mathrm{tr}}$ in superposition, while protocol, reveal, test,
-signing, and keyed interfaces remain classical
-\citep{PanWagnerZeng2023}. Partnership, exposure, and freshness follow the ROM model. The bounds below use the historical selectors in Eq.~\eqref{eq:rom-selectors} and the historical same-role nonce collision event.
+Sections~\ref{subsec:ake-security}--\ref{subsec:pfs-security} establish
+security in the classical ROM under the stated assumptions. In the QROM,
+public random oracles admit superposition queries. Protocol, reveal, test,
+signing, and keyed interfaces remain classical~\citep{PanWagnerZeng2023}.
+Section~\ref{sec:system-model} uses the same matching and freshness
+predicates in both models. The classical nonce-collision bound carries over.
+The same contribution-selection rule applies once the relevant bad events
+are excluded. The PRF, MAC, and signature reductions retain their structure
+if the shared oracles are simulated consistently and efficiently and the
+primitives satisfy the corresponding security notions against quantum
+adversaries with classical query access. Extending the reduction in Lemma~3
+to the QROM requires HQC-KEM IND-CCA2 security against quantum
+polynomial-time adversaries with superposition access to the relevant
+public random oracles and classical decapsulation queries. Theorem~6.4
+of the HQC specification gives the classical-ROM bound~\citep{HQC2026}.
 
-The extension assumes the required QPT security of root derivation,
-$\mathsf{F}$, $\textsf{HKDF.Expand}$, KMAC, and KGC signatures under
-the specified classical keyed interfaces. It also assumes
-$\mathsf{A}_{\mathrm{HQC\text{-}QROM}}$: the exact HQC-2025 KEM
-satisfies the single-user, single-challenge IND-CCA2 interface against
-QPT adversaries with the modeled quantum-accessible public oracles and
-classical decapsulation queries. This is an additional assumption, not
-a theorem asserted by the HQC-2025 specification~\citep{HQC2025}.
+For $H_{\mathrm{mix}}$ (Lemma~2), replacing the target internal message
+with an independent uniform value must preserve consistency across other
+honest invocations and permitted reveals. For $H_{\mathrm{comb}}$ (Lemma~4),
+the proof must bound the distinguishing loss from replacing combiner outputs
+for local derivations that use the tracked challenge contribution,
+accounting for public queries and other local derivations. The
+transcript-hash collision bound for $H_{\mathrm{tr}}$ must account for
+superposition queries and local hash evaluations. One-way-to-hiding
+techniques may help with the first two steps, provided the simulation
+respects the shared-oracle interface and the permitted reveal
+queries~\citep{SaitoXagawaYamakawa2018}. A QROM proof still needs these
+transitions and primitive assumptions compatible with
+Section~\ref{sec:system-model}. The formal security guarantees established
+here are therefore limited to the classical ROM.
 
-The classical hidden-input losses for $\textsf{MixEncaps}$ and the
-one-hidden-source combiner become QROM hidden-slice terms
-\citep{SaitoXagawaYamakawa2018}:
-\begin{equation}
-\begin{aligned}
-\rho_S^{Q}&=2\widehat q_{\mathrm{mix}}2^{-\ell_s/2},&
-\rho_R^{Q}&=2\widehat q_{\mathrm{mix}}2^{-\lambda/2},\\
-\epsilon_{\mathrm{comb}}^{Q}&=2\widehat q_{\mathrm{comb}}2^{-\kappa/2}.
-\end{aligned}
-\label{eq:qrom-main-losses}
-\end{equation}
-Classical nonce sampling leaves $\Pr[\mathsf{BadNonce}]$ unchanged;
-transcript-hash collisions instead use a quantum-query bound. Let
-$\epsilon_{K_h}^{Q}$, $\epsilon_{\mathrm{KDF}}^{Q}$, and
-$\epsilon_{\mathrm{MAC},d}^{Q}$ be the corresponding QPT losses. Set
-$\Psi_{d,h}^{Q}:=\epsilon_{K_h}^{Q}+\epsilon_{\mathrm{comb}}^{Q}
-+\epsilon_{\mathrm{KDF}}^{Q}$ and
-$\Theta_{A,h}^{Q}:=\Psi_{A,h}^{Q}+\epsilon_{\mathrm{MAC},B}^{Q}$,
-$\Theta_{B,h}^{Q}:=\Psi_{B,h}^{Q}+\epsilon_{\mathrm{MAC},A}^{Q}$.
-With the ROM selectors of Equation~\eqref{eq:rom-selectors}, set
-\begin{equation}
-\begin{aligned}
-\mathcal B_{\mathrm{InjAuth}}^{Q}:={}&
-\epsilon_{\mathrm{DSig}}^{Q}+\epsilon_{\mathrm{tr}}^{Q}
-+\Pr[\mathsf{BadNonce}]\\
-&+\sum_{h=1}^{3}\Lambda_{Ah}\Theta_{A,h}^{Q}
- +\sum_{h=1}^{3}\Lambda_{Bh}\Theta_{B,h}^{Q}.
-\end{aligned}
-\label{eq:qrom-main-auth-loss}
-\end{equation}
-The conditional authentication, AKE, and PFS bounds retain the ROM
-decomposition:
-\begin{align}
-\Adv_{\Pi}^{\mathrm{InjAuth,QROM}}(\mathcal A)
-&\leq\mathcal B_{\mathrm{InjAuth}}^{Q},
-\label{eq:qrom-injauth-adv}\\
-\Adv_{\Pi}^{\mathrm{AKE,QROM}}(\mathcal A)
-&\leq\mathcal B_{\mathrm{InjAuth}}^{Q}\notag\\
-&\quad +\sum_{h=1}^{3}\bigl(\Lambda_{Ah}\Psi_{A,h}^{Q}
- +\Lambda_{Bh}\Psi_{B,h}^{Q}\bigr),
-\label{eq:qrom-ake-bound}\\
-\Adv_{\Pi}^{\mathrm{PFS,QROM}}(\mathcal A)
-&\leq\Lambda_{\mathrm{PFS},3}\bigl(\epsilon_{K_3}^{Q}\notag\\
-&\quad +\epsilon_{\mathrm{comb}}^{Q}
-+\epsilon_{\mathrm{KDF}}^{Q}\bigr).
-\label{eq:qrom-pfs-bound}
-\end{align}
-Detailed per-source hybrids and QROM terms are given in the companion
-appendix. Without $\mathsf{A}_{\mathrm{HQC\text{-}QROM}}$ and the
-stated QPT assumptions, these bounds do not provide an independently
-instantiated HQC-2025 QROM guarantee.
-
-\subsection{Security Scope and Limitations}
-\label{subsec:security-scope}
-
-Under the stated assumptions, the main results cover session-key
-indistinguishability and freshness-qualified injective origin authentication
-in both directions. They also cover directional key confirmation, KCI
-resistance, and secure-erasure PFS for \textsf{FullMatch} sessions. Injectivity matches each acceptance to a unique honest origin;
-it does not imply bilateral completion. Transcript, source, role, and
-epoch binding provide structural replay, unknown-key-share, and known-key
-protections, but no separate tight bounds are claimed for these attacks.
-
-The computational claims exclude unrestricted
-$\mathsf{FullStateReveal}$: reuse of identity HQC keys within an epoch
-allows replay of $(ek,ct)$, and state leakage from another session may reveal
-a source needed by the target. General KGC compromise, pre-erasure
-PFS-ephemeral exposure, denial of service, side channels, and identity
-privacy also lie outside scope. The post-session KGC-compromise experiment
-in Section~\ref{sec:formal-verification} supplies only restricted
-symbolic evidence after bilateral erasure.
+\par\smallskip\noindent\textbf{Security Scope and Limitations.}\enspace
+Sections~\ref{subsec:ake-security} and~\ref{subsec:authentication-analysis}
+cover KGC secret disclosure subject to freshness at termination and local
+acceptance, respectively. Except with negligible probability, each
+acceptance satisfying authentication freshness corresponds to a unique
+prior confirmation-tag generation event of the intended honest peer.
+The initiator may accept before the responder receives $M_3$.
+Definition~\ref{def:erasure-forward-secrecy} requires a valid test and final
+freshness, full matching, and bilateral erasure. Any first exposure of either
+party's long-term material must follow both erasures. Throughout the
+experiment, successful ephemeral-input reveals for either session and
+disclosure of either KGC secret are excluded. Unrestricted
+$\mathsf{FullStateReveal}$ is outside scope because replaying a ciphertext
+under an identity HQC key reused within an epoch can expose a target
+contribution through another session's state. The guarantees apply only
+within the stated KGC disclosure conditions, which account for identity
+secrets reconstructible from the master secret. Denial of service, side
+channels, and identity privacy are outside scope.

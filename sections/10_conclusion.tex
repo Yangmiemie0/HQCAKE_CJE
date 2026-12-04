@@ -19,18 +19,17 @@ and captures the exposure dependencies of the three key contributions. Under
 the stated assumptions in the classical random-oracle model, the analysis
 establishes session-key indistinguishability, bidirectional injective origin
 authentication, resistance to key-compromise impersonation, and forward secrecy
-subject to bilateral secure erasure. Staged Tamarin verification provides
-complementary symbolic evidence for the protocol flow and selected compromise
-scenarios; it does not replace the computational analysis. The extension to the
-quantum random-oracle model remains conditional on the specified HQC security
-assumption.
+subject to bilateral secure erasure.
 
-A C implementation and two-process TCP evaluation show that the additional
-\textsf{MixEncaps} derivation costs less than 1\% of a matched standard HQC
-encapsulation. Overall computation remains dominated by HQC operations, while
-HQC public keys and ciphertexts account for most transmitted data: the framed
-three-message exchange requires 39,526~bytes for PQ-3 and 62,619~bytes for
-PQ-5. These results demonstrate a modest incremental computational cost but
-substantial communication requirements. Future work will examine the required
-QROM assumption more closely and explore reductions in protocol communication
-cost without changing the established security goals.
+With prevalidated identity public material, mean local online processing
+on AVX2 took 1.189~ms for PQ-3 and 2.180~ms for PQ-5. HQC public keys and
+ciphertexts account for most of the application-layer payload, which
+totals 39,526~bytes for PQ-3 and 62,619~bytes for PQ-5 including framing.
+In the single-host TCP testbed, reducing the configured rate from
+1~Gbit/s to 10~Mbit/s increased mean responder-acceptance latency by
+4.97--8.46~ms for PQ-3 and 22.49--26.22~ms for PQ-5 across the two
+tested round-trip times.
+
+A QROM proof remains open and requires both a compatible HQC-KEM
+security result and new arguments for the protocol's quantum random
+oracles.

@@ -60,11 +60,10 @@ direction-specific key-confirmation keys.
 
 The security analysis uses an ID-eCK-style model with
 \textsf{FullMatch}/\textsf{PartialMatch} partnership to capture mixed
-secret exposure and asymmetric acceptance. It addresses session-key
-indistinguishability, bidirectional injective origin authentication,
-key-compromise impersonation (KCI) resistance, and secure-erasure forward
-secrecy. Staged Tamarin verification and an independent two-process TCP
-prototype provide complementary symbolic and implementation evidence.
+secret exposure and asymmetric acceptance. In the classical ROM, the
+analysis establishes session-key indistinguishability, bidirectional
+injective origin authentication, key-compromise impersonation (KCI)
+resistance, and erasure-based forward secrecy under the stated assumptions.
 
 \noindent\textbf{Contributions.} The main contributions are summarized below.
 
@@ -78,15 +77,16 @@ We specify KEM-aware exposure relations, session partnership, and
 freshness conditions for analyzing authentication and key security under
 mixed long-term/ephemeral compromise.
 
-\textbf{(3) Computational and symbolic security analysis.}
-We provide computational security arguments alongside staged Tamarin
-verification of executability, secrecy, key agreement, and injective
-origin authentication within the symbolic model.
+\textbf{(3) Computational security analysis.}
+We prove correctness and derive bounds for key indistinguishability,
+mutual authentication and key confirmation, and erasure-based forward
+secrecy in the classical ROM.
 
 \textbf{(4) Complete implementation and end-to-end evaluation.}
-We measure the C implementation and two-process TCP handshake under
-controlled network conditions; the incremental \textsf{MixEncaps}
-derivation takes less than 1\% of standard HQC encapsulation time.
+We evaluate a C prototype based on HQC v5.1 using paired encapsulation
+benchmarks, local online timing, and two-process TCP experiments. We
+report application-layer message sizes and responder-acceptance
+latency at two target round-trip times and two configured link rates.
 
 The remainder of this paper is organized as follows.
 Section~\ref{sec:related} reviews post-quantum AKE, KEM-based AKE, and related
@@ -94,7 +94,6 @@ work on HQC and code-based key establishment.
 Section~\ref{sec:preliminaries} introduces the cryptographic preliminaries.
 Section~\ref{sec:system-model} presents the system and security model, and
 Section~\ref{sec:scheme} describes the proposed protocol.
-Sections~\ref{sec:analysis} and~\ref{sec:formal-verification} present the
-security analysis and Tamarin verification, respectively.
+Section~\ref{sec:analysis} presents the security analysis.
 Section~\ref{sec:implementation-performance} reports the implementation and
 performance evaluation, and Section~\ref{sec:conclusion} concludes the paper.

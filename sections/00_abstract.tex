@@ -28,20 +28,15 @@ Under the stated cryptographic assumptions in the classical
 random-oracle model, we establish session-key indistinguishability,
 bidirectional injective origin authentication, resistance to key-compromise
 impersonation, and forward secrecy following bilateral secure
-erasure. We further provide a conditional security extension to
-the quantum random-oracle model. Staged Tamarin analysis complements
-the computational treatment by verifying protocol executability,
-secrecy, key agreement, and injective origin authentication in the
-symbolic model.
+erasure.
 
-We implement a complete C prototype and a two-process TCP testbed
-to evaluate computational cost and end-to-end performance.
-Measurements show that the additional derivation introduced by
-\textsf{MixEncaps} requires less than 1\% of the time of a standard
-HQC encapsulation, while overall computation remains dominated
-by HQC operations. Controlled round-trip-time and bandwidth
-experiments further characterize end-to-end handshake latency
-and the communication costs of the protocol.
+In the AVX2 C prototype, \textsf{MixEncaps} adds 24.79--68.40~$\mu$s
+per call (27.72\%--43.32\%) relative to matched standard HQC
+encapsulation. With prevalidated identity public material, mean local
+online cryptographic processing takes 1.189~ms and 2.180~ms for the
+HQC-3 and HQC-5 configurations, respectively. A two-process TCP
+testbed measures responder-acceptance latency under controlled
+round-trip times and link rates.
 \end{abstract}
 
 \par\medskip\noindent\textbf{Keywords:} 

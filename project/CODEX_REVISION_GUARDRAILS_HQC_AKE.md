@@ -30,8 +30,8 @@ Use this file as a hard editing policy for the manuscript.
 ## Proof-language rules
 
 - classical ROM = primary computational proof
-- QROM = conditional extension
-- do not claim exact HQC-2025 QROM IND-CCA2 is an existing theorem unless primary evidence is added
+- QROM = proof requirements and open proof steps in Section 6.6 (D-028)
+- Treat the HQC-KEM QROM IND-CCA2 requirement as open for the manuscript's interface until matching primary evidence has been verified
 - Tamarin is symbolic verification, not computational proof
 - `Fresh -> HH1 or HH2 or HH3` is an exposure-accounting statement; computational hiding comes from later lemmas
 
