@@ -82,22 +82,15 @@ $\bot$
   & Failure symbol \\
 \bottomrule
 \end{tabularx}
+\par\smallskip
+\parbox{\linewidth}{\footnotesize\raggedright
+\emph{Note.} $I$ and $E$ mark long-term identity and ephemeral session
+keys. Index $i$ identifies the user. $AB$ and $BA$ indicate the message
+directions. Each private key $\mathsf{dk}$ stores a seed for reconstructing
+the HQC decryption key. $\|$ denotes byte-string concatenation,
+$\xleftarrow{\$}$ uniform sampling, and $\bot$ failure in parsing,
+validation, key confirmation, or local transmission.}
 \end{Table}
-
-The superscripts $I$ and $E$ denote long-term identity key material
-and ephemeral session key material, respectively.
-The subscript $i$ identifies the user, and $e$ denotes the
-corresponding identity epoch.
-Direction labels $AB$ and $BA$ denote communication from $A$ to $B$
-and from $B$ to $A$, respectively.
-The protocol stores each HQC private key $\mathsf{dk}$ as a secret seed
-and reconstructs the HQC decryption key from that seed when needed.
-
-The symbol $\|$ denotes byte-string concatenation, and
-$\xleftarrow{\$}$ denotes uniform random sampling from the
-specified set.
-In the protocol algorithms, $\bot$ denotes failure, including
-unsuccessful parsing, validation, key confirmation, or local transmission.
 
 \subsection{HQC}
 \label{subsec:hqc-overview}
@@ -127,148 +120,50 @@ Thus recovery depends on the decoder's ability to correct the
 remaining error. The HQC specification defines key generation, vector sampling,
 encoding and decoding~\citep[Sections~3.3--3.6 and~6.1]{HQC2026}.
 
-\par\smallskip\noindent
-\textbf{HQC key encapsulation.}
-HQC-KEM is a code-based key encapsulation mechanism obtained from
-HQC-PKE through a Fujisaki--Okamoto transformation with implicit
-rejection.
-The interfaces below follow Sections~3.1, 3.6, and 3.7 of the HQC specification~\citep{HQC2026}.
-
-\par\smallskip\noindent
-\textbf{Underlying algorithms and functions.}
-The algorithm $\PKEKeyGen$ takes a seed and generates an encryption
-key and a decryption key:
-\[
-  (\mathsf{ek}_{\mathrm{PKE}},\mathsf{dk}_{\mathrm{PKE}})
-  \gets
-  \PKEKeyGen(\mathsf{seed}_{\mathrm{PKE}}).
-\]
-The algorithm $\PKEEnc$ takes an encryption key, a message,
-and encryption randomness and returns a PKE ciphertext.
-The algorithm $\PKEDec$ takes a decryption key and a PKE ciphertext
-and returns the decoded message.
-
-The HQC specification defines three operations for the
-extendable-output function (XOF), namely initialization, input
-absorption, and output extraction.
-\[
-\begin{aligned}
-  \mathsf{ctx}_{\mathrm{XOF}}
-    &\gets \mathsf{XOF.Init}(), \\
-  \mathsf{ctx}_{\mathrm{XOF}}
-    &\gets \mathsf{XOF.Absorb}
-      (\mathsf{ctx}_{\mathrm{XOF}},\mathsf{str},L_{\mathrm{in}}), \\
-  (\mathsf{ctx}_{\mathrm{XOF}},\mathsf{out})
-    &\gets \mathsf{XOF.GetBytes}
-      (\mathsf{ctx}_{\mathrm{XOF}},\mathsf{out},L_{\mathrm{out}}).
-\end{aligned}
-\]
-Here $\mathsf{ctx}_{\mathrm{XOF}}$ is the internal state,
-$\mathsf{str}$ is the input byte string, and $\mathsf{out}$
-is the output buffer.
-The lengths $L_{\mathrm{in}}$ and $L_{\mathrm{out}}$
-are measured in bytes.
-
-In HQC-KEM, $H$ hashes the encapsulation key, $G$ produces a shared
-secret key and encryption randomness, and $J$ computes the rejection
-key used for implicit rejection.
-
-\par\smallskip\noindent
-\textbf{Key generation.}
-$(\mathsf{ek},\mathsf{dk})\gets\HQCKeyGen()$.
-The algorithm uniformly samples an initial seed, derives the PKE
-seed through the specified absorption and extraction steps, and
-invokes the PKE key-generation algorithm.
-The encapsulation key $\mathsf{ek}$ is the resulting PKE encryption
-key, and the decapsulation key $\mathsf{dk}$ is represented by the
-initial seed.
-
-\par\smallskip\noindent
-\textbf{Encapsulation.}
-$(K,\mathsf{ct})\gets\HQCEncaps(\mathsf{ek})$.
-The algorithm independently and uniformly samples an internal
-message $m$ and a salt $\mathsf{salt}$ of the specified lengths
-and computes
-\[
-\begin{aligned}
-  (K,\theta)
-    &\gets G\bigl(H(\mathsf{ek})\|m\|\mathsf{salt}\bigr), \\
-  \mathsf{c}_{\mathrm{PKE}}
-    &\gets \PKEEnc(\mathsf{ek},m,\theta), \\
-  \mathsf{ct}
-    &\gets (\mathsf{c}_{\mathrm{PKE}},\mathsf{salt}).
-\end{aligned}
-\]
-Here $K$ is the shared secret key, and $\theta$ is the randomness
-used by the underlying encryption algorithm.
-
-\par\smallskip\noindent
-\textbf{Decapsulation.}
-$K'\gets\HQCDecaps(\mathsf{dk},\mathsf{ct})$.
-The algorithm reconstructs the PKE key pair from the decapsulation key
-and derives $\sigma$ for implicit rejection. It decrypts the PKE
-ciphertext to obtain $m'$. It then uses $m'$, the encapsulation-key hash,
-and the salt to recompute a candidate shared secret and encryption
-randomness. The algorithm reconstructs the ciphertext by re-encryption.
-
-It returns the candidate key if $m'\ne\bot$ and the reconstructed
-ciphertext matches the received ciphertext. Otherwise, it returns the
-rejection key computed by $J$ from the encapsulation-key hash, $\sigma$,
-and the full received ciphertext.
-
-\par\smallskip\noindent
-\textbf{Correctness.}
-Let $(\mathsf{ek},\mathsf{dk})\gets\HQCKeyGen()$ and
-$(K,\mathsf{ct})\gets\HQCEncaps(\mathsf{ek})$.
-For the selected parameter set, let $\delta_{\mathrm{HQC}}$
-be an upper bound on the probability that decapsulation returns
-a key different from $K$.
-Then
-\[
-  \Pr\!\left[
-    \HQCDecaps(\mathsf{dk},\mathsf{ct})\ne K
-  \right]
-  \le \delta_{\mathrm{HQC}},
-\]
-where the probability is taken over the randomness of standard
-key generation and encapsulation.
+For the selected parameter set, $\delta_{\mathrm{HQC}}$ bounds
+the probability of a shared-secret mismatch under the standard HQC
+key-generation and encapsulation distributions~\citep[Sections~3.7 and~6.1--6.2]{HQC2026}.
 
 \subsection{Cryptographic Primitives and Encoding}
 \label{subsec:primitive-assumptions}
 
-We use the HQC hash functions $H,G,J$ and the HQC extendable-output
-function (XOF) with the inputs and domain separators specified in
-HQC~\citep[Section~3.1]{HQC2026}. The XOF initializes a state,
-absorbs an input byte string, and extracts bytes while advancing
-the state. Algorithm~\ref{alg:kgc-identity-keygen} uses these XOF operations
-to derive the input seed for HQC-PKE key generation. All XOF lengths
-are in bytes.
+The protocol provisions long-term identity keys and uses HQC ciphertexts
+to establish the contributions from which it derives and confirms the
+session key. The encoding rules specify how structured inputs are
+represented as byte strings.
 
-The pseudorandom function families $\PRF$ and $\mathsf F$ derive
-long-term secret material. The functions $H_{\mathrm{mix}}$,
-$H_{\mathrm{comb}}$, and $H_{\mathrm{tr}}$ generate the plaintexts used in mixed encapsulation,
-combine secret contributions, and hash the public transcript,
-respectively. The suite configuration specifies the output lengths
-of these three functions.
+\noindent\textbf{Identity provisioning.}
+$\PRF$ and $\mathsf F$ derive long-term secrets. The signature scheme
+$\DSig$ signs and verifies the identity record.
 
-The signature scheme $\DSig$ provides key generation, signing, and
-verification. We write $\DSig.\Sign_{sk}(M)$ for a signature on $M$
-and $\DSig.\Verify_{pk}(M,\omega)$ for the verification result.
-Given a secret key $k_{\mathrm{MAC}}$ and a message $M$, the message
-authentication code (MAC) computes the tag
-$\tau=\MAC_{k_{\mathrm{MAC}}}(M)$.
-The receiver recomputes the tag using the same key and message.
-Verification succeeds if the recomputed tag matches the received tag.
+\par\smallskip\noindent\textbf{HQC and plaintext generation.}
+$H_{\mathrm{mix}}$ generates the plaintexts used in mixed encapsulation. We use $H,G,J$ and
+the XOF as specified in HQC~\citep[Section~3.1]{HQC2026}.
+$H$ hashes the public key, $G$ derives the shared secret and encryption coins,
+and $J$ derives the rejection key.
+Algorithm~\ref{alg:kgc-identity-keygen} uses XOF initialization,
+absorption, and byte extraction to derive the HQC-PKE key-generation
+seed. XOF lengths are in bytes.
 
-For each output key, $\mathsf{HKDF.Expand}(\mathsf{PRK},\mathsf{info},L)$
-takes a pseudorandom key $\mathsf{PRK}$, an application-specific
-string $\mathsf{info}$, and an output length $L$ in bytes.
-For a hash output of $h_{\mathrm{HKDF}}$ bytes, the input key must
-contain at least $h_{\mathrm{HKDF}}$ bytes and
-$L\le 255h_{\mathrm{HKDF}}$~\citep[Section~2.3]{RFC5869}.
+\par\smallskip\noindent\textbf{Key derivation and confirmation.}
+$H_{\mathrm{comb}}$ combines the key contributions into $\mathsf{PRK}$,
+and $H_{\mathrm{tr}}$ hashes the session transcript. The protocol
+uses $\mathsf{HKDF.Expand}$ to derive the session and confirmation
+keys, and uses the confirmation keys to compute MAC tags.
+The suite configuration fixes the output lengths of $H_{\mathrm{mix}}$,
+$H_{\mathrm{comb}}$, and $H_{\mathrm{tr}}$. In
+$\mathsf{HKDF.Expand}(\mathsf{PRK},\mathsf{info},L)$, $\mathsf{info}$ is
+the context string and $L$ the output length in bytes. If the underlying
+hash outputs $h_{\mathrm{HKDF}}$ bytes, then $\mathsf{PRK}$ must have at
+least $h_{\mathrm{HKDF}}$ bytes and $L\le
+255h_{\mathrm{HKDF}}$~\citep[Section~2.3]{RFC5869}.
 
-The function $\Encode(x_1,\ldots,x_t)$ encodes an ordered tuple into
-a canonical byte string. Field types and lengths make the encoding
-uniquely decodable, and parsers reject noncanonical encodings.
-Distinct cryptographic purposes use distinct domain-separation tags,
-each encoded as a field in its corresponding tuple.
+For a secret key $k_{\mathrm{MAC}}$ and message $M$, the tag is
+$\tau=\MAC_{k_{\mathrm{MAC}}}(M)$. The receiver verifies $\tau$ by
+recomputing it with the same key and message and comparing the tags.
+
+\par\smallskip\noindent\textbf{Encoding.}
+$\Encode(x_1,\ldots,x_t)$ maps an ordered tuple to a canonical byte
+string. Field types and lengths ensure unique parsing. Parsers reject
+noncanonical encodings. Each cryptographic purpose uses a distinct
+domain-separation tag encoded as a field of the corresponding tuple.
