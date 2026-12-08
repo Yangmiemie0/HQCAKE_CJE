@@ -51,8 +51,8 @@ $\mathsf{ek}_i^E,\mathsf{dk}_i^E$
   & HQC ephemeral public and private keys \\
 $N_A,N_B$
   & Session nonces \\
-$K_1,K_2,K_3$
-  & Three key contributions \\
+$m_j,z_j$
+  & Plaintext sent and receiver's key contribution on path $j$ \\
 $\mathsf{PRK}$
   & Input key to $\mathsf{HKDF.Expand}$ \\
 $\widetilde{\mathsf{SK}},\mathsf{SK}$
@@ -101,7 +101,9 @@ generating the public vector $h$ and a syndrome $s=x+hy$, where $x$ and
 $y$ are low-weight vectors sampled during key generation. The decryption
 key allows the receiver to reconstruct $y$.
 Let $\mathcal C$ denote the concatenated error-correcting code of
-dimension $k$. Its codewords have length $n_1n'_2$, and
+dimension $k$, with a shortened Reed--Solomon outer code and a
+duplicated Reed--Muller inner code~\citep[Section~3.5]{HQC2026}.
+Its codewords have length $n_1n'_2$, and
 $\Truncate(\cdot,\ell)$ discards the last $\ell=n-n_1n'_2$ bits of a ring
 vector. An HQC plaintext has $L_m=\lceil k/8\rceil$ bytes.
 
@@ -117,12 +119,10 @@ The receiver decodes $v-\Truncate(uy,\ell)$. For an honestly
 generated ciphertext this input equals
 $\mathcal C.\Encode(m)+\Truncate(xr_2-r_1y+e,\ell)$.
 Thus recovery depends on the decoder's ability to correct the
-remaining error. The HQC specification defines key generation, vector sampling,
+remaining error. We use $\delta_{\mathrm{HQC}}$ for the
+decoding-failure bound of the selected HQC parameter set.
+The HQC specification defines key generation, vector sampling,
 encoding and decoding~\citep[Sections~3.3--3.6 and~6.1]{HQC2026}.
-
-For the selected parameter set, $\delta_{\mathrm{HQC}}$ bounds
-the probability of a shared-secret mismatch under the standard HQC
-key-generation and encapsulation distributions~\citep[Sections~3.7 and~6.1--6.2]{HQC2026}.
 
 \subsection{Cryptographic Primitives and Encoding}
 \label{subsec:primitive-assumptions}
@@ -137,10 +137,10 @@ $\PRF$ and $\mathsf F$ derive long-term secrets. The signature scheme
 $\DSig$ signs and verifies the identity record.
 
 \par\smallskip\noindent\textbf{HQC and plaintext generation.}
-$H_{\mathrm{mix}}$ generates the plaintexts used in mixed encapsulation. We use $H,G,J$ and
+$H_{\mathrm{mix}}$ generates the mixed plaintexts. We use $H,G,J$ and
 the XOF as specified in HQC~\citep[Section~3.1]{HQC2026}.
-$H$ hashes the public key, $G$ derives the shared secret and encryption coins,
-and $J$ derives the rejection key.
+$H$ hashes the public key, $G$ derives the encryption seed,
+and $J$ supplies the fallback contribution.
 Algorithm~\ref{alg:kgc-identity-keygen} uses XOF initialization,
 absorption, and byte extraction to derive the HQC-PKE key-generation
 seed. XOF lengths are in bytes.

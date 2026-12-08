@@ -1,16 +1,22 @@
-% Full Section 5 candidate for review and manual application.
 % !TeX root = ../main.tex
-% Requires TikZ and the protocol macros used elsewhere in the manuscript.
 \section{Proposed Protocol}
 \label{sec:scheme}
+\begingroup
+\renewcommand{\algorithmicrequire}{\textbf{Input}}
+\renewcommand{\algorithmicensure}{\textbf{Output}}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize #1:}
 
-The protocol consists of an offline identity-provisioning phase and a
-three-message online exchange, as illustrated in
-Fig.~\ref{fig:protocol-sequence}. During provisioning, the KGC derives
-users' identity keys and issues their identity public material.
-The online exchange uses the provisioned identity keys and the
-initiator's ephemeral HQC key pair to derive a session key and perform
-key confirmation.
+Figure~\ref{fig:protocol-sequence} shows the offline identity
+provisioning and the three-message online exchange.
+In the exchange, each party derives a plaintext from its long-term
+mixing secret, fresh private randomness, and the handshake context,
+then encrypts it under the peer's identity public key. The responder
+also encrypts a fresh uniform plaintext under the initiator's
+ephemeral public key. The recipient of each ciphertext checks it by
+re-encryption and selects a contribution. The parties combine the
+three contributions with their corresponding public keys and
+ciphertexts, then derive the session and confirmation keys using
+the transcript hash.
 
 \begin{figure*}[t]
 \centering
@@ -172,42 +178,32 @@ local acceptance.}
 
 
 
-% Replace Section 5.1 only; retain the following Section 5.2.
 \subsection{System Setup and Identity Provisioning}
 \label{subsec:system-setup}
 \label{subsec:identity-key-extraction}
 
-The KGC first establishes the system parameters for identity
-provisioning. Each party uses an identity encapsulation key only after
-validating the corresponding identity public material.
+The KGC sets the system parameters and issues identity public
+material that binds each user's identity and epoch to their public key.
 
 \par\smallskip\noindent\textbf{System setup.}
-For a security parameter $\lambda$, the cryptographic configuration is
-denoted by
+For security parameter $\lambda$, the configuration is
 \[
- \mathsf{cfg}=
- (\mathsf{par}_{\mathrm{HQC}},\mathsf{aux},
-  \Encode,\mathsf{dst},\boldsymbol{\ell}).
+  \mathsf{cfg}=(\mathsf{par},\mathsf{aux},\Encode,\mathsf{dst},
+                \boldsymbol{\ell}).
 \]
-Here $\mathsf{par}_{\mathrm{HQC}}$ specifies the HQC parameter set.
-The component $\mathsf{aux}$ specifies the instantiations of the auxiliary
-primitives, whose interfaces are defined in
-Section~\ref{sec:preliminaries}.
-The remaining components specify the encoding rules, domain-separation
-tags, and length parameters, respectively.
-The identifier $\mathsf{suiteID}$ uniquely identifies this configuration
-and the protocol version.
-Algorithm~\ref{alg:kgc-setup} generates the public parameters, the master
-secret, and the KGC signing key pair.
+The tuple contains the selected parameter set, the instantiations
+of the auxiliary primitives in Section~\ref{sec:preliminaries},
+and the encoding rules, domain-separation tags, and length parameters.
+The suite identifier $\mathsf{suiteID}$ uniquely identifies the
+configuration and protocol version. The notation
+$\mathsf{SelectSuite}$ denotes the choice of a supported configuration
+and its identifier for $\lambda$.
 
 \begin{algorithm}[htbp]
 \caption{KGC.Setup}
 \label{alg:kgc-setup}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
@@ -221,7 +217,7 @@ secret, and the KGC signing key pair.
 
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
-\State Select $\mathsf{cfg}$ and $\mathsf{suiteID}$ for $\lambda$
+\State $(\mathsf{cfg},\mathsf{suiteID})\gets\mathsf{SelectSuite}(1^\lambda)$
 \State $\mathsf{msk}\xleftarrow{\$}\{0,1\}^{\lambda}$
 \State $(pk_{\mathrm{KGC}},sk_{\mathrm{KGC}})
   \gets\DSig.\KeyGen(1^\lambda)$
@@ -237,36 +233,43 @@ The KGC distributes $\mathsf{pp}$ over an authenticated channel.
 It retains $\mathsf{msk}$ and $sk_{\mathrm{KGC}}$.
 
 \par\smallskip\noindent\textbf{Identity-key generation.}
-The KGC uses the $\lambda$-bit master secret $\mathsf{msk}$ as the
-$\PRF$ key to derive the $\ell_\xi$-bit root secret $\xi_i^e$.
-The $\PRF$ input in Algorithm~\ref{alg:kgc-identity-keygen} includes
-the suite identifier, the registered identity $\mathsf{ID}_i$, its
-epoch $e$, and the public random value $\eta_i^e$.
-
-The root secret keys two domain-separated evaluations of $\mathsf{F}$.
-The configuration assigns output lengths $\ell_{\mathrm{seed}}$ and
-$\ell_s$ to the tags for the initial HQC seed and the long-term mixing
-secret, respectively. The length $\ell_\xi$ meets the key-length
-requirements of $\mathsf{F}$. The length $\ell_{\mathrm{seed}}$ is the
-initial seed length specified for HQC.
-
-To generate the identity encapsulation and decapsulation keys, the
-algorithm applies the seed conversion specified in Section~3.7 of the
-HQC specification~\citep{HQC2026} and invokes $\PKEKeyGen$.
-
-Let $L_{\mathrm{seed}}=\ell_{\mathrm{seed}}/8$ denote the seed length
-in bytes. The parameter $k$ is the code dimension of the selected HQC
-parameter set. Following the HQC specification, the appended value
-$k/8$ is represented as a single byte.
+For each identity--epoch record, the KGC derives a root secret
+$\xi_i^e$ from its master secret using $\PRF$. It uses $\xi_i^e$ as
+the key for two domain-separated evaluations of $\mathsf F$ to
+derive the identity key seed and the long-term mixing secret.
+The output lengths are $\ell_{\mathrm{seed}}$ and $\ell_s$ bits,
+respectively. The root secret $\xi_i^e$ is 256 bits long.
+The initial key seed has $L_{\mathrm{seed}}=32$ bytes
+($\ell_{\mathrm{seed}}=256$ bits).
+In Algorithm~\ref{alg:kgc-identity-keygen}, $k$ is the dimension of
+the concatenated code $\mathcal C$, and $\operatorname{byte}(k/8)$
+encodes $k/8$ as one byte.
+Write $\mathsf{SHAKEState}(b)$ for a fresh SHAKE256 state that has
+absorbed $b$. Let $I(a)=\operatorname{SHA3\text{-}512}(a\|\mathtt{0x02})$,
+with its 64-byte output split into two 32-byte seeds $a_d$ and $a_e$,
+in that order. The key-pair expansion below and the seed conversion
+in Algorithm~\ref{alg:kgc-identity-keygen} follow the HQC
+specification~\citep[Sections~3.1, 3.6, and~3.7]{HQC2026}.
+\begin{equation}
+\begin{aligned}
+ (a_d,a_e)&\gets I(a),\\
+ q_d&\gets\mathsf{SHAKEState}(a_d),\\
+ (q_d,y)&\gets\mathsf{SampleFixedWeightVect}^{\$}(q_d,\omega),\\
+ (q_d,x)&\gets\mathsf{SampleFixedWeightVect}^{\$}(q_d,\omega),\\
+ (\_,h)&\gets\mathsf{SampleVect}(\mathsf{SHAKEState}(a_e)),\\
+ s&\gets x+hy.
+\end{aligned}
+\label{eq:hqc-expand-keypair}
+\end{equation}
+It returns the public key $(a_e,s)$ and the decryption seed $a_d$.
+The private key retained by
+the protocol is the input to the seed conversion in Algorithm~\ref{alg:kgc-identity-keygen}.
 
 \begin{algorithm}[htbp]
 \caption{KGC.IdentityKeyGen}
 \label{alg:kgc-identity-keygen}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
@@ -290,34 +293,22 @@ $k/8$ is represented as a single byte.
 
 \State $\xi_i^e\gets\PRF_{\mathsf{msk}}(x)$
 
-\State $\mathsf{seed}_i^{I,e}\gets
+\State $\mathsf{dk}_i^{I,e}\gets
   \mathsf{F}_{\xi_i^e}(\mathsf{DST}_{\mathrm{HQC}})$
-
 \State $s_i^{\mathrm{mix},e}\gets
   \mathsf{F}_{\xi_i^e}(\mathsf{DST}_{\mathrm{mix\text{-}key}})$
-
-\State $\mathsf{seed}_{i,\mathrm{PKE}}^{I,e}
-  \gets 0^{\ell_{\mathrm{seed}}}$
-
+\State $\mathsf{seed}_{i,\mathrm{PKE}}^{I,e}\gets 0^{\ell_{\mathrm{seed}}}$
 \State $\mathsf{ctx}_i^{I,e}\gets\mathsf{XOF.Init}()$
-
 \State \adjustbox{max width=\linewidth}{$
   \mathsf{ctx}_i^{I,e}\gets\mathsf{XOF.Absorb}
-  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_i^{I,e}\|k/8,
-  L_{\mathrm{seed}}+1)$}
-
+  (\mathsf{ctx}_i^{I,e},\mathsf{dk}_i^{I,e}\|\operatorname{byte}(k/8),
+    L_{\mathrm{seed}}+1)$}
 \State \adjustbox{max width=\linewidth}{$
-  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_{i,\mathrm{PKE}}^{I,e})
-  \gets\mathsf{XOF.GetBytes}
-  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_{i,\mathrm{PKE}}^{I,e},
-  L_{\mathrm{seed}})$}
-
+  (\mathsf{ctx}_i^{I,e},\mathsf{seed}_{i,\mathrm{PKE}}^{I,e})\gets
+  \mathsf{XOF.GetBytes}(\mathsf{ctx}_i^{I,e},
+    \mathsf{seed}_{i,\mathrm{PKE}}^{I,e},L_{\mathrm{seed}})$}
 \State \adjustbox{max width=\linewidth}{$
-  (\mathsf{ek}_i^{I,e},\mathsf{dk}_{i,\mathrm{PKE}}^{I,e})
-  \gets\PKEKeyGen(\mathsf{seed}_{i,\mathrm{PKE}}^{I,e})$}
-
-\State $\mathsf{dk}_i^{I,e}\gets\mathsf{seed}_i^{I,e}$
-
+  (\mathsf{ek}_i^{I,e},\_)\gets\mathsf{ExpandKeyPair}(\mathsf{seed}_{i,\mathrm{PKE}}^{I,e})$}
 \State \Return $(\eta_i^e,\mathsf{ek}_i^{I,e},
   \mathsf{dk}_i^{I,e},s_i^{\mathrm{mix},e})$
 
@@ -325,17 +316,15 @@ $k/8$ is represented as a single byte.
 \endgroup
 \end{algorithm}
 
-Algorithm~\ref{alg:kgc-identity-keygen} outputs the initial seed
-$\mathsf{seed}_i^{I,e}$ as the identity decapsulation key
-$\mathsf{dk}_i^{I,e}$. The PKE decryption key is an internal result.
-
 The KGC delivers $(\mathsf{dk}_i^{I,e},s_i^{\mathrm{mix},e})$ to the user
 over an authenticated and confidential enrollment channel.
 Any reconstruction material retained by the user is part of $L_i^e$
 as defined in Section~\ref{subsec:adversary-queries}.
 
 \par\smallskip\noindent\textbf{Issuance of identity public material.}
-The identity fields to be signed are collected in
+Algorithm~\ref{alg:kgc-issue-ipm} signs the identity record
+under the KGC signing key and appends the signature to form $\IPM_i^e$.
+The record is
 \begin{equation}
 \adjustbox{max width=\dimexpr\linewidth-2.8em\relax}{$
  \mathsf{rec}_i^e=
@@ -349,18 +338,12 @@ the validity interval $[t_{i,\mathrm{start}}^e,t_{i,\mathrm{end}}^e)$.
 In encodings and record constructions, $\mathsf{rec}_i^e$ expands to
 these six fields in order, so $(\mathsf{rec}_i^e,\omega_i^e)$ denotes a
 flat seven-field record.
-The signed input in Algorithm~\ref{alg:kgc-issue-ipm} includes the
-domain-separation tag, the local $\mathsf{suiteID}$, and the identity
-fields. The KGC uses the resulting signature to form $\IPM_i^e$.
 
 \begin{algorithm}[htbp]
 \caption{KGC.IssueIPM}
 \label{alg:kgc-issue-ipm}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
@@ -394,34 +377,18 @@ Identity provisioning maintains at most one active record for each
 $(\mathsf{ID}_i,e)$, and renewal advances the epoch.
 
 \par\smallskip\noindent\textbf{Validation of identity public material.}
-Algorithm~\ref{alg:validate-ipm} validates both local and peer identity
-public material. It parses each record in its canonical encoding and
-checks the types and lengths of all seven fields before extracting
-$\mathsf{rec}_i^e$ and $\omega_i^e$. A parsing or format failure returns
-$\bot$.
-
-The algorithm checks the record against the selected identity
-$\mathsf{ID}^{\star}$, epoch $e^{\star}$, and validation time. It
-reconstructs the signed message using the local $\mathsf{suiteID}$
-and verifies the signature under the authenticated $pk_{\mathrm{KGC}}$.
-If all checks, including any enabled revocation check, pass, it returns
-$\mathsf{IM}_i^e$.
-
-Local policy determines whether revocation checking is enabled.
-When enabled, $\mathcal{R}$ supplies the applicable authenticated
-revocation information.
-The revocation check fails if this information is unavailable or
-invalid, or if the record has been revoked.
-When revocation checking is disabled, $\mathcal{R}=\bot$.
+Algorithm~\ref{alg:validate-ipm} validates an IPM and returns the
+validated identity descriptor. Local policy determines whether
+authenticated revocation information is required. If revocation
+checking is enabled, the check fails if $\mathcal R$ is unavailable
+or invalid, or if the record has been revoked. When checking is disabled,
+$\mathcal R=\bot$.
 
 \begin{algorithm}[htbp]
 \caption{ValidateIPM}
 \label{alg:validate-ipm}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
@@ -472,81 +439,190 @@ When revocation checking is disabled, $\mathcal{R}=\bot$.
 \endgroup
 \end{algorithm}
 
-% \FloatBarrier removed: pending algorithm floats are flushed at the section
-% boundary below; a hard barrier here forced a column break and left a
-% half-empty column.
-
-
-% Confirmed Section 5.2 replacement, delivered 2026-11-13.
-% Replace the existing subsection with this file's complete contents.
-% Uses only packages and macros already loaded in main.tex.
-% The unused legacy label eq:mix-message is retired: its computation is
-% specified directly in Algorithm MixEncaps below.
 \subsection{Online Authenticated Key Exchange}
 \label{subsec:online-key-exchange}
 \begingroup
 \raggedbottom
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{9pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
-Initiator $A$ and responder $B$ exchange three messages to establish a
-session key. Algorithms~\ref{alg:mixencaps}
-and~\ref{alg:derive-session-keys} specify mixed encapsulation and
-session-key derivation, while Algorithms~\ref{alg:initiator-start}--%
-\ref{alg:responder-finish} specify the local execution phases.
+The two identity-key ciphertexts carry mixed plaintexts. The
+ciphertext under $A$'s ephemeral public key carries a fresh uniform
+plaintext. Each recipient selects its contribution after checking
+the received ciphertext.
 
-\par\smallskip\noindent\textbf{Mixed encapsulation.}
+\par\smallskip\noindent\textbf{Key reconstruction and ephemeral key generation.}
+The procedure $\mathsf{Reconstruct}(\mathsf{dk})$ evaluates
+$\mathsf{SHAKE256}(\mathsf{dk}\|\operatorname{byte}(k/8),L_{\mathrm{seed}}+L_m)$.
+The first $L_{\mathrm{seed}}$ bytes are the input to
+$\mathsf{ExpandKeyPair}$ in Eq.~\eqref{eq:hqc-expand-keypair}. The
+following $L_m$ bytes are the rejection secret
+$\sigma$. The procedure returns
+the reconstructed public key, decryption seed, and $\sigma$, in that order.
+$\mathsf{EphemeralKeyGen}$ samples a fresh uniform $L_{\mathrm{seed}}$-byte
+private key $\mathsf{dk}^E$. It applies the same SHAKE256 conversion
+with output length $L_{\mathrm{seed}}$, then uses
+Eq.~\eqref{eq:hqc-expand-keypair} to obtain $\mathsf{ek}^E$ and
+returns $(\mathsf{ek}^E,\mathsf{dk}^E)$.
+
+\par\smallskip\noindent\textbf{Encryption and contribution recovery.}
 \label{subsec:mixencaps}
-Each party forms the following ordered pair from its successful outputs
-of Algorithm~\ref{alg:validate-ipm}:
-\[
-\mathcal I=\bigl(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B}\bigr).
-\]
-
-Within $\Encode$, each grouped field list is expanded into its
-constituent fields in the displayed order.
-
-Algorithm~\ref{alg:mixencaps} derives the internal message $m$ and uses
-it in the remaining HQC encapsulation steps~\citep{HQC2026}. The output
-of $H_{\mathrm{mix}}$ has length $\lceil k/8\rceil$ bytes, matching the
-HQC message length. The parameter
-$\ell_{\mathrm{salt}}$ denotes the HQC salt length in bits.
+Algorithm~\ref{alg:hqc-ciphertext-body} encrypts a plaintext $m$
+with a fresh 16-byte salt $\rho$. The sender retains $m$ as its
+local contribution. The second output of $G$ supplies the
+encryption seed $\theta$. Algorithms~\ref{alg:hqc-ciphertext-body}
+and~\ref{alg:recover-contribution} use the sampling and ring operations
+described in Section~\ref{subsec:hqc-overview}.
 
 \begin{algorithm}[!htbp]
-\caption{MixEncaps}
-\label{alg:mixencaps}
+\caption{EncryptContribution}
+\label{alg:hqc-ciphertext-body}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
-\setlength{\itemsep}{1pt}
-\Require $\mathsf{pp},\mathsf{ek}_j^{I,e_j},
- s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},\mathsf{ctx},d$
-\Ensure $(K,\mathsf{ct})$
-\end{algorithmic}
-\vspace{1pt}
-{\color{black}\hrule height 0.3pt}
-\vspace{1pt}
-\begin{algorithmic}[1]
-\setlength{\itemsep}{1pt}
-\State $x\gets\Encode(d,s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},\mathsf{ctx})$
-\State $m\gets H_{\mathrm{mix}}(x)$
-\State $\mathsf{salt}\xleftarrow{\$}\{0,1\}^{\ell_{\mathrm{salt}}}$
-\State $(K,\theta)\gets G(H(\mathsf{ek}_j^{I,e_j})\concat m\concat\mathsf{salt})$
-\State $\mathsf{c}_{\mathrm{PKE}}\gets\PKEEnc(\mathsf{ek}_j^{I,e_j},m,\theta)$
-\State $\mathsf{ct}\gets(\mathsf{c}_{\mathrm{PKE}},\mathsf{salt})$
-\State \Return $(K,\mathsf{ct})$
+\Require Encryption key $\mathsf{ek}$, plaintext $m$
+\Ensure Ciphertext byte string $C$
+\State $\rho\xleftarrow{\$}\mathbb B^{16}$
+\State $(a_e,s)\gets\mathsf{ParsePublicKey}(\mathsf{ek})$
+\State $(\_,h)\gets\mathsf{SampleVect}(\mathsf{SHAKEState}(a_e))$
+\State $(\_,\theta)\gets G(H(\mathsf{ek})\concat m\concat\rho)$
+\State $q\gets\mathsf{SHAKEState}(\theta)$
+\State $(q,r_2)\gets\mathsf{SampleFixedWeightVect}(q,\omega_r)$
+\State $(q,e)\gets\mathsf{SampleFixedWeightVect}(q,\omega_e)$
+\State $(q,r_1)\gets\mathsf{SampleFixedWeightVect}(q,\omega_r)$
+\State $u\gets r_1+hr_2$
+\State $v\gets\mathcal C.\Encode(m)+\Truncate(sr_2+e,\ell)$
+\State \Return $\Encode(u,v,\rho)$
 \end{algorithmic}
 \endgroup
 \end{algorithm}
 
-The recipient processes the ciphertext using standard HQC decapsulation
-with the corresponding identity decapsulation key.
+Here $\mathbb B$ is the byte alphabet. Given $\rho$,
+$\mathsf{EncryptWithSalt}(\mathsf{ek},m,\rho)$ executes
+Steps 2--11 of Algorithm~\ref{alg:hqc-ciphertext-body}.
+For a well-formed ciphertext, the decoder returns a fixed-length
+candidate $m'$. The recipient reruns encryption with $m'$ and
+the received salt. It computes the fallback for every well-formed
+ciphertext. It then compares the full ciphertext byte strings and
+selects one of the two equal-length contributions in constant time.
+$\mathsf{CTEqual}$ returns 1 for equal inputs.
+$\mathsf{CTSelect}(b,a_1,a_0)$ selects $a_b$.
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[H]
+\caption{RecoverContribution}
+\label{alg:recover-contribution}
+\begingroup
+\small
+\begin{algorithmic}[1]
+\Require Private key $\mathsf{dk}$, well-formed ciphertext $C$
+\Ensure Local secret contribution $z$
+\State $(\mathsf{ek},a_d,\sigma)\gets\mathsf{Reconstruct}(\mathsf{dk})$
+\State $(u,v,\rho)\gets\mathsf{ParseCiphertext}(C)$
+\State $q\gets\mathsf{SHAKEState}(a_d)$
+\State $(\_,y)\gets\mathsf{SampleFixedWeightVect}^{\$}(q,\omega)$
+\State $m'\gets\mathcal C.\Decode(v-\Truncate(uy,\ell))$
+\State $C'\gets\mathsf{EncryptWithSalt}(\mathsf{ek},m',\rho)$
+\State $z_{\mathrm{rej}}\gets\operatorname{FirstBytes}_{L_m}
+    (J(H(\mathsf{ek})\concat\sigma\concat C))$
+\State $b\gets\mathsf{CTEqual}(C',C)$
+\State \Return $\mathsf{CTSelect}(b,m',z_{\mathrm{rej}})$
+\end{algorithmic}
+\endgroup
+\end{algorithm}
+
+\par\smallskip\noindent\textbf{Mixed plaintexts.}
+Each endpoint forms the ordered pair
+$\mathcal I=(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})$
+from the two successful outputs of
+Algorithm~\ref{alg:validate-ipm}. We define
+$\mathsf{MixEncrypt}$ in Algorithm~\ref{alg:mixencaps} for
+the two contributions encrypted under identity public keys.
+It derives an $L_m$-byte plaintext from the sender's long-term
+mixing secret, fresh private randomness, and the context for
+that direction. Write $\mu_i=(s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}})$
+for the sender's mixing inputs. The call takes its suite parameters
+from $\mathsf{pp}$.
+
+\begin{algorithm}[H]
+\caption{MixEncrypt}
+\label{alg:mixencaps}
+\small
+\begin{algorithmic}[1]
+\Require $\mathsf{pp},\mathsf{ek}_j^{I,e_j},\mu_i,\mathsf{ctx},d$
+\Ensure $(m,\mathsf{ct})$
+\State $(s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}})\gets\mu_i$
+\State $m\gets H_{\mathrm{mix}}(\Encode(d,s_i^{\mathrm{mix},e_i},
+                  r_i^{\mathrm{mix}},\mathsf{ctx}))$
+\State $\mathsf{ct}\gets\mathsf{EncryptContribution}(\mathsf{ek}_j^{I,e_j},m)$
+\State \Return $(m,\mathsf{ct})$
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{samepage}
+\par\smallskip\noindent\textbf{Session-key derivation.}
+\label{subsec:key-derivation}
+For contribution $j$, Table~\ref{tab:kem-contributions} defines
+$\mathcal S_j$ as the pair of the encryption public key and its ciphertext.\par
+\end{samepage}
+
+\begin{table}[!htbp]
+\centering
+\caption{Public source fields for each key contribution.}
+\label{tab:kem-contributions}
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\columnwidth}{@{}c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+$j$ & Direction & Source $\mathcal S_j$\\
+\midrule
+$1$ & $A\!\rightarrow\!B$& $(\mathsf{ek}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$\\
+$2$ & $B\!\rightarrow\!A$& $(\mathsf{ek}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$\\
+$3$ & $B\!\rightarrow\!A$& $(\mathsf{ek}_A^E,\mathsf{ct}_{BA}^{E})$\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}
+
+
+
+For party $i$, the transcript component
+$\mathcal V_i=(\mathsf{role}_i,\mathsf{IM}_i^{e_i},N_i)$ records its
+role, validated identity descriptor, and session nonce, with
+$\mathsf{role}_A=\mathsf{initiator}$ and
+$\mathsf{role}_B=\mathsf{responder}$.
+Each party constructs its local record $\mathcal P_i$ using the
+following field order:
+\[
+\mathcal P=(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,
+ \mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E}).
+\]
+
+The local inputs $(w_1,w_2,w_3)$ are $(m_1,z_2,z_3)$ at $A$ and
+$(z_1,m_2,m_3)$ at $B$, where $m_j$ is the sender's plaintext and
+$z_j$ is the contribution selected by the recipient. The combiner
+processes the three contributions and their public source descriptors
+in index order to obtain $\mathsf{PRK}$.
+Algorithm~\ref{alg:derive-session-keys} uses $\mathsf{PRK}$ to expand
+the tentative session and confirmation keys. Each expansion binds
+the output to the transcript hash, an output-specific tag, and its
+configured bit length. The lengths $\ell_{\mathsf{SK}}$ and
+$\ell_{\mathrm{MAC}}$ are multiples of eight, with
+$L_{\mathsf{SK}}=\ell_{\mathsf{SK}}/8$ and
+$L_{\mathrm{MAC}}=\ell_{\mathrm{MAC}}/8$.
+The combiner output and expansion lengths satisfy the interface
+requirements in Section~\ref{subsec:primitive-assumptions}.
+
+\begin{algorithm}[H]
 \caption{DeriveSessionKeys}
 \label{alg:derive-session-keys}
 \begingroup
@@ -554,12 +630,9 @@ with the corresponding identity decapsulation key.
 \thinmuskip=2mu
 \medmuskip=2mu
 \thickmuskip=3mu
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
-\Require $\mathsf{pp},K_1,K_2,K_3,\mathcal P$
+\Require $\mathsf{pp},w_1,w_2,w_3,\mathcal P$
 \Ensure $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})$
 \end{algorithmic}
 \vspace{1pt}
@@ -572,7 +645,7 @@ with the corresponding identity decapsulation key.
  $j\in\{1,2,3\}$
 \State $T_0\gets\Encode(\mathsf{DST}_{\mathrm{AKE}},\mathsf{suiteID},\mathcal P)$
 \State $\mathsf{th}\gets H_{\mathrm{tr}}(T_0)$
-\State $\mathsf{PRK}\gets H_{\mathrm{comb}}(\Encode(\mathsf{DST}_{\mathrm{combine}},\mathsf{suiteID},(j,K_j,c_j)_{j=1}^{3}))$\phantomsection\label{algline:combiner}
+\State $\mathsf{PRK}\gets H_{\mathrm{comb}}(\Encode(\mathsf{DST}_{\mathrm{combine}},\mathsf{suiteID},(j,w_j,c_j)_{j=1}^{3}))$\phantomsection\label{algline:combiner}
 \State $\mathsf{info}_{\mathsf{SK}}\gets\Encode(\mathsf{DST}_{\mathsf{SK}},\mathsf{th},\ell_{\mathsf{SK}})$
 \State $\widetilde{\mathsf{SK}}\gets\mathsf{HKDF.Expand}(\mathsf{PRK},\mathsf{info}_{\mathsf{SK}},L_{\mathsf{SK}})$
 \For{$i\in\{A,B\}$}
@@ -584,22 +657,25 @@ with the corresponding identity decapsulation key.
 \endgroup
 \end{algorithm}
 
-\begin{figure}[!t]
-\centering
-\begin{minipage}{\columnwidth}
-\setcaptiontype{algorithm}
+\par\smallskip\noindent\textbf{Online execution.}
+Message parsing checks the canonical encoding and the configured
+field types and lengths. A prime marks a value parsed from the
+message when it is compared with the corresponding local value.
+Dot notation selects a field from a parsed record.
+In $M_1$, the initiator's IPM supplies the claimed identity and epoch
+that the responder subsequently validates. The responder supplies
+its own IPM locally. The configuration fixes $\ell_N$ and $\ell_r$.
+
 \begin{algorithm}[H]
 \caption{InitiatorStart}
 \label{alg:initiator-start}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
 \Require $\mathsf{pp},(\mathsf{ID}_A,e_A),(\mathsf{ID}_B,e_B),
- \IPM_A^{e_A},\IPM_B^{e_B},s_A^{\mathrm{mix},e_A},t_A,\mathcal R_A$
+ \IPM_A^{e_A},\IPM_B^{e_B},$
+\Statex \hspace{\algorithmicindent}$s_A^{\mathrm{mix},e_A},t_A,\mathcal R_A$
 \Ensure $(M_1,\mathsf{st}_A)$, or $\bot$
 \end{algorithmic}
 \vspace{1pt}
@@ -613,13 +689,16 @@ with the corresponding identity decapsulation key.
 \EndFor
 \State \textbf{if} $\bot\in\{\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B}\}$ \textbf{then abort}
 \State $\mathcal I\gets(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})$
-\State Read $\mathsf{ek}_B^{I,e_B}$ from $\mathsf{IM}_B^{e_B}$
-\State $(\mathsf{ek}_A^E,\mathsf{dk}_A^E)\gets\HQCKeyGen()$
+\State $\mathsf{ek}_B^{I,e_B}\gets\mathsf{IM}_B^{e_B}.\mathsf{ek}$
+\State $(\mathsf{ek}_A^E,\mathsf{dk}_A^E)\gets\mathsf{EphemeralKeyGen}()$
 \State $N_A\xleftarrow{\$}\{0,1\}^{\ell_N}$,
  $r_A^{\mathrm{mix}}\xleftarrow{\$}\{0,1\}^{\ell_r}$
 \State $\mathsf{ctx}_1\gets\Encode(\mathsf{suiteID},\mathsf{role}_A,\mathcal I,N_A,\mathsf{ek}_A^E)$
-\State $(K_1,\mathsf{ct}_{AB}^{I})\gets\mathsf{MixEncaps}(\mathcal X_1)$
-\State $\mathsf{st}_A\gets(\mathcal I,N_A,\mathsf{ek}_A^E,\mathsf{dk}_A^E,\mathsf{ct}_{AB}^{I},K_1,r_A^{\mathrm{mix}})$
+\State $\mu_A\gets(s_A^{\mathrm{mix},e_A},r_A^{\mathrm{mix}})$
+\State $(m_1,\mathsf{ct}_{AB}^{I})\gets
+ \mathsf{MixEncrypt}(\mathsf{pp},\mathsf{ek}_B^{I,e_B},
+ \mu_A,\mathsf{ctx}_1,\mathsf{DST}_{\mathrm{mix}1})$
+\State $\mathsf{st}_A\gets(\mathcal I,N_A,\mathsf{ek}_A^E,\mathsf{dk}_A^E,\mathsf{ct}_{AB}^{I},m_1,r_A^{\mathrm{mix}})$
 \State $M_1\gets(\mathsf{suiteID},\IPM_A^{e_A},\mathsf{ID}_B,e_B,N_A,\mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I})$\label{algline:message-one}
 \State Send $M_1$ to $B$
 \State \textbf{if} local transmission fails \textbf{then abort}
@@ -627,22 +706,16 @@ with the corresponding identity decapsulation key.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
-\end{minipage}
-\par\smallskip
-\begin{minipage}{\columnwidth}
-\setcaptiontype{algorithm}
+
 \begin{algorithm}[H]
 \caption{ResponderReply}
 \label{alg:responder-reply}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
-\Require $\mathsf{pp},(\mathsf{ID}_B,e_B),\IPM_B^{e_B},$
-\Statex \hspace{\algorithmicindent}$\mathsf{dk}_B^{I,e_B},s_B^{\mathrm{mix},e_B},M_1,t_B,\mathcal R_B$
+\Require $\mathsf{pp},(\mathsf{ID}_B,e_B),\IPM_B^{e_B},
+ \mathsf{dk}_B^{I,e_B},s_B^{\mathrm{mix},e_B},M_1,t_B,\mathcal R_B$
 \Ensure $(M_2,\mathsf{st}_B)$, or $\bot$
 \end{algorithmic}
 \vspace{1pt}
@@ -652,7 +725,7 @@ with the corresponding identity decapsulation key.
 \setlength{\itemsep}{1pt}
 \State Parse $M_1$
 \State \textbf{if} parsing fails \textbf{then abort}
-\State Read the claimed $(\mathsf{ID}_A,e_A)$ from the IPM in $M_1$
+\State $(\mathsf{ID}_A,e_A)\gets(M_1.\mathsf{IPM}.\mathsf{ID},M_1.\mathsf{IPM}.e)$
 \State \textbf{if} $(\mathsf{suiteID}',\mathsf{ID}_B',e_B')
  \ne(\mathsf{suiteID},\mathsf{ID}_B,e_B)$ \textbf{then abort}
 \For{$i\in\{A,B\}$}
@@ -661,19 +734,26 @@ with the corresponding identity decapsulation key.
 \EndFor
 \State \textbf{if} $\bot\in\{\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B}\}$ \textbf{then abort}
 \State $\mathcal I\gets(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})$
-\State Read $\mathsf{ek}_A^{I,e_A}$ from $\mathsf{IM}_A^{e_A}$
-\State $\widehat K_1\gets\HQCDecaps(\mathsf{dk}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$
+\State $\mathsf{ek}_A^{I,e_A}\gets\mathsf{IM}_A^{e_A}.\mathsf{ek}$
 \State $N_B\xleftarrow{\$}\{0,1\}^{\ell_N}$,
  $r_B^{\mathrm{mix}}\xleftarrow{\$}\{0,1\}^{\ell_r}$
 \State $\mathsf{ctx}_2\gets\Encode(\mathsf{suiteID},\mathsf{role}_B,\mathcal I,N_A,N_B,\mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I})$
-\State $(K_2,\mathsf{ct}_{BA}^{I})\gets\mathsf{MixEncaps}(\mathcal X_2)$
-\State $(K_3,\mathsf{ct}_{BA}^{E})\gets\HQCEncaps(\mathsf{ek}_A^E)$
-\State Construct $\mathcal P$
-\State $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})
- \gets\mathsf{DeriveSessionKeys}(\mathcal Y_B)$
+\State Sample $m_3$ uniformly from $\{0,1\}^{8L_m}$
+\State $\mu_B\gets(s_B^{\mathrm{mix},e_B},r_B^{\mathrm{mix}})$
+\State \textbf{parallel}
+\State \hspace{\algorithmicindent}$z_1\gets\mathsf{RecoverContribution}(\mathsf{dk}_B^{I,e_B},
+  \mathsf{ct}_{AB}^{I})$
+\State \hspace{\algorithmicindent}$(m_2,\mathsf{ct}_{BA}^{I})\gets\mathsf{MixEncrypt}($
+\Statex \hspace{\dimexpr\algorithmicindent*2\relax}$\mathsf{pp},\mathsf{ek}_A^{I,e_A},
+ \mu_B,\mathsf{ctx}_2,\mathsf{DST}_{\mathrm{mix}2})$
+\State \hspace{\algorithmicindent}$\mathsf{ct}_{BA}^{E}\gets\mathsf{EncryptContribution}(\mathsf{ek}_A^E,m_3)$
+\State \textbf{end parallel}
+\State $\mathcal P_B\gets(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E})$
+\State $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})$
+\Statex \hspace{\algorithmicindent}$\gets\mathsf{DeriveSessionKeys}(\mathsf{pp},z_1,m_2,m_3,\mathcal P_B)$
 \State $\tau_B\gets\MAC_{K_{\mathrm{cfm},B}}
  (\Encode(\mathsf{DST}_B,\mathsf{th}))$
-\State $\mathsf{st}_B\gets(\mathcal P,\widehat K_1,K_2,K_3,\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th},\tau_B,r_B^{\mathrm{mix}})$
+\State $\mathsf{st}_B\gets(\mathcal P_B,z_1,m_2,m_3,\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th},\tau_B,r_B^{\mathrm{mix}})$
 \State $M_2\gets(\mathsf{ID}_B,e_B,N_B,\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E},\tau_B)$\label{algline:message-two}
 \State Send $M_2$ to $A$
 \State \textbf{if} local transmission fails \textbf{then abort}
@@ -681,121 +761,29 @@ with the corresponding identity decapsulation key.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
-\end{minipage}
-\end{figure}
-
-\par\smallskip\noindent\textbf{Session-key derivation.}
-\label{subsec:key-derivation}
-Table~\ref{tab:kem-contributions} gives the public source information
-for each key contribution.
-
-\begin{table}[!htbp]
-\centering
-\caption{Key contributions and public source information.}
-\label{tab:kem-contributions}
-\begingroup
-\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\columnwidth}{@{}c c >{\raggedright\arraybackslash}X l@{}}
-\toprule
-$j$ & Direction & Generation & Source $\mathcal S_j$\\
-\midrule
-$1$ & $A\!\rightarrow\!B$ & Mixed encapsulation
- & $(\mathsf{ek}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$\\
-$2$ & $B\!\rightarrow\!A$ & Mixed encapsulation
- & $(\mathsf{ek}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$\\
-$3$ & $B\!\rightarrow\!A$ & Standard HQC encapsulation
- & $(\mathsf{ek}_A^E,\mathsf{ct}_{BA}^{E})$\\
-\bottomrule
-\end{tabularx}
-\endgroup
-\end{table}
 
 
+Each \textbf{parallel} block waits
+for all its results before the next statement. Its operations may
+also run sequentially.
 
-For each party, the role, identity descriptor, and nonce form a
-transcript component:
-\[
-\mathcal V_i=(\mathsf{role}_i,\mathsf{IM}_i^{e_i},N_i),
-\qquad i\in\{A,B\},
-\]
-where $\mathsf{role}_A=\mathsf{initiator}$ and
-$\mathsf{role}_B=\mathsf{responder}$.
+\phantomsection
+\label{subsec:failure-erasure}
+The session aborts on a parsing, identity validation, confirmation,
+or local transmission failure. If a well-formed ciphertext fails the
+re-encryption comparison, the receiver uses the fallback contribution
+and continues the local phase. At termination the endpoint erases
+session secrets and their copies, including the ephemeral reconstruction
+seed and its expanded material, fresh mixing inputs, secret plaintexts,
+encryption randomness, selected contributions, intermediate keys and
+confirmation keys. On acceptance it retains the session key.
 
-Each party constructs the public session record from its fixed identity
-descriptors and the exchanged fields:
-\[
-\mathcal P=(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,
- \mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E}).
-\]
 
-Algorithm~\ref{alg:derive-session-keys} encodes the public source
-information into source descriptors $c_j$ and computes the transcript
-hash $\mathsf{th}$. It combines the contributions and their source
-descriptors in contribution-index order to obtain $\mathsf{PRK}$.
-Using $\mathsf{PRK}$ as its input key, $\mathsf{HKDF.Expand}$~\citep{RFC5869}
-derives the tentative session key and two confirmation keys. Each
-expansion encodes $\mathsf{th}$, an output-specific domain-separation
-tag, and the configured key length in its $\mathsf{info}$ input.
-The corresponding byte lengths are
-\[
-L_{\mathsf{SK}}=\ell_{\mathsf{SK}}/8,
-\qquad L_{\mathrm{MAC}}=\ell_{\mathrm{MAC}}/8,
-\]
-where $\ell_{\mathsf{SK}}$ and $\ell_{\mathrm{MAC}}$ are multiples of
-eight. The configuration must ensure that the combiner output length
-and expansion lengths satisfy the interface requirements in
-Section~\ref{subsec:primitive-assumptions}.
-
-\par\smallskip\noindent\textbf{Online execution.}
-Algorithms~\ref{alg:initiator-start} and~\ref{alg:responder-reply} use
-Algorithm~\ref{alg:validate-ipm} to validate identity public material
-against the identities, epochs, and cryptographic suite fixed for
-the session.
-The two calls to $\mathsf{MixEncaps}$ use the following ordered input
-lists:
-\[
-\mathcal X_\nu=(\mathsf{pp},\mathsf{ek}_j^{I,e_j},
- s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},
- \mathsf{ctx}_\nu,\mathsf{DST}_{\mathrm{mix}\nu}),
-\]
-where $(\nu,i,j)\in\{(1,A,B),(2,B,A)\}$.
-\par
-% The former samepage group is released so that the column can break before
-% this paragraph instead of overrunning the bottom of the text block.
-The key-derivation calls use
-\[
-\begin{aligned}
-\mathcal Y_A&=(\mathsf{pp},K_1,\widehat K_2,\widehat K_3,\mathcal P),\\
-\mathcal Y_B&=(\mathsf{pp},\widehat K_1,K_2,K_3,\mathcal P).
-\end{aligned}
-\]
-Here, $\widehat K_j$ denotes the local decapsulation output
-corresponding to contribution $K_j$.
-A call written with $\mathcal X_\nu$ or $\mathcal Y_i$ passes the entries
-of that list as separate arguments in the displayed order.
-
-Message parsing checks the canonical encoding and the field types and
-lengths specified by the configuration. Received copies of
-$\mathsf{suiteID}$, $\mathsf{ID}_B$, and $e_B$ are distinguished by
-primes. Algorithm~\ref{alg:responder-reply} obtains $\IPM_A^{e_A}$
-from $M_1$ and uses its claimed initiator identity and epoch as
-$(\mathsf{ID}_A,e_A)$. The responder supplies $\IPM_B^{e_B}$ locally.
-The configuration fixes the lengths $\ell_N$ and $\ell_r$.
-
-\begin{figure}[!t]
-\centering
-\begin{minipage}{\columnwidth}
-\setcaptiontype{algorithm}
 \begin{algorithm}[H]
 \caption{InitiatorFinish}
 \label{alg:initiator-finish}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
 \Require $\mathsf{pp},\mathsf{dk}_A^{I,e_A},\mathsf{st}_A,M_2$
@@ -807,17 +795,21 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
 \State $(\mathcal I,N_A,\mathsf{ek}_A^E,\mathsf{dk}_A^E,
- \mathsf{ct}_{AB}^{I},K_1,r_A^{\mathrm{mix}})\gets\mathsf{st}_A$
+ \mathsf{ct}_{AB}^{I},m_1,r_A^{\mathrm{mix}})\gets\mathsf{st}_A$
 \State $(\mathsf{IM}_A^{e_A},\mathsf{IM}_B^{e_B})\gets\mathcal I$
-\State Read $(\mathsf{ID}_B,e_B)$ from $\mathsf{IM}_B^{e_B}$
+\State $(\mathsf{ID}_B,e_B)\gets(\mathsf{IM}_B^{e_B}.\mathsf{ID},\mathsf{IM}_B^{e_B}.e)$
 \State Parse $M_2$
 \State \textbf{if} parsing fails \textbf{then abort}
 \State \textbf{if} $(\mathsf{ID}_B',e_B')\ne(\mathsf{ID}_B,e_B)$ \textbf{then abort}
-\State $\widehat K_2\gets\HQCDecaps(\mathsf{dk}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$
-\State $\widehat K_3\gets\HQCDecaps(\mathsf{dk}_A^{E},\mathsf{ct}_{BA}^{E})$
-\State Construct $\mathcal P$
-\State $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})
- \gets\mathsf{DeriveSessionKeys}(\mathcal Y_A)$
+\State \textbf{parallel}
+\State \hspace{\algorithmicindent}$z_2\gets\mathsf{RecoverContribution}
+ (\mathsf{dk}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$
+\State \hspace{\algorithmicindent}$z_3\gets\mathsf{RecoverContribution}
+ (\mathsf{dk}_A^{E},\mathsf{ct}_{BA}^{E})$
+\State \textbf{end parallel}
+\State $\mathcal P_A\gets(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,\mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E})$
+\State $(\widetilde{\mathsf{SK}},K_{\mathrm{cfm},A},K_{\mathrm{cfm},B},\mathsf{th})$
+\Statex \hspace{\algorithmicindent}$\gets\mathsf{DeriveSessionKeys}(\mathsf{pp},m_1,z_2,z_3,\mathcal P_A)$
 \State $\tau_B^*\gets\MAC_{K_{\mathrm{cfm},B}}
  (\Encode(\mathsf{DST}_B,\mathsf{th}))$
 \State \textbf{if} $\tau_B\ne\tau_B^*$ \textbf{then abort}
@@ -832,18 +824,11 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
-\end{minipage}
-\par\smallskip
-\begin{minipage}{\columnwidth}
-\setcaptiontype{algorithm}
 \begin{algorithm}[H]
 \caption{ResponderFinish}
 \label{alg:responder-finish}
 \begingroup
 \small
-\renewcommand{\algorithmicrequire}{\textbf{Input}}
-\renewcommand{\algorithmicensure}{\textbf{Output}}
-\algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
 \Require $\mathsf{pp},\mathsf{st}_B,M_3$
@@ -867,24 +852,11 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
-\end{minipage}
-\end{figure}
 
-% \FloatBarrier removed: the two algorithm panels must be allowed to float on
-% while the following text fills the column, otherwise the column breaks early
-% and leaves a large blank.
 
-\phantomsection
-\label{subsec:failure-erasure}
-The session aborts if a check fails or a local transmission fails.
-Each abort erases the session secrets and their copies, terminates
-the session, and returns $\bot$.
 
-Session secrets include ephemeral decapsulation keys and their
-reconstruction material, fresh mixing randomness, encapsulation
-randomness, key contributions, derivation intermediates, confirmation
-and tentative session keys. The erasure rules cover only session
-secrets and their retained internal copies.
+
 
 \par
+\endgroup
 \endgroup

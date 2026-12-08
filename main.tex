@@ -37,11 +37,19 @@
 \journalname{Chinese Journal of Electronics}
 \journaltype{Research Article}
 \title[Identity-Based AKE over HQC]{Identity-Based Authenticated Key Exchange over HQC}
-\author{Yang Ni\affilnums{1}, Li Zichen\affilnums{1}}
-\corrauth{Zichen Li}
-\email{lizc2020@163.com}
-\affiliation{\affilnum{1}School of Cyberspace Security, Beijing Institute of Graphic Communication, Beijing, China}
-\authorcopy{Ni \emph{et al.}}
+% CJE anonymous review manuscript.
+\author{}
+\hypersetup{pdfauthor={},pdfusetitle}
+\makeatletter
+\patchcmd{\@maketitle}{\@corrauth; \@email.\par}{}{}%
+  {\PackageError{cje-review}{Could not suppress the correspondence row}{}}
+\patchcmd{\@maketitle}{\@receivetime; \@accepttime; \@publishtime.}{}{}%
+  {\PackageError{cje-review}{Could not suppress the publication-date row}{}}
+\patchcmd{\@maketitle}{\vspace{3.2em}}{\vspace{1.2em}}{}%
+  {\PackageError{cje-review}{Could not compact the title spacing}{}}
+\patchcmd{\@maketitle}{\vspace{1.6em}}{}{}%
+  {\PackageError{cje-review}{Could not compact the author spacing}{}}
+\makeatother
 \input{sections/00_frontmatter_cje}
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\R}{\mathcal{R}}
