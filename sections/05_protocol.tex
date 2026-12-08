@@ -472,7 +472,9 @@ When revocation checking is disabled, $\mathcal{R}=\bot$.
 \endgroup
 \end{algorithm}
 
-\FloatBarrier
+% \FloatBarrier removed: pending algorithm floats are flushed at the section
+% boundary below; a hard barrier here forced a column break and left a
+% half-empty column.
 
 
 % Confirmed Section 5.2 replacement, delivered 2026-11-13.
@@ -544,68 +546,6 @@ $\ell_{\mathrm{salt}}$ denotes the HQC salt length in bits.
 The recipient processes the ciphertext using standard HQC decapsulation
 with the corresponding identity decapsulation key.
 
-\par\smallskip\noindent\textbf{Session-key derivation.}
-\label{subsec:key-derivation}
-Table~\ref{tab:kem-contributions} gives the public source information
-for each key contribution.
-
-\begin{table}[htbp]
-\centering
-\caption{Key contributions and public source information.}
-\label{tab:kem-contributions}
-\begingroup
-\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\columnwidth}{@{}c c >{\raggedright\arraybackslash}X l@{}}
-\toprule
-$j$ & Direction & Generation & Source $\mathcal S_j$\\
-\midrule
-$1$ & $A\!\rightarrow\!B$ & Mixed encapsulation
- & $(\mathsf{ek}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$\\
-$2$ & $B\!\rightarrow\!A$ & Mixed encapsulation
- & $(\mathsf{ek}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$\\
-$3$ & $B\!\rightarrow\!A$ & Standard HQC encapsulation
- & $(\mathsf{ek}_A^E,\mathsf{ct}_{BA}^{E})$\\
-\bottomrule
-\end{tabularx}
-\endgroup
-\end{table}
-
-For each party, the role, identity descriptor, and nonce form a
-transcript component:
-\[
-\mathcal V_i=(\mathsf{role}_i,\mathsf{IM}_i^{e_i},N_i),
-\qquad i\in\{A,B\},
-\]
-where $\mathsf{role}_A=\mathsf{initiator}$ and
-$\mathsf{role}_B=\mathsf{responder}$.
-
-Each party constructs the public session record from its fixed identity
-descriptors and the exchanged fields:
-\[
-\mathcal P=(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,
- \mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E}).
-\]
-
-Algorithm~\ref{alg:derive-session-keys} encodes the public source
-information into source descriptors $c_j$ and computes the transcript
-hash $\mathsf{th}$. It combines the contributions and their source
-descriptors in contribution-index order to obtain $\mathsf{PRK}$.
-Using $\mathsf{PRK}$ as its input key, $\mathsf{HKDF.Expand}$~\citep{RFC5869}
-derives the tentative session key and two confirmation keys. Each
-expansion encodes $\mathsf{th}$, an output-specific domain-separation
-tag, and the configured key length in its $\mathsf{info}$ input.
-The corresponding byte lengths are
-\[
-L_{\mathsf{SK}}=\ell_{\mathsf{SK}}/8,
-\qquad L_{\mathrm{MAC}}=\ell_{\mathrm{MAC}}/8,
-\]
-where $\ell_{\mathsf{SK}}$ and $\ell_{\mathrm{MAC}}$ are multiples of
-eight. The configuration must ensure that the combiner output length
-and expansion lengths satisfy the interface requirements in
-Section~\ref{subsec:primitive-assumptions}.
-
 \begin{algorithm}[!htbp]
 \caption{DeriveSessionKeys}
 \label{alg:derive-session-keys}
@@ -644,41 +584,11 @@ Section~\ref{subsec:primitive-assumptions}.
 \endgroup
 \end{algorithm}
 
-\par\smallskip\noindent\textbf{Online execution.}
-Algorithms~\ref{alg:initiator-start} and~\ref{alg:responder-reply} use
-Algorithm~\ref{alg:validate-ipm} to validate identity public material
-against the identities, epochs, and cryptographic suite fixed for
-the session.
-The two calls to $\mathsf{MixEncaps}$ use the following ordered input
-lists:
-\[
-\mathcal X_\nu=(\mathsf{pp},\mathsf{ek}_j^{I,e_j},
- s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},
- \mathsf{ctx}_\nu,\mathsf{DST}_{\mathrm{mix}\nu}),
-\]
-where $(\nu,i,j)\in\{(1,A,B),(2,B,A)\}$.
-The key-derivation calls use
-\[
-\begin{aligned}
-\mathcal Y_A&=(\mathsf{pp},K_1,\widehat K_2,\widehat K_3,\mathcal P),\\
-\mathcal Y_B&=(\mathsf{pp},\widehat K_1,K_2,K_3,\mathcal P).
-\end{aligned}
-\]
-Here, $\widehat K_j$ denotes the local decapsulation output
-corresponding to contribution $K_j$.
-A call written with $\mathcal X_\nu$ or $\mathcal Y_i$ passes the entries
-of that list as separate arguments in the displayed order.
-
-Message parsing checks the canonical encoding and the field types and
-lengths specified by the configuration. Received copies of
-$\mathsf{suiteID}$, $\mathsf{ID}_B$, and $e_B$ are distinguished by
-primes. Algorithm~\ref{alg:responder-reply} obtains $\IPM_A^{e_A}$
-from $M_1$ and uses its claimed initiator identity and epoch as
-$(\mathsf{ID}_A,e_A)$. The responder supplies $\IPM_B^{e_B}$ locally.
-The configuration fixes the lengths $\ell_N$ and $\ell_r$.
-
-\setlength{\floatsep}{15pt plus 2pt minus 2pt}
-\begin{algorithm}[!t]
+\begin{figure}[!t]
+\centering
+\begin{minipage}{\columnwidth}
+\setcaptiontype{algorithm}
+\begin{algorithm}[H]
 \caption{InitiatorStart}
 \label{alg:initiator-start}
 \begingroup
@@ -717,8 +627,11 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
-
-\begin{algorithm}[!t]
+\end{minipage}
+\par\smallskip
+\begin{minipage}{\columnwidth}
+\setcaptiontype{algorithm}
+\begin{algorithm}[H]
 \caption{ResponderReply}
 \label{alg:responder-reply}
 \begingroup
@@ -728,7 +641,7 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \algrenewcommand{\alglinenumber}[1]{\scriptsize #1}
 \begin{algorithmic}[1]
 \setlength{\itemsep}{1pt}
-\Require $\mathsf{pp},(\mathsf{ID}_A,e_A),(\mathsf{ID}_B,e_B),\IPM_B^{e_B}$
+\Require $\mathsf{pp},(\mathsf{ID}_B,e_B),\IPM_B^{e_B},$
 \Statex \hspace{\algorithmicindent}$\mathsf{dk}_B^{I,e_B},s_B^{\mathrm{mix},e_B},M_1,t_B,\mathcal R_B$
 \Ensure $(M_2,\mathsf{st}_B)$, or $\bot$
 \end{algorithmic}
@@ -739,6 +652,7 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \setlength{\itemsep}{1pt}
 \State Parse $M_1$
 \State \textbf{if} parsing fails \textbf{then abort}
+\State Read the claimed $(\mathsf{ID}_A,e_A)$ from the IPM in $M_1$
 \State \textbf{if} $(\mathsf{suiteID}',\mathsf{ID}_B',e_B')
  \ne(\mathsf{suiteID},\mathsf{ID}_B,e_B)$ \textbf{then abort}
 \For{$i\in\{A,B\}$}
@@ -767,12 +681,112 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
+\end{minipage}
+\end{figure}
 
-\begin{figure*}[!t]
+\par\smallskip\noindent\textbf{Session-key derivation.}
+\label{subsec:key-derivation}
+Table~\ref{tab:kem-contributions} gives the public source information
+for each key contribution.
+
+\begin{table}[!htbp]
 \centering
-% Align the two final handshake procedures at the top of opposite columns.
-\begin{minipage}[t]{\columnwidth}
-\vspace{0pt}
+\caption{Key contributions and public source information.}
+\label{tab:kem-contributions}
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\columnwidth}{@{}c c >{\raggedright\arraybackslash}X l@{}}
+\toprule
+$j$ & Direction & Generation & Source $\mathcal S_j$\\
+\midrule
+$1$ & $A\!\rightarrow\!B$ & Mixed encapsulation
+ & $(\mathsf{ek}_B^{I,e_B},\mathsf{ct}_{AB}^{I})$\\
+$2$ & $B\!\rightarrow\!A$ & Mixed encapsulation
+ & $(\mathsf{ek}_A^{I,e_A},\mathsf{ct}_{BA}^{I})$\\
+$3$ & $B\!\rightarrow\!A$ & Standard HQC encapsulation
+ & $(\mathsf{ek}_A^E,\mathsf{ct}_{BA}^{E})$\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table}
+
+
+
+For each party, the role, identity descriptor, and nonce form a
+transcript component:
+\[
+\mathcal V_i=(\mathsf{role}_i,\mathsf{IM}_i^{e_i},N_i),
+\qquad i\in\{A,B\},
+\]
+where $\mathsf{role}_A=\mathsf{initiator}$ and
+$\mathsf{role}_B=\mathsf{responder}$.
+
+Each party constructs the public session record from its fixed identity
+descriptors and the exchanged fields:
+\[
+\mathcal P=(\mathcal V_A,\mathcal V_B,\mathsf{ek}_A^E,
+ \mathsf{ct}_{AB}^{I},\mathsf{ct}_{BA}^{I},\mathsf{ct}_{BA}^{E}).
+\]
+
+Algorithm~\ref{alg:derive-session-keys} encodes the public source
+information into source descriptors $c_j$ and computes the transcript
+hash $\mathsf{th}$. It combines the contributions and their source
+descriptors in contribution-index order to obtain $\mathsf{PRK}$.
+Using $\mathsf{PRK}$ as its input key, $\mathsf{HKDF.Expand}$~\citep{RFC5869}
+derives the tentative session key and two confirmation keys. Each
+expansion encodes $\mathsf{th}$, an output-specific domain-separation
+tag, and the configured key length in its $\mathsf{info}$ input.
+The corresponding byte lengths are
+\[
+L_{\mathsf{SK}}=\ell_{\mathsf{SK}}/8,
+\qquad L_{\mathrm{MAC}}=\ell_{\mathrm{MAC}}/8,
+\]
+where $\ell_{\mathsf{SK}}$ and $\ell_{\mathrm{MAC}}$ are multiples of
+eight. The configuration must ensure that the combiner output length
+and expansion lengths satisfy the interface requirements in
+Section~\ref{subsec:primitive-assumptions}.
+
+\par\smallskip\noindent\textbf{Online execution.}
+Algorithms~\ref{alg:initiator-start} and~\ref{alg:responder-reply} use
+Algorithm~\ref{alg:validate-ipm} to validate identity public material
+against the identities, epochs, and cryptographic suite fixed for
+the session.
+The two calls to $\mathsf{MixEncaps}$ use the following ordered input
+lists:
+\[
+\mathcal X_\nu=(\mathsf{pp},\mathsf{ek}_j^{I,e_j},
+ s_i^{\mathrm{mix},e_i},r_i^{\mathrm{mix}},
+ \mathsf{ctx}_\nu,\mathsf{DST}_{\mathrm{mix}\nu}),
+\]
+where $(\nu,i,j)\in\{(1,A,B),(2,B,A)\}$.
+\par
+% The former samepage group is released so that the column can break before
+% this paragraph instead of overrunning the bottom of the text block.
+The key-derivation calls use
+\[
+\begin{aligned}
+\mathcal Y_A&=(\mathsf{pp},K_1,\widehat K_2,\widehat K_3,\mathcal P),\\
+\mathcal Y_B&=(\mathsf{pp},\widehat K_1,K_2,K_3,\mathcal P).
+\end{aligned}
+\]
+Here, $\widehat K_j$ denotes the local decapsulation output
+corresponding to contribution $K_j$.
+A call written with $\mathcal X_\nu$ or $\mathcal Y_i$ passes the entries
+of that list as separate arguments in the displayed order.
+
+Message parsing checks the canonical encoding and the field types and
+lengths specified by the configuration. Received copies of
+$\mathsf{suiteID}$, $\mathsf{ID}_B$, and $e_B$ are distinguished by
+primes. Algorithm~\ref{alg:responder-reply} obtains $\IPM_A^{e_A}$
+from $M_1$ and uses its claimed initiator identity and epoch as
+$(\mathsf{ID}_A,e_A)$. The responder supplies $\IPM_B^{e_B}$ locally.
+The configuration fixes the lengths $\ell_N$ and $\ell_r$.
+
+\begin{figure}[!t]
+\centering
+\begin{minipage}{\columnwidth}
 \setcaptiontype{algorithm}
 \begin{algorithm}[H]
 \caption{InitiatorFinish}
@@ -818,10 +832,9 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
-
-\end{minipage}\hfill
-\begin{minipage}[t]{\columnwidth}
-\vspace{0pt}
+\end{minipage}
+\par\smallskip
+\begin{minipage}{\columnwidth}
 \setcaptiontype{algorithm}
 \begin{algorithm}[H]
 \caption{ResponderFinish}
@@ -854,8 +867,14 @@ The configuration fixes the lengths $\ell_N$ and $\ell_r$.
 \end{algorithmic}
 \endgroup
 \end{algorithm}
+\end{minipage}
+\end{figure}
 
-\smallskip
+% \FloatBarrier removed: the two algorithm panels must be allowed to float on
+% while the following text fills the column, otherwise the column breaks early
+% and leaves a large blank.
+
+\phantomsection
 \label{subsec:failure-erasure}
 The session aborts if a check fails or a local transmission fails.
 Each abort erases the session secrets and their copies, terminates
@@ -866,10 +885,6 @@ reconstruction material, fresh mixing randomness, encapsulation
 randomness, key contributions, derivation intermediates, confirmation
 and tentative session keys. The erasure rules cover only session
 secrets and their retained internal copies.
-\end{minipage}
-\end{figure*}
-
-\FloatBarrier
 
 \par
 \endgroup

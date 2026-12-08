@@ -1,6 +1,6 @@
 # HQC-AKE 论文当前工作状态
 
-**更新日期：** 2026-12-04
+**更新日期：** 2026-12-05
 
 **唯一活动工程：** C:/Users/24127/Desktop/HQCAKE_CJE。主文件main.tex，正文sections/，构建build/main.pdf。旧工程及project/history/只用于追溯，不并行维护。  
 **用途：** 当前有效进度、证据、决定、开放问题和唯一下一步；编号进度见HQC_PAPER_AUDIT_MATRIX.md，历史见HQC_PAPER_AUDIT_ARCHIVE.md，实际修改见project/HQC_REVISION_LOG.md。
@@ -29,7 +29,15 @@
 
 - 已基于提交 `ad10f69` 生成并核验独立的 CJE 匿名 PDF 和 TeX 源包，交付目录为 `output/pdf/cje-anonymous-20261204/`。源包解压重编成功。检查及文件指纹见 R-048。
 
-- 已重新排版算法7至10，修复第6节两处撇号缺字，并在第2节明确混合封装接口及其与接受前测试分案的联系。最新匿名文件为 `output/pdf/cje-anonymous-20261204-r049/` 下的 PDF 和 TeX ZIP。见 R-049。
+- 已重新排版算法7至10，修复第6节两处撇号缺字，并在第2节明确混合封装接口及其与接受前测试分案的联系。该轮匿名文件为 `output/pdf/cje-anonymous-20261204-r049/` 下的 PDF 和 TeX ZIP。见 R-049。
+
+- R-050 调整第5节浮动体。第10页排算法6，第11页并排算法7、8及表5，第12页并排算法9、10并接第6节。实名和匿名稿均为25页。投稿前模拟外审的具体建议见 research/audits/HQC_AKE_REFEREE_REVIEW_20261204.md。
+
+- R-051 对齐算法8与第4、5节。响应方成功解析 M1 后，从消息携带的身份公钥材料读取发起方声明的身份和时期。实名稿与匿名包独立重编成功，均为25页。
+
+- R-052 调整第5至6节的版面。算法7、8在第11页左栏上下相接，算法9、10及中止与擦除说明在第12页左栏，第6节从该页右栏顶部开始。实名稿和匿名稿均为25页。
+
+- R-053 按“格式紧凑、不留大段空白、内容不变”的要求压缩全稿版式。只改行间胶、浮动体与图注间距、公式上下间距，并撤除两处 `\FloatBarrier` 和一处 `samepage` 分组。匿名稿由25页降为24页，第11页右栏原224pt空白与第12页左栏空白消除，全页双栏均排至正文底线；正文、算法、表格文字与R-052输入稿逐字一致。版面代价是算法7–10由两页分栏改为第11页左右两栏各排一对。
 
 ## 2. 当前版本与证据
 
@@ -37,17 +45,17 @@
 |---|---|
 | 本地规范 | hqc_specifications_v5.1.pdf；2026-11-09，2,027,078字节；SHA-256 45BE0BC16B6A44836A5F6D9F7BAFBAF39E368D0BCEAC6AA1FEA64D1320471B2F |
 | 已推送的正文基线 | `1f63a9a40d3b083b14034d546118470c6993feed`，含引理1精简、§6.4及§6.5终稿和相应确认稿、交付稿 |
-| 当前正式构建 | build/main.pdf，25页，292,402字节，本地修改时间2026-12-04 22:59:41，对应R-049 |
-| 当前PDF SHA-256 | B46A9FF5C8D2C8BCADB76FF4F71735540B0472366A11D9D66AAD736A0C367B79 |
+| 当前正式构建 | build/main.pdf，25页，291,928字节，本地修改时间2026-12-05，对应R-053 |
+| 当前PDF SHA-256 | 749D6D0397A17F6CE08266B32AD592DBCC762745AE4A8C24E5314E9DE65C7ADA |
 | 第4节最新独立预览 | tmp/section4_rom_qrom_20261120/preview-auth/build/main.pdf，21页；第4节对应R-030；SHA-256 B6AB3E3008EDE8FE13BF3FFBA1B3347EC010E425927C1D11CA41FA20A8A74DFF |
 | 第3节源码 SHA-256 | C885189805A7FAD40AE65D4AB160BB39AEAC129928AA5DDDF38F019722CB23AB |
 | 第4节源码 SHA-256 | 76D5D0991C4E1B1411213D3D8E8F993D45F29A31C42C62AA7667E3043FAA0284 |
-| 第5节活动源码 SHA-256 | 015C96B65B330047BF979B3A411F3D6F04662E3DCA0049202D142016DCD9D4C4 |
-| 第6节源码 SHA-256 | 5AF169D460184C4263C7FF9C862C5DC667981A399F093E7D8E8DB9E0763FE17E |
+| 第5节活动源码 SHA-256 | 930B0025EACF1435C580709705C4331E78C21D64FBBDB36E4FE21415121F61B0 |
+| 第6节源码 SHA-256 | B691666DC50206E3FF405FCFF08D41168CF160F41EF82DCD48C33780ECA2BC69 |
 | 第7节源码 SHA-256 | C1AECB7661FA2EB320A900C1DED123B75B87458830CDBE944E767807F235271A |
 | 第7节实验归档 | [726d610，标签 stage3-complete-20261204](https://github.com/Yangmiemie0/hqc_experiment_v51/tree/stage3-complete-20261204/results/stage3-20261204-114737)，三批正式计时CSV合计90,000行 |
 | 留档的旧QROM附录源码 SHA-256 | 3B05FEE295C6E7825AC1C7AD5EDB109309C9E039473D448DB2A966FE2FAC7438 |
-| 交付及核验记录 | project/HQC_REVISION_LOG.md 的 R-027–R-049，HQC_PAPER_AUDIT_MATRIX.md §7.9–7.22 |
+| 交付及核验记录 | project/HQC_REVISION_LOG.md 的 R-027–R-052，HQC_PAPER_AUDIT_MATRIX.md §7.9–7.22 |
 | 专项审阅 | research/audits/SECTION345_PROFESSIONAL_LANGUAGE_REVIEW_20261120.md，审阅输入为R-027之前的正式稿 |
 
 第3–12页、定义1–4和算法1–10的初次基线核对见R-028。R-032及R-033分别核验第4节和旧版正确性证明。R-034核对新版表6、式（5）引理1上界、式（6）正确性界及式（7）旧损失式的引用，均可解析。R-043撤下旧贡献消融表与Tamarin章节后，三个历史缺失引用目标的调用已退出正式构建。当前未定义交叉引用、引文和重复标签均为零。
@@ -97,4 +105,4 @@
 
 **任务：准备 CJE 初投所需的独立作者资料和版权协议等附件。**
 
-匿名 PDF 与 TeX 源包以 R-049 核验版为基线。
+匿名 PDF 与 TeX 源包以 R-052 核验版为基线，位于 output/pdf/cje-anonymous-20261204-r052/。

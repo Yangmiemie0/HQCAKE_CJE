@@ -16,6 +16,23 @@
 \usepackage{microtype}
 \usepackage{indentfirst}
 \usepackage[hidelinks]{hyperref}
+% ===== Compact column layout (formatting only; text/figures unchanged) =====
+% Tighten the glue around floats, captions and displays so that columns are
+% filled instead of leaving large blank areas. Margins, fonts, column geometry
+% and the float-placement ratios of cjeart are left untouched.
+\AtBeginDocument{%
+  \setlength{\floatsep}{7pt plus 2pt minus 2pt}%
+  \setlength{\textfloatsep}{9pt plus 2pt minus 3pt}%
+  \setlength{\intextsep}{7pt plus 2pt minus 2pt}%
+  \setlength{\dblfloatsep}{7pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{9pt plus 2pt minus 3pt}%
+  \setlength{\abovecaptionskip}{4pt}%
+  \setlength{\belowcaptionskip}{2pt}%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 2pt minus 2pt}%
+}
 \graphicspath{{figures/}}
 \journalname{Chinese Journal of Electronics}
 \journaltype{Research Article}
