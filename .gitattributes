@@ -1,2 +1,0 @@
-# Preserve file bytes across checkouts so recorded SHA-256 hashes remain valid.
-* -text
