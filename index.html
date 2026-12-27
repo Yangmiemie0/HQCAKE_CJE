@@ -498,6 +498,172 @@ dialog button{padding:6px}
  #doc .ii-hqc .b .ii-tag .eq-two{display:none}
  #doc .ii-hqc .b .ii-tag .eq-one{display:block}
 }
+/* Chapter writing maps */
+.read-options,.logic-open,#mapExit{display:flex;align-items:center}
+.read-options{gap:6px;flex-shrink:0}
+.logic-open,#mapExit{gap:7px;text-decoration:none;white-space:nowrap;line-height:1.4;font-size:14px;font-weight:600;color:var(--green);border-radius:7px;padding:8px 13px}
+.logic-open{margin-bottom:4px;background:#e1efea;border:1px solid #b6d7c9}
+.logic-open:hover,#mapExit:hover{background:#cde7dd}
+.logic-glyph{width:19px;height:19px;flex-shrink:0}
+#mapExit{display:none}
+.logic-on #mapExit{display:flex}
+.logic-on main.wrap>:not(#logicPanel){display:none!important}
+#logicPanel{margin:26px auto 45px;border:1px solid #d4e0dc;border-radius:15px;box-shadow:0 5px 26px #173f3310;background:#fff;overflow:hidden;--line-art:#89b6aa;--teal:#126557;--blue:#335e80;--map-font:clamp(14px,calc(var(--size) * .84),21px);font-size:var(--map-font)}
+#logicPanel a{text-decoration:none}
+#logicPanel a:focus-visible,#logicPanel summary:focus-visible,.logic-open:focus-visible,#mapExit:focus-visible{outline:3px solid #58a997;outline-offset:3px}
+#mapHeading:focus{outline:none}
+.map-tools,.map-choices,.map-versions,.map-caption,.logic-join,.map-caption a,.logic-join a,.all-logic,.logic-refs,.step-anchor,.read-logic{display:flex;align-items:center}
+.map-tools,.map-caption,.logic-join{justify-content:space-between;padding:17px 26px;gap:14px}
+.map-tools{border-bottom:1px solid #dce5e2;flex-wrap:wrap}
+.map-tools h2{margin:0;color:#173834;font:700 1.5em/1.4 var(--serif)}
+.map-choices{gap:15px;font-size:14px}
+#mapSelect{color:var(--ink);font:inherit;padding:7px 29px 7px 11px;border-radius:7px;border:1px solid #cddcd7;max-width:100%;background-color:white;cursor:pointer;min-height:36px}
+.map-tools button{border:1px solid #cddcd7;color:var(--green);padding:7px 12px;min-height:36px}
+.map-tools button:hover{background:#edf7f3}
+.map-versions{background:#eef2f0;border:1px solid #dce6e2;border-radius:8px;padding:3px}
+.map-versions a{line-height:1.45;color:#506662;font-weight:500;padding:4px 11px;border-radius:5px}
+.map-versions a[aria-current=true]{color:var(--green);background:white;box-shadow:0 1px 4px #112d2526;font-weight:650}
+.logic-on .all-logic,.map-caption a,.logic-join a{font-weight:600;gap:6px;white-space:nowrap}
+#logicPanel .icon{width:1.06em;height:1.06em;flex-shrink:0}
+.map-caption,.logic-join{border-top:1px solid #dce5e2;color:#516764;font-size:.94em;line-height:1.7}
+.logic-join p{max-width:49em;text-align:left;padding:0 1em}
+.map-caption a:hover,.logic-join a:hover,.all-logic:hover{text-decoration:underline!important;text-underline-offset:4px}
+.map-field{position:relative;isolation:isolate;background:radial-gradient(#27544014 .85px,transparent .98px) 0 0/17px 17px,#f9fbfa}
+.tree-whole{display:grid;grid-template-columns:minmax(0,1fr) 35% minmax(0,1fr);padding:28px clamp(20px,2.6vw,40px);align-items:stretch}
+.map-fork,.logic-steps{display:grid;grid-auto-rows:1fr;grid-auto-flow:row;min-width:0}
+.map-core{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:15px;background:linear-gradient(138deg,#135e55,#103e3d);color:white;box-shadow:0 6px 17px #194f4124;position:relative;z-index:1;text-align:center;padding:22px 12px}
+.map-core h3{color:#fff;font:650 clamp(16px,1.27em,24px)/1.62 var(--serif);letter-spacing:.02em}
+.map-core>.logic-glyph{width:30px;height:30px;color:#b9ead6}
+.map-axis{position:relative;display:grid;grid-template-columns:15% 70% 15%;align-items:center}
+.map-curves{height:100%;width:100%;align-self:stretch;overflow:visible;stroke:var(--line-art);stroke-width:1.65;stroke-linecap:round;pointer-events:none}
+.map-axis .map-east{stroke:#97b0c7}
+.map-west{transform:scaleX(-1)}
+.logic-twig,.logic-step{background:#fff;border:1px solid #d1e0db;border-radius:11px;box-shadow:0 2px 4px #14392f07;position:relative}
+.logic-twig{--accent:var(--teal);--wash:#e5f3ed;display:flex;align-items:center;min-height:5.35em;gap:14px;padding:14px 15px;margin:8px 0;transition:background .16s,border-color .16s,box-shadow .16s}
+.logic-twig.right{--accent:var(--blue);--wash:#eaf1f9;border-color:#d5e0ea}
+.tone-0:after,.tone-1:before,.logic-step:before{content:"";position:absolute;top:50%;margin-top:-4px;width:8px;height:8px;border:2px solid #fff;border-radius:50%;box-sizing:border-box;background:var(--accent,var(--teal));box-shadow:0 0 0 1px var(--line-art)}
+.tone-0:after{right:-5px}
+.tone-1:before,.logic-step:before{left:-5px}
+.logic-numeral,.step-index{color:var(--accent,var(--teal));flex-shrink:0;display:grid;place-items:center;font:600 1em/1.1 Georgia,"Times New Roman",var(--serif);background:var(--wash,#e7f4ee);width:2.55em;height:2.55em;border-radius:50%}
+.twigcopy,.step-info{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.twigcopy strong,.step-info strong{font-size:1.12em;font-weight:650;line-height:1.55;color:var(--ink)}
+.twigcopy>span,.step-info>span{color:#526966;line-height:1.62;font-size:.95em;text-wrap:pretty}
+.logic-twig>.icon{color:var(--accent);opacity:.73}
+.logic-twig:hover,.logic-step:hover,.logic-step:has([open]){border-color:var(--accent,var(--teal));box-shadow:0 4px 12px #203d3710}
+.logic-twig:hover .twigcopy strong{color:var(--accent)}
+.logic-refs{position:absolute;bottom:calc(12.5% + 19px);left:50%;transform:translate(-50%,50%);gap:8px;color:#805422!important;background:#fff9ee;font-weight:550;font-size:.95em;border:1px solid #dfc69c;border-radius:9px;padding:11px 15px}
+.map-axis:before{content:"";position:absolute;top:50%;height:37.5%;width:1.5px;left:50%;background:#d9b579}
+.logic-refs:hover{background:#fbeacb}
+.tree-chapter{padding:22px clamp(20px,2.6vw,40px);display:grid;grid-template-columns:32% 68%}
+.chapter-axis{display:grid;grid-template-columns:81% 19%;align-items:center}
+.chapter-axis .map-core{align-items:flex-start;text-align:left;padding:clamp(20px,2vw,31px);gap:13px}
+.chapter-axis h2{font:700 1.55em/1.4 var(--serif);margin:0;color:#fff}
+.chapter-axis p{color:#e6f5f0;line-height:1.78;font-size:1em}
+.logic-meta{color:#c6e6da;font-weight:500;font-size:.9em}
+.read-logic{margin-top:3px;gap:8px;font-size:.92em;color:#fff!important;background:#ffffff14;border:1px solid #ffffff63;padding:8px 12px;border-radius:6px}
+.read-logic:hover{background:#ffffff29}
+.logic-steps{grid-auto-rows:auto;position:relative}
+.logic-step{display:flex;align-items:flex-start;margin:6px 0;min-width:0}
+.logic-step details{min-width:0;flex:1}
+.logic-step summary{display:flex;position:relative;align-items:flex-start;gap:12px;cursor:pointer;color:var(--ink);padding:14px 16px 14px 18px;list-style:none}
+.logic-step summary::-webkit-details-marker{display:none}
+.logic-step .step-index{font-weight:600;font-family:inherit;font-variant-numeric:tabular-nums;font-size:.87em;margin-top:1px}
+.step-toggle{width:14px;height:14px;position:relative;margin:6px 0 0 4px;flex-shrink:0}
+.step-toggle:before,.step-toggle:after{content:"";background:var(--teal);position:absolute;top:6px;left:0;height:1.5px;width:14px;border-radius:2px}
+.step-toggle:after{transform:rotate(90deg)}
+details[open] .step-toggle:after{display:none}
+.step-note{font-size:.94em;background:#f0f6f3;line-height:1.75;color:#344f49;margin:-2px 16px 14px 18px;padding:11px 14px;border-left:3px solid #67a693}
+.step-anchor{justify-content:center;min-height:32px;font-size:.89em;margin:11px 12px 9px 0;padding:5px 9px;gap:5px;background:#f2f6f5;border-radius:6px;font-weight:550;white-space:nowrap}
+.step-anchor:hover{background:#e0eee8}
+.map-core,.logic-step,.logic-twig{break-inside:avoid}
+@media(min-width:901px) and (max-width:1120px){
+ .tree-whole{grid-template-columns:minmax(0,1fr) 37% minmax(0,1fr)}
+ .map-axis{grid-template-columns:10% 80% 10%}
+ .logic-twig{gap:9px;padding:13px 12px}
+ .map-core h3{font-size:1.1em}
+}
+@media(max-width:940px){
+ .read-options{gap:2px;flex-wrap:wrap}
+ .logic-open{padding:7px 9px;font-size:13px}
+ .map-tools,.map-caption,.logic-join{padding:14px 19px}
+}
+@media(max-width:900px){
+ #logicPanel{margin:16px auto 24px}
+ .map-tools{gap:12px}
+ .map-choices{gap:10px}
+ .map-field{display:flex;flex-direction:column;padding:18px clamp(14px,3vw,25px)}
+ .map-axis,.chapter-axis{order:-1;display:block;z-index:1}
+ .map-axis:before,.map-curves,.logic-twig.left:after{display:none}
+ .map-fork,.logic-steps{display:flex;flex-direction:column;padding-left:24px;position:relative}
+ .logic-steps{padding-top:7px}
+ .map-fork:before,.logic-steps:before{content:"";position:absolute;top:0;bottom:0;left:9px;width:1.5px;background:#94b9ae}
+ .logic-steps:before{display:none}
+ .logic-steps .logic-step:before,.map-fork .logic-twig:before,.logic-refs:before{position:absolute;content:"";top:50%;left:-16px;right:auto;width:15px;height:1.5px;background:#94b9ae;box-shadow:none;border:none;border-radius:0;margin:0}
+ .logic-steps .logic-step:after{content:"";position:absolute;width:1.5px;top:-14px;bottom:-14px;left:-16px;background:#94b9ae;z-index:-1}
+ .logic-steps .logic-step:last-child:after{bottom:50%}
+ .logic-twig{padding:12px 15px;margin:6px 0;min-height:4.7em;gap:12px}
+ .logic-refs{position:relative;bottom:auto;left:auto;transform:none;margin-left:24px;align-self:flex-start;margin-top:0}
+ .logic-refs:after{content:"";position:absolute;left:-16px;top:-1px;width:1.5px;bottom:50%;background:#94b9ae}
+ .map-axis .map-core{padding:15px 12px;gap:12px;flex-direction:row;justify-content:flex-start}
+ .map-core h3{text-align:left;font-size:1.17em;line-height:1.5}
+ .chapter-axis .map-core{padding:17px 20px;gap:8px}
+ .chapter-axis h2{font-size:1.35em}
+ .chapter-axis .read-logic{padding:5px 10px}
+ .map-caption{flex-wrap:wrap;gap:7px}
+ .logic-join{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .logic-join p{grid-area:1/1/2/3;padding:0}
+ .logic-join a:last-child{justify-self:end}
+}
+@media(max-width:740px){
+ .read-options{display:flex;justify-content:flex-start;gap:8px;margin-top:6px}
+ .logic-open{margin:0;padding:5px 8px}
+ .logic-glyph{width:16px;height:16px}
+ .logic-on .brand>.crumb,.logic-on .brand>.sep{display:none}
+ #mapExit{gap:3px;font-size:13px;padding:6px 3px}
+ .map-tools h2{font-size:1.25em}
+ .map-tools,.map-caption,.logic-join{padding:13px 15px}
+ #logicPanel{--map-font:clamp(14px,calc(var(--size) * .88),21px)}
+ .map-choices{font-size:13px}
+ #mapSelect{padding:6px 8px}
+ .map-choices .all-logic{gap:3px}
+ .tree-chapter .logic-step{display:block}
+ .logic-step summary{padding:12px 12px 9px;gap:9px}
+ .step-note{margin:2px 11px 7px;padding:8px 11px}
+ .step-anchor{width:max-content;margin:0 12px 10px auto;min-height:30px}
+ .twigcopy>span,.step-info>span{font-size:.97em}
+}
+@media(max-width:565px){
+ .map-choices:has(.all-logic),.map-choices:has(#mapExpand){width:100%;justify-content:space-between}
+ .map-choices:not(:has(.map-versions)) #mapExpand{margin-left:auto}
+ .logic-on .tools{gap:2px}
+ .map-field{padding:14px 11px}
+ .logic-twig{padding:10px 11px;gap:10px}
+ .map-versions a{padding:4px 9px}
+}
+@media(max-width:390px){
+ .logic-on .brand>.leaf{display:none}
+ .logic-on .tools .font button{min-width:23px;padding:0 3px}
+ .logic-on .tools .font button.txtsize{min-width:32px}
+ .map-tools h2{font-size:1.1em}
+ .map-tools{gap:7px;padding:12px 10px}
+ .map-tools button{padding:6px 9px}
+ .logic-numeral{width:2.2em;height:2.2em}
+}
+@media print{
+ #logicPanel{margin:0;box-shadow:none;border:none;--map-font:10pt;overflow:visible}
+ .logic-on header,.logic-on .map-choices,.read-options,.logic-on .step-toggle,.logic-on .read-logic,.map-caption,.logic-join a{display:none}
+ .logic-on .map-field{background:#fff;padding:10px}
+ .logic-on .map-tools{padding:8px 0 13px}
+ .logic-on .logic-step,.logic-on .logic-twig,.logic-on .map-core{box-shadow:none}
+ .logic-on .logic-join{display:block}
+ .logic-on .logic-join p{max-width:none}
+ .logic-on .logic-step summary{padding:7px 12px}
+ .logic-on .map-core{background:white;border:1px solid #96ada6}
+ .logic-on .map-core *{color:#184e46}
+ .logic-on .logic-step:after{display:none}
+}
+
+
 </style>
 </head>
 <body>
@@ -5025,7 +5191,7 @@ dialog button{padding:6px}
   <svg class="leaf" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#106557"/><path d="M6.5 9.7Q12 9.4 17 13v15q-4.4-3-10.5-3z" fill="#fff"/><path d="M29.5 9.7Q24 9.4 19 13v15q4.4-3 10.5-3z" fill="#b3e1cd"/><path d="M21 9.2 27 5.4" stroke="#b3e1cd" stroke-width="1.9" stroke-linecap="round"/></svg>
   <span>论文精读</span><span class="sep"></span><span class="crumb" id="activeName">摘要</span>
  </div>
- <div class="tools">
+ <div class="tools"><a href="#chapter-0" id="mapExit"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>返回正文</a>
    <div class="font" role="group" aria-label="正文字号">
    <button type="button" id="reduce" aria-label="减小字号" title="减小字号"><span class="icoA">A−</span></button>
    <button type="button" id="reset" class="txtsize" aria-label="恢复默认字号" title="恢复默认字号">18</button>
@@ -5037,8 +5203,9 @@ dialog button{padding:6px}
 </div>
 </header>
 <main class="wrap">
+ <section id="logicPanel" hidden aria-labelledby="mapHeading"></section>
  <div class="heading"><h1>基于身份密钥派生的 HQC 三消息认证密钥交换</h1></div>
- <div class="bookmenu"><nav class="booktabs" id="chapters" aria-label="全文章节"><a href="#chapter-0">摘要</a><a href="#chapter-1">引言</a><a href="#chapter-2">预备知识</a><a href="#chapter-3">安全模型</a><a href="#chapter-4">协议构造</a><a href="#chapter-5">安全性证明</a><a href="#chapter-6">实验与性能评估</a><a href="#chapter-7">结论</a><a href="#chapter-8">参考文献</a></nav><button type="button" id="originalPDF" title="下载完整 30 页 v7 中文原稿"><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg>原稿 PDF</button></div>
+ <div class="bookmenu"><nav class="booktabs" id="chapters" aria-label="全文章节"><a href="#chapter-0">摘要</a><a href="#chapter-1">引言</a><a href="#chapter-2">预备知识</a><a href="#chapter-3">安全模型</a><a href="#chapter-4">协议构造</a><a href="#chapter-5">安全性证明</a><a href="#chapter-6">实验与性能评估</a><a href="#chapter-7">结论</a><a href="#chapter-8">参考文献</a></nav><div class="read-options"><a class="logic-open" id="mapLink" href="#logic"><svg class="logic-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="6" height="6" rx="1.5"/><path d="M8 12h2a2 2 0 0 0 2-2V6a2 2 0 0 1 2-2h2M8 12h8M8 12h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"/><rect x="16" y="2" width="6" height="4" rx="1"/><rect x="16" y="10" width="6" height="4" rx="1"/><rect x="16" y="18" width="6" height="4" rx="1"/></svg>书写逻辑</a><button type="button" id="originalPDF" title="下载完整 30 页 v7 中文原稿"><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg>原稿 PDF</button></div></div>
  <div class="nav">
  <nav class="tabs" role="tablist" aria-label="论文阅读方式">
  <button id="base" role="tab" aria-selected="false" tabindex="-1" aria-controls="doc"><svg class="icon" aria-hidden="true"><use href="#i-base"/></svg>基础稿</button>
@@ -5239,13 +5406,195 @@ function nIdentity(){
  const node=doc.querySelector('#idOriginal');
  if(node){node.open=true;node.scrollIntoView({block:'start'});}
 }
+// Each step links to an actual subsection or an original page in the reader.
+const writing=[
+{aim:"用一段话说清问题、方法和结果",q:"在什么泄露条件下，协议仍能保护会话密钥？",next:"引言要把摘要中的研究问题放回已有工作中，解释为什么还需要新的协议设计。",steps:[
+["研究背景与问题","从编码密码的应用切入，说明长期秘密分量与临时输入可能组合泄露。","交代为什么需要分别讨论不同分量。读者应当能从这一句判断后文要研究哪一种泄露。","0"],
+["协议设计","用解密种子与长期混合秘密的分工，解释双分量身份私钥如何参与三消息握手。","先写分量各自承担的任务，再说明独立的临时密钥贡献如何与前向安全性相联系。","4-s3"],
+["安全性结论","注明经典随机预言机模型，给出有代表性的匹配会话泄露条件。","保留“满足其余新鲜性条件”这一前提。双方临时输入均泄露的结论还有长期分量的保密要求。","5-s4"],
+["实验与适用范围","分别报告预置凭据下的通信量、本地耗时和受控网络中的双端握手时延。","本地计算时间与网络完成时间分开写。网络结果同时交代往返时延、带宽和 TCP 连接是否复用。","6-s4"]]},
+{aim:"解释为什么选用 HQC 和双分量身份秘密",q:"已有身份凭据可以复用，为什么每次握手仍需确认对端参与？",next:"预备知识为后文提供统一符号，说明 HQC 如何传递密钥贡献，以及正确性和安全性分别依赖哪些条件。",steps:[
+["明确认证需求","区分长期身份凭据所说明的绑定关系与本次握手需要确认的对端行为。","从终端已有有效凭据的场景出发，提出本次通信还需要确认谁参与、谁掌握了本次密钥材料。","1-p1"],
+["解释原语选择","由发送方需要自行确定贡献明文，引出采用 HQC 公钥加密的原因。","说明明文依赖身份秘密、临时随机量和本次握手前缀，把编码方案的选择与后文的研究问题连起来。","1-p1"],
+["梳理相关工作","围绕协议构造、泄露模型与译码正确性比较已有工作的研究边界。","核对相关工作是否使用同样的泄露对象、测试时机和伙伴定义。不同模型下的结论应分别说明。","1-s1"],
+["列出本文贡献","依次交代协议设计、安全性分析和实现评估，让每项贡献都有后文依据。","协议对应第 IV 节，安全模型和证明对应第 III、V 节，实验对应第 VI 节。","1-s2"]]},
+{aim:"准备构造和证明共用的概念",q:"读者在进入安全模型与协议构造前，必须知道哪些对象和假设？",next:"安全模型接着界定参与方、秘密分量及其泄露范围。用户注册和握手的具体算法留到第 IV 节。",steps:[
+["符号","统一采样、字节编码和域分离记法，用表 1 说明反复出现的协议符号。","解密种子、长期混合秘密和临时随机量在后文承担不同功能。仅用于安全实验的标志可以随模型引入。","2-s1"],
+["编码理论基础","由向量与多项式的对应关系，引出环运算、汉明重量、级联纠错码和截断映射。","读完应能辨认下一小节中各向量的运算空间，理解截断映射为何出现在加密和恢复算法中。","2-s2"],
+["密钥贡献加密与恢复","按种子展开、带盐加密、重加密校验和恢复的顺序说明双方如何处理同一份贡献。","区别密文主体与完整密文，说明格式检查失败与重加密校验失败的处理方式。式（1）、（2）供后文引用。","2-s3"],
+["正确性与安全假设","区分两种译码失败指标，再说明公钥加密的安全定义与后文采用的假设。","核对定义 1–4 各自的使用位置。底层加密的正确性是第 IV 节协议正确性分析的起点。","2-s4"]]},
+{aim:"界定谁能泄露什么、何时仍受保护",q:"密钥已派生但会话尚未接受时，哪些安全保证仍有意义？",next:"协议构造需要把这里定义的会话状态落实到具体消息，尤其要说明何时持钥、何时接受、何时擦除。",steps:[
+["协议语法","先列出系统初始化、身份密钥派生、凭据签发、握手与确认的输入和输出。","借鉴文献 [18] 第 4 节先讲语法的顺序。将两消息执行过程改写为本协议的三消息交互，只在第 IV 节展开算法细节。","4-s1"],
+["参与方与会话执行","定义 KGC、注册用户、本地会话和预期对端，再区分等待确认、已接受与已中止。","例如，B 成功发出第二条消息后已持有暂存密钥，仍需等待最后一条消息。这里应明确本地发送成功与网络送达的区别。","4-s3"],
+["敌手能力与查询","按注册、消息调度、秘密泄露和测试分类，逐项说明查询条件、返回值与状态变化。","区分临时随机输入与会话内部状态。查询能否获得某项信息，应由定义直接回答。可对照文献 [15] 第 2.2 节和 [18] 图 17、18。","3-s2"],
+["匹配关系与新鲜性","先用消息记录确定伙伴，再说明不同匹配状态下允许哪些泄露组合。","若 A 成功发送第三条消息并接受，但该消息未送达 B，双方已有部分匹配，尚未完全匹配。这个例子说明匹配关系与接受状态需要分别定义。","3-s3"],
+["正确性与安全实验","在同一执行环境中，分别给出正确性要求、密钥不可区分性、认证与显式确认及前向安全性。","区分判定时刻。原稿在实验终局判定密钥测试的新鲜性，在本地接受时检查认证事件。将每个安全目标与第 V 节的对应定理相连。","3-s4"],
+["与已有模型的关系","可选讨论段。逐项比较泄露对象、匹配规则和测试时机，交代本文增加或限定的条件。","以 eCK、id-eCK 和 FOAKE 为参照。文献 [18] 第 5 节可用于理解模型差异。两消息协议的完成状态和本协议的等待确认状态需要区分。","8-p29"]]},
+{aim:"把身份凭据和三份贡献落实到三条消息",q:"双方怎样从各自的输入出发，得到并确认同一会话密钥？",next:"安全性证明从实际执行中选取符合新鲜性条件的会话，逐项说明协议如何达到第 III 节提出的目标。",steps:[
+["初始化、注册与凭据导入","区分 KGC 签发的身份公钥记录、交付给用户的秘密和终端本地验证过的凭据。","算法 1–4 说明谁生成何种材料，以及在线交换前完成了哪些检查。在线通信量的计算也依赖这一前提。","4-s1"],
+["贡献加密、恢复与派生","依次交代贡献如何生成、接收方能恢复什么，以及双方如何按相同次序组合贡献。","对照算法 5–8。握手记录用于绑定会话上下文，密钥派生还要区分会话密钥和两个方向的确认密钥。","4-s2"],
+["在线握手与密钥确认","沿着图 1 跟踪三条消息，标出双方持有密钥、验证标签和接受的时刻。","将算法 9–12 与第 III 节的会话状态逐步核对。最后一条消息尚未送达时，双方的接受状态可能不同。","4-s3"],
+["协议正确性","从诚实执行中的三次恢复出发，说明双方何时接受相同密钥。","定理 1 把底层译码失败与协议成功概率联系起来。这里回答诚实执行是否成功，第 V 节再讨论敌手参与的情形。","4-s4"]]},
+{aim:"把安全实验与定理逐项对应",q:"哪些论证可以共用，哪些结论需要各自的判定条件？",next:"实验部分接着验证实现是否按协议执行，量化本地计算、报文传输和网络环境带来的开销。",steps:[
+["假设与贡献选择","列出证明依赖的假设，把新鲜性条件与可选取的密钥贡献联系起来。","命题 1 和表 4 承接第 III 节。阅读时对照不同角色、是否存在伙伴及秘密分量的泄露记录。","5-s1"],
+["身份秘密与混合明文","依次说明引理 1、2 分别处理身份密钥派生与贡献明文的哪些性质。","两项引理服务于后续共同论证。核对其前提是否与第 III 节中允许的泄露一致。","5-s2"],
+["统一恢复与贡献隐藏","说明引理 3 如何处理同一注册密钥跨会话、跨角色使用时的恢复一致性。","将本节使用的恢复对象与第 II、IV 节的密钥实例和完整密文对照，区分恢复操作与会话密钥派生。","5-s3"],
+["会话密钥不可区分性","由引理 4 过渡到定理 2，再单列响应方接受前受测且终局无伙伴的推论。","推论 1 还要求响应方临时输入已泄露。将这一特定事件对总优势的贡献与定理 2 的整体结论分开表述。","5-s4"],
+["双向认证与显式确认","按发起方和响应方分别讨论接受事件，核对预期对端是否先前生成过对应的确认标签。","定理 3 以新鲜会话的接受为判定时刻。对端已生成确认标签与对端已经接受是两件事。","5-s5"],
+["前向安全性","单列完全匹配、临时状态擦除以及长期秘密事后泄露等时序条件。","定理 4 需要与第 III 节前向安全实验的附加条件逐项对应，尤其要写清 KGC 秘密的限制。","5-s6"]]},
+{aim:"区分本地计算、通信量和网络时延",q:"在什么配置和网络条件下，握手需要多少数据与时间？",next:"结论只概括有定理或实验支持的结果，并保留影响结果解释的模型假设与部署条件。",steps:[
+["实验设置与功能验证","说明 HQC 参数组、测试环境和实现配置，先检查双方计算结果是否一致。","对照不同实现配置产生的消息和密钥。功能验证说明实现是否符合预期，安全性质由第 V 节论证。","6-s1"],
+["在线运算与通信开销","逐条统计握手报文字节数，区分预置凭据和在线传输完整记录两种情形。","表 7 对应摘要中的通信量。报告数值时明确凭据是否已经预置。","6-s2"],
+["本地性能与消融实验","在相同环境中分别考察公钥复用、散列处理和并行调度对计算耗时的影响。","结合表 8、9 阅读各配置的平均时延和配对差异。这里的计时范围与跨网络握手不同。","6-s3"],
+["网络握手性能","结合链路往返时延、速率和 TCP 连接方式解释双端握手完成时间。","表 10 与图 2 对照阅读。摘录某一组结果时连同参数组和链路条件一起保留，避免将受控实验外推到所有环境。","6-s4"]]},
+{aim:"回答研究问题并交代适用范围",q:"协议解决了什么问题，哪些结论仍受模型或实验条件限制？",next:"参考文献为术语、模型和原语提供出处。复核时将文献中的前提与正文采用的条件逐项对照。",steps:[
+["回到协议设计","概括身份私钥两个分量的分工，以及三份贡献怎样与同一次握手绑定。","这一段回应引言中的协议设计问题，具体消息和算法留在第 IV 节。","7"],
+["归纳安全结论","说明经典随机预言机模型与细粒度泄露条件，单列接受前测试和擦除后的适用情形。","对照第 V 节定理 2–4 和推论 1。保留匹配状态与泄露时序等必要条件。","5-s4"],
+["交代性能与后续问题","归纳预置凭据下的通信量和本地时延，将尚待研究的问题留在末段。","原稿把最坏消息译码失败概率的估计与 QROM 下的统一恢复模拟列为后续工作。","7"]]},
+{aim:"按论证用途查找原始出处",q:"每一类定义、假设和实验依据来自哪组文献？",next:"回到摘要，检查核心问题、协议设计、安全条件与实验数字能否在正文中找到对应的支撑。",steps:[
+["HQC 与底层原语","从文献 [1]–[4] 了解引言与预备知识采用的编码方案背景和技术规范。","优先核对 [4] 所列规范与实现版本。区分规范中的算法和本文用于三份贡献的加密与恢复过程。","8-p28"],
+["泄露与身份模型","用 [11]–[15] 对照 CK、eCK、id-eCK 及中心信任假设。","核对长期秘密、临时输入、会话状态等术语分别允许泄露什么，以及相应的测试限制。","8-p29"],
+["从公钥加密到 AKE","文献 [18] FOAKE 贯穿预备知识、安全模型、协议构造与安全性证明。","精读完整版第 4、5 节和图 17、18。先看会话和查询怎样定义，再比较两消息与三消息协议的完成条件。","8-p29"],
+["认证与密钥确认","将 [29]、[30] 和 [43] 与第三节的接受条件和第五节的认证定理对照。","重点区分对端已掌握密钥材料、对端生成确认标签和对端已接受三个事件。文献 [29] 见第 29 页。","8-p30"],
+["实现与安全实验","用 [40]、[41] 核对散列和密钥派生原语，用 [42] 对照安全实验的计分规则。","正文需明确引用的用途。原语规范与一篇具体协议的安全实验具有不同的适用范围。","8-p30"]]}
+];
+const writingOriginal={
+0:[
+["研究问题","由长期秘密和临时输入可能分别泄露，引出基于 HQC 的三消息认证密钥交换。","与修改稿对照时，注意研究背景与问题之间的过渡。","0"],
+["构造过程","依次说明注册、贡献明文生成、恢复和密钥派生。","原稿以协议步骤为主，修改稿更集中地交代双分量各自的用途。","4-s2"],
+["归约结果","列出安全目标，单列接受前受测、临时输入泄露且终局无伙伴的情形。","读者可以从这里转到第 V 节推论 1 查看这一事件的具体条件。","5-s4"],
+["本地实现","报告两套参数下的通信量和实现优化后的本地平均时延。","对照修改稿新增的受控网络数据，区分本地计算和双方完成握手的时间。","6-s3"]],
+2:[
+["符号与密码原语","汇总全文符号、编码、散列、密钥派生与认证原语。","对照修改稿中精简后的表 1，区分协议常用符号与证明专用符号。","2-s1"],
+["身份凭据与密钥贡献","说明用户注册名称与身份秘密的关系，再列出三份贡献在双方的局部输入。","原稿在这里定义注册名称和原始身份描述符。重组后应检查这些记号在首次使用前是否已有定义。","2-s2"],
+["准循环环与 HQC 公钥加密","依次介绍环运算、级联码、种子展开、带盐加密及统一恢复。","修改稿将编码理论基础与密钥贡献的加密、恢复分为两小节。","2-s3"],
+["正确性与底层安全假设","概括译码误差、正确性参数以及底层假设。","这里指向原稿式（13）。修改稿已将相应的正确性要求移入第 II 节式（3）。","2-s4"]],
+3:[
+["注册、会话与敌手","介绍密钥生成中心、用户长期秘密、本地凭据表、敌手和会话。","阅读时把注册用户拥有的信息与一次握手临时保存的信息分开。","3-s1"],
+["查询接口与泄露标志","表 2 集中列出查询，再按角色列出临时输入，并定义泄露历史标志。","这一节关注敌手能查询什么。查询记录如何影响新鲜性，留到下一小节。","3-s2"],
+["匹配关系与新鲜性","在说明双方接受时机后定义部分匹配和完全匹配，再给出泄露约束。","原稿式（4a）、（4b）把三份贡献与不同匹配状态联系起来。阅读时区分匹配关系与接受状态。","3-s3"],
+["完全性与安全实验","给出诚实执行要求、密钥不可区分性、认证及前向安全实验。","重点核对各实验的判定时刻与获胜条件。图中的讨论方案将共同的会话状态提前说明。","3-s4"]]};
+
+
+const outline=$('logicPanel');
+const mapRoute=()=>location.hash.match(/^#logic(?:-([0-8])(-v7)?)?$/);
+const readRoute=()=>location.hash.match(/^#read-([0-8])(?:-([sp])([1-9][0-9]?))?(-v7)?$/);
+const mapName=i=>i?chapterList[i-1].name:'摘要';
+const mapTitle=i=>i?chapterList[i-1].title:'摘要';
+const pageRange=i=>{
+ const c=chapterList[i-1];
+ return 'v7 第 '+(i===0?'1':c.start===c.stop?c.start:c.start+'–'+c.stop)+' 页';
+};
+const modeLabel=(i,orig)=>orig||!writingOriginal[i]?'v7 原稿':i===3?'讨论方案':'修改稿';
+function textLink(key,orig){
+ const n=Number(key[0]);return '#read-'+key+((orig&&writingOriginal[n]&&n!==3)?'-v7':'');
+}
+function sourceLabel(key,orig){
+ const [n,where]=key.split('-');
+ const prefix=Number(n)===0?'摘要':n==='8'?'文献':mapTitle(Number(n)).split('.')[0];
+ if(!where)return mapName(Number(n));
+ return where[0]==='s'?prefix+'.'+where.slice(1):prefix+' · 第 '+where.slice(1)+' 页';
+}
+function readPin(){
+ const r=readRoute();if(!r||!r[2]||chosen<1||Number(r[1])!==chosen)return;
+ const c=chapterList[chosen-1],k=r[2]==='s'?Number(r[3])-1:c.slices.findIndex(sl=>sl.p===Number(r[3]));
+ if(k>=0&&k<(r[2]==='s'?c.sub:c.slices).length)followPart(r[2]+k);
+}
+const mapPic='<svg class="logic-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="6" height="6" rx="1.5"/><path d="M8 12h2a2 2 0 0 0 2-2V6a2 2 0 0 1 2-2h2M8 12h8M8 12h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"/><rect x="16" y="2" width="6" height="4" rx="1"/><rect x="16" y="10" width="6" height="4" rx="1"/><rect x="16" y="18" width="6" height="4" rx="1"/></svg>';
+const chaptersSelect=i=>'<select id="mapSelect" aria-label="选择章节导图"><option value="#logic">全文导图</option>'+writing.map((d,n)=>'<option value="#logic-'+n+'"'+(n===i?' selected':'')+'>'+mapTitle(n)+'</option>').join('')+'</select>';
+function mapTwig(i){
+ const d=writing[i],side=i<4?'left':'right';
+ return '<a class="logic-twig '+side+' tone-'+Math.floor(i/4)+'" href="#logic-'+i+'"><span class="logic-numeral">'+['摘','I','II','III','IV','V','VI','VII'][i]+'</span><span class="twigcopy"><strong>'+mapName(i)+'</strong><span>'+d.aim+'</span></span>'+icon('forward')+'</a>';
+}
+function connector(n,cls){
+ return '<svg class="map-curves '+cls+'" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" fill="none">'+Array.from({length:n},(_,k)=>{
+  const end=(k+.5)*100/n;return '<path d="M0 50 C48 50 42 '+end+' 100 '+end+'" vector-effect="non-scaling-stroke"/>';
+ }).join('')+'</svg>';
+}
+function overview(){
+ return '<div class="map-tools"><h2 id="mapHeading" tabindex="-1">全文书写逻辑</h2><div class="map-choices">'+chaptersSelect(-1)+'</div></div>'+
+ '<div class="map-field tree-whole"><div class="map-fork fork-left">'+[0,1,2,3].map(mapTwig).join('')+'</div>'+
+ '<div class="map-axis">'+connector(4,'map-west')+'<div class="map-core">'+mapPic+'<h3>基于身份密钥派生的<br>HQC 三消息认证密钥交换</h3></div>'+connector(4,'map-east')+'</div>'+
+ '<div class="map-fork fork-right">'+[4,5,6,7].map(mapTwig).join('')+'</div>'+
+ '<a class="logic-refs" href="#logic-8">'+icon('base')+'参考文献'+icon('forward')+'</a></div>'+
+ '<div class="map-caption"><span>选择章节，查看写作顺序和对应正文。</span><a href="#logic-3">第 III 节 · 安全模型重组建议 '+icon('forward')+'</a></div>';
+}
+function mapStep(row,k,i,orig){
+ const [title,brief,note,ref]=row,tag=sourceLabel(ref,orig);
+ return '<div class="logic-step"><details><summary><span class="step-index">'+String(k+1).padStart(2,'0')+'</span><span class="step-info"><strong>'+title+'</strong><span>'+brief+'</span></span><span class="step-toggle" aria-hidden="true"></span></summary><p class="step-note">'+note+'</p></details>'+
+ '<a class="step-anchor" href="'+textLink(ref,orig)+'" aria-label="查看'+title+'对应正文，'+tag+'">'+tag+' '+icon('forward')+'</a></div>';
+}
+function chapterMap(i,orig){
+ const d=writing[i],ver=modeLabel(i,orig),switchable=!!writingOriginal[i],rows=orig?writingOriginal[i]:d.steps;
+ const alt=switchable?'<div class="map-versions" role="group" aria-label="导图版本"><a href="#logic-'+i+'"'+(!orig?' aria-current="true"':'')+'>'+modeLabel(i,false)+'</a><a href="#logic-'+i+'-v7"'+(orig?' aria-current="true"':'')+'>v7 原稿</a></div>':'';
+ const badge=i===3&&!orig?'讨论方案 · 未改动正文':ver+' · '+pageRange(i).replace('v7 ','');
+ const adjacent=(i+1)%9,back=(i+8)%9;
+ return '<div class="map-tools"><div class="map-choices"><a class="all-logic" href="#logic">'+icon('back')+'全文导图</a>'+chaptersSelect(i)+'</div><div class="map-choices">'+alt+'<button type="button" id="mapExpand" aria-expanded="false">展开全部</button></div></div>'+
+ '<div class="map-field tree-chapter"><div class="chapter-axis"><div class="map-core"><span class="logic-meta">'+badge+'</span><h2 id="mapHeading" tabindex="-1">'+mapTitle(i)+'</h2><p>'+d.q+'</p><a class="read-logic" href="'+textLink(String(i),orig)+'">'+(i===3?'查看 v7 正文':'阅读本节正文')+icon('forward')+'</a></div>'+
+ connector(rows.length,'map-east')+'</div><div class="logic-steps">'+rows.map((row,k)=>mapStep(row,k,i,orig)).join('')+'</div></div>'+
+ '<div class="logic-join"><a href="#logic-'+back+'">'+icon('back')+mapName(back)+'</a><p>'+d.next+'</p><a href="#logic-'+adjacent+'">'+mapName(adjacent)+icon('forward')+'</a></div>';
+}
+let mapWatch;
+function layoutBranches(){
+ const svg=outline.querySelector('.chapter-axis .map-curves');
+ if(!svg)return;
+ const {top,height}=svg.getBoundingClientRect();
+ if(!height)return;
+ const paths=svg.querySelectorAll('path');
+ outline.querySelectorAll('.logic-step').forEach((card,i)=>{
+  const b=card.getBoundingClientRect(),y=((b.top-top+.5*b.height)*100/height).toFixed(3);
+  paths[i].setAttribute('d','M0 50 C48 50 42 '+y+' 100 '+y);
+ });
+}
+function openMap(r){
+ if(mapWatch)mapWatch.disconnect();
+ document.body.classList.toggle('logic-on',true);
+ const n=r[1]===undefined?-1:Number(r[1]),orig=!!r[2]&&!!writingOriginal[n];
+ $('activeName').textContent='书写逻辑';
+ $('mapExit').href=n<0?(lastPaper||'#read-0'):textLink(String(n),orig);
+ document.title=(n<0?'全文':mapName(n))+'书写逻辑 · HQC 论文精读';
+ outline.innerHTML=n<0?overview():chapterMap(n,orig);
+ outline.hidden=false;
+ if(n>=0&&typeof ResizeObserver!=='undefined'){
+  mapWatch=new ResizeObserver(layoutBranches);
+  outline.querySelectorAll('.logic-step,.chapter-axis').forEach(el=>mapWatch.observe(el));
+  layoutBranches();
+ }
+ setSize(size);
+ window.scrollTo({top:0,behavior:'instant'});
+ const title=$('mapHeading');if(title)title.focus({preventScroll:true});
+}
+function exitMap(){
+ if(mapWatch)mapWatch.disconnect();
+ document.body.classList.toggle('logic-on',false);
+ outline.hidden=true;
+ lastPaper=location.hash;
+}
+function syncDetails(){
+ const b=$('mapExpand');if(!b)return;
+ const allOpen=!outline.querySelector('details:not([open])');
+ b.textContent=allOpen?'收起全部':'展开全部';b.setAttribute('aria-expanded',String(allOpen));
+}
+outline.addEventListener('change',e=>{if(e.target.id==='mapSelect')location.hash=e.target.value});
+outline.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')syncDetails()},true);
+outline.addEventListener('click',e=>{
+ const b=e.target.closest('#mapExpand');if(!b)return;
+ const expand=!!outline.querySelector('details:not([open])');
+ outline.querySelectorAll('details').forEach(x=>{x.open=expand});
+ syncDetails();
+});
+let lastPaper=mapRoute()?'':location.hash;
+
+
 const sectionLink=()=>location.hash.match(/^#chapter-2-([1-4])$/);
 const entryNum=()=>{
+ if(readRoute())return Number(readRoute()[1]);
  if(sectionLink())return 2;
  const match=location.hash.match(/^#chapter-([0-8])$/);
  return match?Number(match[1]):0;
 };
 let chosen=entryNum();if(!location.hash||sectionLink())view='rev';
+if(readRoute())view=readRoute()[4]?'base':'rev';
 function openLinkedSection(){
  const sub=sectionLink();
  if(chosen===2&&sub)followPart('s'+(Number(sub[1])-1));
@@ -5274,6 +5623,7 @@ function applyScale(p){
  $('reset').title='恢复原稿默认比例';
 }
 function resizeReading(dir){
+ if(mapRoute()){setSize(dir?size+dir:zoom);return;}
  if(chosen) applyScale(dir?ratio+dir*(ratio>=160?20:10):100);
  else setSize(dir?size+dir:zoom);
 }
@@ -5355,10 +5705,13 @@ $('originalPDF').onclick=downloadPaper;
 $('pageSwitch').onclick=()=>{byPage=!byPage;render()};
 doc.addEventListener('change',e=>{if(e.target.id==='bookJump')followPart(e.target.value)});
 window.addEventListener('hashchange',()=>{
- const n=entryNum();if(n===chosen&&!sectionLink()&&n!==2)return;
- if(sectionLink())view='rev';
+ if(mapRoute()){openMap(mapRoute());return;}
+ const leaving=!outline.hidden;exitMap();
+ const n=entryNum();if(!leaving&&!readRoute()&&n===chosen&&!sectionLink()&&n!==2)return;
+ if(readRoute())view=readRoute()[4]?'base':'rev';
+ else if(sectionLink())view='rev';
  chosen=n;byPage=false;whichPage=0;ratio=100;nStep=false;nIndex=0;
- render();if(sectionLink())openLinkedSection();else window.scrollTo({top:0,behavior:'instant'});
+ render();if(sectionLink())openLinkedSection();else if(readRoute()?.[2])readPin();else window.scrollTo({top:0,behavior:'instant'});
 });
 
 
@@ -5382,6 +5735,8 @@ function paint(){
  doc.classList.toggle('no-paint',!marked[view]);
 }
 function render(){
+ if(mapRoute()){openMap(mapRoute());return;}
+ exitMap();
  refreshChapterNav();
  const cmp=view==='both';
  tabs.forEach(t=>{const sel=t.id===view;t.setAttribute('aria-selected',String(sel));t.tabIndex=sel?0:-1;});
@@ -5486,6 +5841,7 @@ doc.addEventListener('click',e=>{
  if(t.hasAttribute('data-jump'))go(Number(t.dataset.jump),'[aria-current="true"]');
 });
 document.addEventListener('keydown',e=>{
+ if(mapRoute())return;
  if(chosen){
   if(chosen===2&&view==='both'&&nStep&&!$('manual').open&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.target.tagName!=='SELECT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
    e.preventDefault();nGo(nIndex+(e.key==='ArrowLeft'?-1:1));return;
@@ -5509,7 +5865,7 @@ async function loadArtwork(){
   $('v7vectors').innerHTML=obj.defs;
   chapterList.forEach((c,i)=>c.slices.forEach((s,j)=>{s.tx=obj.tx[i][j]}));
   book.art=obj.art;
-  if(chosen){
+  if(chosen&&!mapRoute()){
    const retained=chosen===2&&view!=='base'&&doc.querySelector('#idOriginal')?.open;
    viewChapter();
    if(retained&&doc.querySelector('#idOriginal'))doc.querySelector('#idOriginal').open=true;
@@ -5518,7 +5874,7 @@ async function loadArtwork(){
   $('plainHint').hidden=false;
  }
 }
-setSize(zoom);render();openLinkedSection();loadArtwork().then(()=>{if(sectionLink()&&view==='rev'&&!nStep&&!byPage)openLinkedSection()});
+setSize(zoom);render();openLinkedSection();readPin();loadArtwork().then(()=>{if(readRoute()&&!byPage&&!nStep)readPin();if(sectionLink()&&view==='rev'&&!nStep&&!byPage)openLinkedSection()});
 })();
 </script>
 </body>
